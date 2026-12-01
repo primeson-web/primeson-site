@@ -423,12 +423,13 @@ const post=(()=>{try{
       c.rgb+=(hash(gl_FragCoord.xy+fract(time)*97.)-.5)*grainK*c.a;
       c=clamp(c,0.,1.);c.rgb=min(c.rgb,vec3(c.a));gl_FragColor=c;}`,
     {t:{value:null},b:{value:bA.texture},px:{value:new THREE.Vector2()},focus:{value:new THREE.Vector2(.5,.5)},aspect:{value:1},focusR:{value:.3},blurR:{value:0},bloomK:{value:.75},caK:{value:.007},grainK:{value:.045},time:{value:0}},lite?{}:{BLOOM:1,CA:1});
-  const size=new THREE.Vector2(),v=new THREE.Vector3(),corner=new THREE.Vector3();let fb=null,bw=1,bh=1;
+  const size=new THREE.Vector2(),v=new THREE.Vector3(),corner=new THREE.Vector3();let fb=null,bw=1,bh=1,baseBlur=0;
   return {
     resize(){renderer.getDrawingBufferSize(size);if(fb)fb.dispose();fb=new THREE.FramebufferTexture(size.x,size.y);
       bw=Math.max(1,size.x>>2);bh=Math.max(1,size.y>>2);bA.setSize(bw,bh);bB.setSize(bw,bh);
-      const u=fin.uniforms;u.px.value.set(1/size.x,1/size.y);u.aspect.value=size.x/size.y;u.blurR.value=(lite?1.8:2.5)*renderer.getPixelRatio();},
-    render(s){
+      const u=fin.uniforms;u.px.value.set(1/size.x,1/size.y);u.aspect.value=size.x/size.y;baseBlur=(lite?1.8:2.5)*renderer.getPixelRatio();},
+    // rack: во время пролёта размытие сильнее и плавно сходится к обычному
+    render(s,rack=0){fin.uniforms.blurR.value=baseBlur*(1+rack);
       renderer.setRenderTarget(null);renderer.render(scene,camera);renderer.copyFramebufferToTexture(fb);
       if(!lite){quad.material=bright;bright.uniforms.t.value=fb;renderer.setRenderTarget(bA);renderer.render(qs,oc);quad.material=blur;
         for(let k=1;k<=2;k++){blur.uniforms.t.value=bA.texture;blur.uniforms.d.value.set(k/bw,0);renderer.setRenderTarget(bB);renderer.render(qs,oc);
@@ -440,17 +441,23 @@ const post=(()=>{try{
   };}catch(e){console.warn('Кинообработка выключена:',e);return null;}})();
 let usePost=!!post;
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
-const born=performance.now();let cx=0,cy=0;
+// пролёт камеры при загрузке: низко и близко слева, дугой вверх, мягкая посадка в обычный ракурс
+const FLY=3.6;
+let born=null,cx=0,cy=0;
 function tick(now){
   requestAnimationFrame(tick);
   const r=stage.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;
+  if(born===null)born=now; // отсчёт с первого показанного кадра, а не с загрузки скрипта
   const s=now/1000;
-  // камера подъезжает, крышка открывается
-  const t=(now-born)/1000,ease=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3);},dolly=calm?1:ease(t/2.8),open=calm?1:ease((t-.35)/1.9);
+  const t=(now-born)/1000,ease=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3);};
+  const io=x=>{x=Math.min(1,Math.max(0,x));return x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;};
+  const fly=calm?1:io(t/FLY),k=1-fly,arc=Math.sin(Math.PI*fly),open=calm?1:ease((t-.6)/2.2);
+  renderer.toneMappingExposure=1.05*(calm?1:.2+.8*ease(t/1.5)); // свет студии разгорается
   lid.rotation.x=Math.PI/2+(OPEN-Math.PI/2)*open;siteFace.material.color.setScalar(Math.min(1,Math.max(.03,(open-.45)*2)));kbSpill.material.opacity=.16*Math.min(1,Math.max(0,(open-.45)*2));
   if(!calm){cx+=(look.x-cx)*.04;cy+=(look.y-cy)*.04;}
-  const yaw=calm?0:cx*.34+Math.sin(s*.23)*.035+(1-dolly)*-.5,el=view.el+cy*.12+(1-dolly)*.16,dist=view.dist*(1+(1-dolly)*.35);
-  camera.position.set(Math.sin(yaw)*Math.cos(el)*dist,view.ty+Math.sin(el)*dist,Math.cos(yaw)*Math.cos(el)*dist);camera.lookAt(0,view.ty,0);
+  // мышь начинает влиять на камеру только по мере завершения пролёта
+  const yaw=calm?0:(cx*.34+Math.sin(s*.23)*.035)*fly-.6*k,el=view.el+cy*.12*fly-.11*k+.1*arc,dist=view.dist*(1-.3*k),ty=view.ty*(1-.3*k);
+  camera.position.set(Math.sin(yaw)*Math.cos(el)*dist,ty+Math.sin(el)*dist,Math.cos(yaw)*Math.cos(el)*dist);camera.lookAt(0,ty,0);camera.rotateZ(.06*k*k);
   shake*=.945;pb.rotation.z=Math.sin(s*62)*.035*shake;pb.position.x=Math.sin(s*83)*.025*shake;
   devices.forEach(d=>{d.pulse*=.95;d.g.scale.setScalar(1+d.pulse*.025);});
   if(card.visible){drop=Math.min(1,drop+.028);const q=1-back(drop);card.position.set(slot.x,slot.y+q*.5,slot.z+q*1.4);card.rotation.set(q*.5,q*-.9,q*.35);card.scale.setScalar(1+q*.9);}
@@ -462,14 +469,15 @@ function tick(now){
   }
   sparks.forEach(q=>{if(q.life<=0){q.s.visible=false;return;}q.life-=.025;q.v.y-=.0012;q.v.multiplyScalar(.96);q.s.position.add(q.v);q.s.visible=true;q.s.scale.setScalar(.22*q.life+.02);q.s.material.opacity=Math.max(0,q.life);});
   flashes.forEach(o=>{o.t*=.92;const on=o.t>.02;o.f.visible=o.r.visible=on;if(on){o.f.scale.setScalar(1+o.t*2.2);o.f.material.opacity=o.t;o.r.scale.setScalar(.15+(1-o.t)*1.5);o.r.material.opacity=o.t*.8;}});
-  if(usePost){try{post.render(s);}catch(e){console.warn('Кинообработка выключена:',e);usePost=false;renderer.setRenderTarget(null);renderer.render(scene,camera);}}else renderer.render(scene,camera);
+  if(usePost){try{post.render(s,k*1.6);}catch(e){console.warn('Кинообработка выключена:',e);usePost=false;renderer.setRenderTarget(null);renderer.render(scene,camera);}}else renderer.render(scene,camera);
 }
 const redrawAll=()=>redraws.forEach(m=>m.redraw());
 redrawAll();layout();new ResizeObserver(layout).observe(stage);
 if(document.fonts) Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(redrawAll,()=>{});
 requestAnimationFrame(tick);
 // первая заявка улетает сама, если посетитель ещё не нажал
-if(!calm) setTimeout(()=>{const r=stage.getBoundingClientRect();if(!touched&&r.top<innerHeight&&r.bottom>0)send();},3300);
+// ждём окончания пролёта камеры (отсчёт идёт с первого показанного кадра)
+if(!calm){const auto=()=>{if(touched)return;if(born!==null&&performance.now()-born>(FLY+.7)*1000){const r=stage.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)send();}else setTimeout(auto,250);};setTimeout(auto,250);}
 })();
 </script>
 <script type="module">
