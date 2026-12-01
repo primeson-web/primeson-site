@@ -25,6 +25,7 @@ button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #stage{flex:1;min-height:380px;position:relative;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
 #status{font-weight:800;color:var(--ink)}
 @media (max-width:600px){#stage{min-height:460px}}
@@ -134,10 +135,23 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
 window.THREE = {...T, Reflector};
 </script>
 <script type="module">
-(() => {
+// fromTap: живая сцена запущена кнопкой на телефоне, без пролёта камеры, заявка улетает сразу
+function hero(fromTap) {
 const stage = document.getElementById('stage'), btn = document.getElementById('send'), statusEl = document.getElementById('status');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = matchMedia('(max-width: 700px)').matches || matchMedia('(pointer: coarse)').matches;
+// телефон: вместо живой 3D видео в цикле (media/hero-loop.mp4), снятое из этой же сцены в полном качестве.
+// При «уменьшить движение» и в режиме энергосбережения остаётся картинка-заглушка (poster).
+if (lite && !fromTap) {
+  const v = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.poster = 'media/hero-poster.jpg'; v.preload = calm ? 'none' : 'auto'; v.autoplay = !calm; v.src = 'media/hero-loop.mp4';
+  stage.appendChild(v); if (!calm) v.play().catch(() => {});
+  statusEl.textContent = 'Демо: заявки приходят в Telegram и CRM';
+  btn.addEventListener('click', () => { v.remove(); hero(true); }, {once: true});
+  return;
+}
+const skipIntro = calm || fromTap;
 let renderer;
 try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); }
 catch (e) { statusEl.textContent = '3D недоступно на этом устройстве'; btn.disabled = true; return; }
@@ -451,8 +465,8 @@ function tick(now){
   const s=now/1000;
   const t=(now-born)/1000,ease=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3);};
   const io=x=>{x=Math.min(1,Math.max(0,x));return x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;};
-  const fly=calm?1:io(t/FLY),k=1-fly,arc=Math.sin(Math.PI*fly),open=calm?1:ease((t-.6)/2.2);
-  renderer.toneMappingExposure=1.05*(calm?1:.2+.8*ease(t/1.5)); // свет студии разгорается
+  const fly=skipIntro?1:io(t/FLY),k=1-fly,arc=Math.sin(Math.PI*fly),open=skipIntro?1:ease((t-.6)/2.2);
+  renderer.toneMappingExposure=1.05*(skipIntro?1:.2+.8*ease(t/1.5)); // свет студии разгорается
   lid.rotation.x=Math.PI/2+(OPEN-Math.PI/2)*open;siteFace.material.color.setScalar(Math.min(1,Math.max(.03,(open-.45)*2)));kbSpill.material.opacity=.16*Math.min(1,Math.max(0,(open-.45)*2));
   if(!calm){cx+=(look.x-cx)*.04;cy+=(look.y-cy)*.04;}
   // мышь начинает влиять на камеру только по мере завершения пролёта
@@ -477,8 +491,10 @@ if(document.fonts) Promise.all(['600 30px Manrope','800 30px Manrope','800 30px 
 requestAnimationFrame(tick);
 // первая заявка улетает сама, если посетитель ещё не нажал
 // ждём окончания пролёта камеры (отсчёт идёт с первого показанного кадра)
-if(!calm){const auto=()=>{if(touched)return;if(born!==null&&performance.now()-born>(FLY+.7)*1000){const r=stage.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)send();}else setTimeout(auto,250);};setTimeout(auto,250);}
-})();
+if(fromTap){touched=true;setTimeout(send,200);}
+else if(!calm){const auto=()=>{if(touched)return;if(born!==null&&performance.now()-born>(FLY+.7)*1000){const r=stage.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)send();}else setTimeout(auto,250);};setTimeout(auto,250);}
+}
+hero(false);
 </script>
 <script type="module">
 (() => {
