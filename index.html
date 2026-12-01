@@ -858,8 +858,9 @@ if(ns){
     x.fillStyle='#3ecf8e';x.fillRect(206,58,26,76);x.fillRect(181,83,76,26);x.fillStyle='#0b1030';x.font='800 30px Manrope, sans-serif';x.fillText('Витамин D',274,96);x.fillStyle='#8a90a8';x.fillRect(274,112,150,8);x.fillRect(274,128,110,8);});
   put(bottle,new THREE.CylinderGeometry(.335,.335,.34,64,1,true),new THREE.MeshStandardMaterial({map:label.tex,roughness:.5}),0,.34,0).rotation.y=-.6;
   const card=new THREE.Group();card.position.set(.78,.72,-.62);card.rotation.y=-.3;med.add(card);
+  let cardBpm=72; // цифра пульса на карточке; в клинике растёт от движения курсора
   const cardBg=canvasTex(512,320,(x,w,h)=>{pill(x,0,0,w,h,34,'rgba(10,22,34,.72)');x.strokeStyle='rgba(160,255,210,.5)';x.lineWidth=3;x.stroke();
-    x.fillStyle='#a8ffd8';x.font='700 26px Manrope, sans-serif';x.fillText('Пульс',36,56);x.font='800 64px Unbounded, Manrope, sans-serif';x.fillStyle='#fff';x.fillText('72',36,276);x.font='600 24px Manrope, sans-serif';x.fillStyle='#a8ffd8';x.fillText('уд/мин',150,272);
+    x.fillStyle='#a8ffd8';x.font='700 26px Manrope, sans-serif';x.fillText('Пульс',36,56);x.font='800 64px Unbounded, Manrope, sans-serif';x.fillStyle='#fff';x.fillText(String(cardBpm),36,276);const bw=x.measureText(String(cardBpm)).width;x.font='600 24px Manrope, sans-serif';x.fillStyle='#a8ffd8';x.fillText('уд/мин',36+bw+12,272);
     x.fillStyle='#3ecf8e';x.beginPath();x.arc(w-50,48,10,0,7);x.fill();});
   const bgM=new THREE.MeshBasicMaterial({map:cardBg.tex,transparent:true,toneMapped:false,depthWrite:false});card.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,.94),bgM));
   const ecgT=canvasTex(512,128,(x,w,h)=>{x.strokeStyle='#5dffb0';x.lineWidth=5;x.shadowColor='#3ecf8e';x.shadowBlur=12;x.beginPath();const pts=[[0,64],[150,64],[175,52],[200,64],[230,64],[245,82],[268,10],[292,108],[310,64],[360,64],[388,48],[416,64],[512,64]];pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();});
@@ -1101,7 +1102,37 @@ if(ns){
           if(drag){hb.spin.y+=(e.clientX-px)*.02;hb.spin.x+=(e.clientY-py)*.02;hb.spin.clampLength(0,10);}px=e.clientX;py=e.clientY;});
         el.addEventListener('pointerleave',()=>over=false);
         return s=>{rk.rotation.z=calm?0:Math.sin(s*.9)*.012;hb.update(s,over&&shownN===0?ptr:null);};},
-      ()=>med.userData.tick,
+      r=>{// вау-детализация клиники: хром с токарными кольцами, матовая резина, толстое янтарное стекло, этикетка, фарфор, живой пульс
+        const mats=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
+        const K=1.15;r.scale.setScalar(K);r.position.y=TOP*(1-K);
+        if(!nlite){
+          // головка стетоскопа: концентрические следы токарной обработки дают кольцевые блики, по всему хрому микроцарапины
+          mats('clinic_chest','chrome').forEach(o=>detail(o.material,'chrome',`vec2 dc=vOP.xz-vec2(.75,.85);float rr=length(dc);float onHead=step(rr,.36)*step(vOP.y,${(TOP+.32).toFixed(3)});
+            float rings=sin(rr*320.)*.5+.5;float scr=vn(vOP*vec3(500.,30.,500.));diffuseColor.rgb*=.96+.04*scr;float H=onHead*rings*.00025+scr*.0001;`));
+          mats('clinic_chest','chrome').forEach(o=>{o.material.roughness=.32;o.material.envMapIntensity=3.2;}); // сатин: шире ловит софтбоксы студии, видны кольца обработки
+          mats('clinic_chest','blackrubber').concat(mats('clinic_flask','blackrubber')).forEach(o=>detail(o.material,'rubberb',`float g=vn(vOP*260.);diffuseColor.rgb*=.9+.2*g;float H=g*.0005;`));
+          mats('clinic_tubing').forEach(o=>{o.material.roughness=.5;detail(o.material,'tubing',`float g=vn(vOP*220.)*.6+vn(vOP*520.)*.4;diffuseColor.rgb*=.9+.18*g;float H=g*.0007;`);});
+          mats('clinic_dish','porcelain').forEach(o=>detail(o.material,'porc',`float H=fbm(vOP*4.)*.004;`));
+          // янтарь: толстое стекло с поглощением света, читается как флакон с жидкостью
+          mats('clinic_flask','amber').forEach(o=>{const m=o.material;m.color.set(0xffd9ad);m.thickness=.4;m.attenuationColor.set(0xb5520f);m.attenuationDistance=.9;m.envMapIntensity=1.6;m.roughness=.02;m.ior=1.52;});
+          ['cap_green','cap_white','cap_coral'].forEach(k=>mats('clinic_dish',k).forEach(o=>{o.material.roughness=.08;o.material.clearcoat=1;o.material.clearcoatRoughness=.03;}));}
+        // этикетка флакона с надписью, цилиндрическая развёртка лицом к камере
+        const lab=canvasTex(1024,256,(x,w,h)=>{x.fillStyle='#f3efe6';x.fillRect(0,0,w,h);x.fillStyle='#2fbf86';x.fillRect(0,0,w,18);x.fillRect(0,h-12,w,12);
+          x.fillStyle='#d4b06a';x.fillRect(0,h-22,w,4);const cx=w/2;x.fillStyle='#2fbf86';x.fillRect(cx-188,72,20,56);x.fillRect(cx-206,90,56,20);
+          x.fillStyle='#0b1030';x.font='600 30px Unbounded, Manrope, sans-serif';x.fillText('Клиника',cx-130,100);x.font='800 26px Manrope, sans-serif';x.fillText('Витамин D3',cx-130,144);
+          x.fillStyle='#5a6399';x.font='600 20px Manrope, sans-serif';x.fillText('2000 МЕ · 30 мл',cx-130,180);});
+        mats('clinic_flask','label').forEach(o=>{const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);
+          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-1.15,p.getZ(i)+.35)/(Math.PI*2)+.53;uv[i*2+1]=(p.getY(i)-(TOP+.16))/.35;}
+          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,roughness:.75,sheen:.3});});
+        if(document.fonts)document.fonts.load('600 38px Unbounded').then(()=>lab.paint(),()=>{});
+        // пульс: движение курсора над сценой «разгоняет» сердце, потом оно успокаивается
+        const el=ns.r.domElement;let energy=0,lx=null,ly=0,phase=0,last=null,painted=0;
+        el.addEventListener('pointermove',e=>{if(lx!==null&&shownN===1)energy=Math.min(1,energy+Math.hypot(e.clientX-lx,e.clientY-ly)*.0025);lx=e.clientX;ly=e.clientY;});
+        el.addEventListener('pointerleave',()=>lx=null);
+        return s=>{const dt=last===null?1/60:Math.min(.05,Math.max(0,s-last));last=s;energy*=Math.exp(-dt*.5);const rate=1+energy*1.6;
+          phase+=calm?0:dt*.35*rate;ecgT.tex.offset.x=phase;
+          const th=Math.pow(Math.max(0,Math.sin(phase*7.5)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.03);
+          const bpm=Math.round(72*(1+energy*.9));if(bpm!==cardBpm&&s-painted>.25){cardBpm=bpm;cardBg.paint();painted=s;}};},
       r=>{const lat=r.getObjectByName('food_latte');
         // вау-детализация: глазурь с волной, цеком и вкраплениями, неглазурованная ножка, пена с пузырьками, слоистое тесто, пар на шейдере
         const mats=n=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh)a.push(o.material);});return a;};

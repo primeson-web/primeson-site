@@ -521,7 +521,7 @@ chest = [
 ]
 path = [(CP[0] - 0.36, Y + 0.16, CP[2] - 0.08), (CP[0] - 0.6, Y + 0.05, CP[2] - 0.05), (0.0, Y + 0.046, 1.15), (-0.75, Y + 0.046, 1.15),
         (-1.35, Y + 0.046, 0.55), (-1.4, Y + 0.046, -0.25), (-1.0, Y + 0.046, -0.8), (-0.35, Y + 0.046, -0.95), (0.1, Y + 0.05, -0.7)]
-chest.append(tube('c_tubing', path, 0.046, tubing, res=40, bres=6))
+tubing_ob = tube('clinic_tubing', path, 0.046, tubing, res=40, bres=6)
 YK = (0.18, Y + 0.06, -0.62)
 chest.append(sphere('c_yoke', 0.07, YK, chrome, 24, 12, (1.3, 0.8, 1.0)))
 for s, tip in ((1, (0.95, Y + 0.05, -1.05)), (-1, (0.55, Y + 0.05, -1.45))):
@@ -566,8 +566,11 @@ for x, z in ((-0.15, -0.15), (0.2, 0.15), (-0.5, 1.3)):
     cx, cz = (DI[0] + x, DI[2] + z) if z < 0.5 else (x, z)
     t = lathe('tab', [(0, 0), (0.06, 0), (0.075, 0.008), (0.078, 0.02), (0.075, 0.032), (0.06, 0.04), (0, 0.04)], tablet, move(cx, yy - 0.02, cz), seg=32)
     pills.append(t)
-clinic_static = join('clinic_static', chest + flask + pills)
-niche('Clinic', [clinic_static], (10, 0, 0))
+# вау-детализация: отдельные узлы, чтобы страница навесила свой шейдер на хром, резину, стекло, фарфор
+clinic_chest = join('clinic_chest', chest)
+clinic_flask = join('clinic_flask', flask)
+clinic_dish = join('clinic_dish', pills)
+niche('Clinic', [clinic_chest, tubing_ob, clinic_flask, clinic_dish], (10, 0, 0))
 
 # ======================================================================
 # РЕСТОРАН: доска из ореха, чашка капучино на блюдце, круассан, ложка, зёрна, молочник
@@ -761,7 +764,7 @@ try:
 except AttributeError:
     ng.inputs.new('NodeSocketFloat', 'Occlusion')
 
-AO_RES = {'Podium': 1024, 'sport_static': 1024, 'sport_racket': 512, 'sport_ball': 256, 'clinic_static': 1024, 'food_board': 1024,
+AO_RES = {'Podium': 1024, 'sport_static': 1024, 'sport_racket': 512, 'sport_ball': 256, 'clinic_chest': 1024, 'clinic_tubing': 512, 'clinic_flask': 512, 'clinic_dish': 1024, 'food_board': 1024,
           'food_cup': 1024, 'food_croissant': 512, 'food_spoon': 256, 'food_beans': 256, 'food_latte': 128, 'home_static': 1024, 'home_tools': 512}
 COLOR_RES = {'Podium': 2048, 'food_board': 1024, 'home_static': 1024}
 
