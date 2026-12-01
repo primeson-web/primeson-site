@@ -941,6 +941,32 @@ if(ns){
   home.userData.tick=s=>{water.tex.offset.set(calm?0:s*.03,calm?0:s*.02);const f=1.05+Math.sin(s*1.3)*.05;warm.emissiveIntensity=f;strip.material.emissiveIntensity=f+.1;trees.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};
 
   [sport,med,food,home].forEach(g=>{models.push(g);sc.add(g);});
+  // модели из Blender (media/niche-*.glb, исходник tools/blender/niches.py): мрамор, латунь, стекло, керамика, запечённые тени.
+  // Грузятся, когда блок подходит к экрану: подиум, выбранная ниша, затем остальные. До загрузки работают кодовые модели выше.
+  { const loader=new THREE.GLTFLoader(),groups=[sport,med,food,home],files=['sport','clinic','food','home'],done=new Set();
+    const prep=root=>{root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=!nlite;const m=o.material;
+      // на телефоне стекло без преломления: дешёвая прозрачность вместо отдельного прохода рендера
+      if(nlite&&m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.35;m.depthWrite=false;}});return root;};
+    const swap=(g,root,keep)=>{g.traverse(o=>{if(!o.isMesh)return;for(let p=o;p&&p!==g;p=p.parent)if(p===keep)return;o.visible=false;});g.add(root);};
+    const ticks=[
+      r=>{const rk=r.getObjectByName('sport_racket'),b=r.getObjectByName('sport_ball');
+        return s=>{const h=Math.abs(Math.sin(s*2.3)),hit=Math.pow(1-h,14);b.position.set(1.32,TOP+.26+h*1.1-hit*.03,.2);b.scale.set(1+hit*.16,1-hit*.22,1+hit*.16);b.rotation.set(s*1.6,s*.7,0);rk.rotation.z=calm?0:Math.sin(s*.9)*.012;};},
+      ()=>med.userData.tick,
+      r=>{const lat=r.getObjectByName('food_latte'),old=food.userData.tick;lat.traverse(o=>{if(!o.isMesh)return;
+          // латте-арт из кода: плоская развёртка по диску
+          const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)/1.62+.5;uv[i*2+1]=p.getZ(i)/1.62+.5;}
+          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:latte.tex,roughness:.25,clearcoat:1,clearcoatRoughness:.08});});
+        return s=>{old(s);lat.rotation.y=calm?0:-s*.05;};},
+      r=>{const tr=[0,1,2].map(i=>r.getObjectByName('home_tree'+i)),warmM=[];r.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('warmlight'))warmM.push([o.material,o.material.emissiveIntensity]);});
+        return s=>{const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f);tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
+    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb',g=>ok(prep(g.scene)),undefined,no));
+    const loadNiche=k=>{if(done.has(k))return Promise.resolve();done.add(k);
+      return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
+    const start=async()=>{try{const pod=await get('podium');stageG.traverse(o=>{if(o.isMesh&&o.material!==ringMat&&o!==contact)o.visible=false;});stageG.add(pod);
+        await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
+      catch(e){console.warn('Модели ниш .glb не загрузились, остаются кодовые:',e);}};
+    const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);
+  }
   // подписи-уведомления вокруг модели
   NICHES.forEach((n,k)=>n[3].forEach((label,i)=>{const c=canvasTex(512,150,x=>{pill(x,4,4,504,142,40,'#ffffff');x.beginPath();x.arc(62,75,22,0,7);x.fillStyle=n[2];x.fill();x.font='800 36px Manrope, sans-serif';x.fillStyle='#0b1030';x.fillText(label,108,88);});
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:c.tex,transparent:true,depthTest:false,toneMapped:false}));s.renderOrder=5;sc.add(s);tags.push({s,n:k,i,paint:c.paint});}));
