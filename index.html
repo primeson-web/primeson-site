@@ -941,6 +941,115 @@ if(ns){
   home.userData.tick=s=>{water.tex.offset.set(calm?0:s*.03,calm?0:s*.02);const f=1.05+Math.sin(s*1.3)*.05;warm.emissiveIntensity=f;strip.material.emissiveIntensity=f+.1;trees.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};
 
   [sport,med,food,home].forEach(g=>{models.push(g);sc.add(g);});
+  // мяч-герой для «Спорта» по эталону KYNG Ball: ворс из слоёв (shell texturing), волокна-линии, шов-канавка по полю расстояний,
+  // надпись вплетена в ворс, свой свет и тонмаппинг в шейдере, инерция и изгиб ворса от движения
+  function heroBall(){
+    const T=THREE,small=nlite,W=small?256:512,H=small?128:256,N=small?700:1100,Pn=new Float32Array(N*3),a=.7,b=.3;
+    for(let i=0;i<N;i++){const t=i/N*Math.PI*2;Pn[i*3]=a*Math.cos(t)+b*Math.cos(3*t);Pn[i*3+1]=a*Math.sin(t)-b*Math.sin(3*t);Pn[i*3+2]=2*Math.sqrt(a*b)*Math.sin(2*t);}
+    const data=new Uint8Array(W*H*4);
+    for(let y=0;y<H;y++){const la=((y+.5)/H-.5)*Math.PI,cl=Math.cos(la),dy=Math.sin(la);
+      for(let x=0;x<W;x++){const lo=((x+.5)/W-.5)*Math.PI*2,dx=cl*Math.cos(lo),dz=cl*Math.sin(lo);let m=-1;
+        for(let i=0;i<N*3;i+=3){const d=dx*Pn[i]+dy*Pn[i+1]+dz*Pn[i+2];if(d>m)m=d;}
+        const k=(y*W+x)*4;data[k]=Math.min(255,Math.acos(Math.min(1,m))/.25*255);data[k+3]=255;}}
+    const seam=new T.DataTexture(data,W,H);seam.wrapS=T.RepeatWrapping;seam.magFilter=seam.minFilter=T.LinearFilter;seam.needsUpdate=true;
+    const sdist=d=>{const u=Math.atan2(d.z,d.x)/(Math.PI*2)+.5,w=Math.asin(Math.max(-1,Math.min(1,d.y)))/Math.PI+.5;return data[(Math.min(H-1,w*H|0)*W+Math.min(W-1,u*W|0))*4]/255*.25;};
+    // самая широкая свободная от шва площадка под надпись
+    let best={s:0};const cands=[];
+    for(let i=0;i<1500;i++){const y=1-2*(i+.5)/1500,r=Math.sqrt(1-y*y),t=i*2.399963,d=new T.Vector3(Math.cos(t)*r,y,Math.sin(t)*r);cands.push([sdist(d),d]);}
+    cands.sort((p,q)=>q[0]-p[0]);
+    for(const [,c] of cands.slice(0,40)){const r0=new T.Vector3(0,1,0).cross(c).normalize();
+      for(let k=0;k<36;k++){const rt=r0.clone().applyAxisAngle(c,k*Math.PI/36),up=c.clone().cross(rt);
+        for(let h=.75;h>best.s;h-=.02){let ok=true;
+          for(let i=-5;ok&&i<=5;i++)for(let j=-3;j<=3;j++){const x=i/5*h,y=j/3*h*.5,z=Math.sqrt(Math.max(0,1-x*x-y*y));
+            if(sdist(c.clone().multiplyScalar(z).addScaledVector(rt,x).addScaledVector(up,y))<.07){ok=false;break;}}
+          if(ok){best={s:h,c:c.clone(),r:rt,u:up};break;}}}}
+    const art=document.createElement('canvas');art.width=1024;art.height=512;
+    const ink=new T.CanvasTexture(art);ink.generateMipmaps=false;ink.minFilter=T.LinearFilter;
+    const PRINT=['КОРТ','7']; // надпись на мяче: демо-бренд спортклуба из конструктора
+    function drawInk(){const g=art.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,512);g.fillStyle=g.strokeStyle='#fff';g.textBaseline='alphabetic';
+      const font=px=>'600 '+px+'px Unbounded, Manrope, sans-serif';
+      const width=(txt,px)=>{g.font=font(px);return [...txt].reduce((p,ch)=>p+g.measureText(ch).width,0)+.09*px*(txt.length-1);};
+      const line=(txt,px,y)=>{let x=1024/2-width(txt,px)/2;g.font=font(px);g.lineWidth=px*.018;for(const ch of txt){g.fillText(ch,x,y);g.strokeText(ch,x,y);x+=g.measureText(ch).width+.09*px;}};
+      const px=200*820/width(PRINT[0],200),p2=px*.72,c1=px*.72,c2=p2*.72,gap=px*.2,top=(512-c1-gap-c2)/2;
+      line(PRINT[0],px,top+c1);line(PRINT[1],p2,top+c1+gap+c2);ink.needsUpdate=true;}
+    drawInk();if(document.fonts)document.fonts.load('600 100px Unbounded').then(drawInk,()=>{});
+    const nd=new Uint8Array(64*64*64);for(let i=0,q=12345;i<nd.length;i++){q^=q<<13;q^=q>>>17;q^=q<<5;nd[i]=q&255;}
+    const nz=new T.Data3DTexture(nd,64,64,64);nz.format=T.RedFormat;nz.magFilter=nz.minFilter=T.LinearFilter;nz.wrapS=nz.wrapT=nz.wrapR=T.RepeatWrapping;nz.unpackAlignment=1;nz.needsUpdate=true;
+    const bend={value:new T.Vector3()};
+    const uni={uN:{value:nz},uBend:bend,uSeam:{value:seam},uInk:{value:ink},uC:{value:best.c},uR:{value:best.r},uU:{value:best.u},uS:{value:best.s}};
+    const common=`uniform sampler2D uInk;uniform vec3 uC,uR,uU;uniform float uS;
+      float inkM(vec3 d){if(dot(d,uC)<.3)return 0.;vec2 q=vec2(dot(d,uR),dot(d,uU)*2.)/(uS*2.)+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;return texture2D(uInk,q).r;}
+      uniform sampler2D uSeam;float seamD(vec3 d){vec2 uv=vec2(atan(d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);return texture2D(uSeam,uv).r*.25;}
+      uniform highp sampler3D uN;float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture(uN,(i+f+.5)/64.).r;}`;
+    const light=`vec3 shade(vec3 alb,vec3 n,vec3 v,float h){vec3 K=normalize(vec3(-.55,.7,.55)),B=normalize(vec3(.85,.35,-.45)),B2=normalize(vec3(-.9,-.15,-.4));
+      float ao=mix(.38,1.,h);float key=pow(clamp((dot(n,K)+.35)/1.35,0.,1.),1.5);float fres=pow(1.-clamp(dot(n,v),0.,1.),2.2);
+      vec3 c=alb*(key*vec3(1.12,1.07,.97)+vec3(.045,.075,.07)*(1.+n.y*.5))*ao;c+=alb*vec3(1.5,1.45,1.2)*fres*clamp(dot(n,B)+.45,0.,1.)*(.35+h);
+      c+=vec3(.08,.22,.2)*fres*clamp(dot(n,B2)+.3,0.,1.)*(.3+h*.6);return c;}
+      vec3 out_(vec3 c){c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}`;
+    const ball=new T.Group(),geo=new T.SphereGeometry(1,small?96:128,small?64:96),SH=small?14:22;
+    for(let s=0;s<=SH;s++){const h=s/SH;
+      const m=new T.ShaderMaterial({transparent:s>0,depthWrite:s<SH*.45,uniforms:Object.assign({uH:{value:h}},uni),
+        vertexShader:`uniform float uH;uniform vec3 uBend;varying vec3 vD,vN,vW;${common}
+          void main(){vec3 d=normalize(position);float sd=seamD(d);float groove=-.026*(1.-smoothstep(.022,.085,sd));
+          float fur=.05*smoothstep(.034,.085,sd)*(1.-.3*inkM(d));float r=1.+groove+uH*fur;
+          vD=d;vN=normalize(mat3(modelMatrix)*d);vec4 w=modelMatrix*vec4(d*r,1.);w.xyz+=uBend*uH*uH*fur*length(modelMatrix[0].xyz);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+        fragmentShader:`uniform float uH;varying vec3 vD,vN,vW;${common}${light}
+          void main(){vec3 d=normalize(vD),v=normalize(cameraPosition-vW),n=normalize(vN);
+          float sd=seamD(d)+(noise(d*95.)-.5)*.016;float rubber=1.-smoothstep(.032,.042,sd);
+          float big=noise(d*7.),mid=noise(d*23.+4.);vec3 felt=mix(vec3(.40,.56,.008),vec3(.64,.76,.025),big*.6+mid*.4);
+          if(uH==0.){float weave=noise(d*140.)*.6+noise(d*260.)*.4;vec3 rc=vec3(.74,.73,.62)*(.88+.18*noise(d*55.));
+            float e=smoothstep(.0,.04,sd);rc*=mix(1.05,.75,e);
+            float im=inkM(d+(vec3(noise(d*120.),noise(d*120.+5.),noise(d*120.+9.))-.5)*.0018);
+            vec3 col=mix(mix(felt*(.7+.6*weave),vec3(.006,.022,.016)*(.7+.6*weave),im),rc,rubber);
+            vec3 c=shade(col,n,v,mix(.15,.75,rubber));c+=rubber*vec3(.09)*pow(max(dot(reflect(-v,n),normalize(vec3(-.55,.7,.55))),0.),14.);
+            gl_FragColor=vec4(out_(c),1.);return;}
+          if(rubber>.5)discard;
+          vec3 warp=vec3(noise(d*22.),noise(d*22.+11.),noise(d*22.+27.))-.5;
+          vec3 p1=d*88.+warp*(1.+uH*2.+uH*uH*4.);vec3 p2=d*142.-warp.zxy*(1.5+uH*3.+uH*uH*5.);
+          float n1=noise(p1),n2=noise(p2);float f=max(n1,n2*.96);float th=mix(.32,.78,pow(uH,.85));
+          float al=smoothstep(th-.03,th+.2,f);al*=mix(1.,.62,uH);if(al<.03)discard;
+          vec3 col=felt*(.82+.5*noise(p1*.55+3.));col=mix(col,vec3(.80,.88,.30),smoothstep(.55,1.,uH)*.5);
+          float im=inkM(d+warp*.001*uH);col=mix(col,vec3(.007,.026,.019)*(.7+.8*noise(p2*.5)),im*(.97-.12*uH));
+          vec3 lit=shade(col,n,v,uH);lit*=mix(1.,.55,im);gl_FragColor=vec4(out_(lit),al);}`});
+      const mesh=new T.Mesh(geo,m);mesh.renderOrder=10+s;mesh.castShadow=s===0&&!nlite;ball.add(mesh);}
+    // отдельные ворсинки-линии
+    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const F=small?7000:16000,SEG=7,pos=[],att=[],root=[];
+    for(let i=0;i<F;i++){const y=1-2*(i+.5)/F,r=Math.sqrt(1-y*y),t=i*2.399963;
+      const d=new T.Vector3(Math.cos(t)*r,y,Math.sin(t)*r),q=sdist(d);if(q<.047)continue;
+      if(d.dot(best.c)>.3&&Math.abs(d.dot(best.r))<best.s&&Math.abs(d.dot(best.u))<best.s*.5&&rnd()<.8)continue;
+      const s1=new T.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).cross(d).normalize(),s2=d.clone().cross(s1);
+      const len=.035+Math.pow(rnd(),2.5)*.075,lean=.5+rnd()*1.1,curl=(rnd()-.5)*.9,ph=rnd()*6.28,tone=rnd();
+      const at=k=>d.clone().multiplyScalar(1.016+len*k*(1-.5*k)).addScaledVector(s1,len*lean*k*k).addScaledVector(s2,len*curl*Math.sin(k*4.5+ph)*k);
+      let prev=at(0);for(let j=1;j<=SEG;j++){const nx=at(j/SEG);pos.push(prev.x,prev.y,prev.z,nx.x,nx.y,nx.z);att.push((j-1)/SEG,tone,j/SEG,tone);root.push(d.x,d.y,d.z,d.x,d.y,d.z);prev=nx;}}
+    const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(pos,3));fg.setAttribute('aT',new T.Float32BufferAttribute(att,2));fg.setAttribute('aR',new T.Float32BufferAttribute(root,3));
+    const fibers=new T.LineSegments(fg,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uBend:bend},
+      vertexShader:`attribute vec2 aT;attribute vec3 aR;uniform vec3 uBend;varying vec2 vT;varying vec3 vN,vW;void main(){vT=aT;vN=normalize(mat3(modelMatrix)*aR);
+        vec4 w=modelMatrix*vec4(position,1.);w.xyz+=uBend*aT.x*aT.x*(.05+.05*aT.y)*length(modelMatrix[0].xyz);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`varying vec2 vT;varying vec3 vN,vW;${light}void main(){vec3 v=normalize(cameraPosition-vW);vec3 col=mix(vec3(.55,.70,.04),vec3(.82,.90,.34),vT.y);
+        gl_FragColor=vec4(out_(shade(col,normalize(vN),v,.55+.45*vT.x)),pow(1.-vT.x,.7)*.5);}`}));
+    fibers.renderOrder=11+SH;fibers.frustumCulled=false;ball.add(fibers);
+    // движение: мяч парит над подиумом, тянется к курсору, крутится от рывков, ворс гнётся от скорости
+    const home=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(best.r,best.u,best.c)).invert();
+    const BASE=new T.Vector3(-.2,-.3,.3),R0=.78,vel=new T.Vector2(),off=new T.Vector2(),eu=new T.Euler(),goal=new T.Quaternion(),pq=new T.Quaternion(),
+      prevQ=new T.Quaternion(),dq=new T.Quaternion(),bv=new T.Vector3(),want=new T.Vector3(),spin=new T.Vector2();
+    ball.scale.setScalar(R0);ball.position.copy(BASE);ball.quaternion.copy(home);prevQ.copy(home);
+    let lastT=null;
+    return {ball,spin,update(t,ptr){
+      const dt=lastT===null?1/60:Math.min(.05,Math.max(.001,t-lastT));lastT=t;
+      const tx=calm?0:(ptr?ptr.x*.32:Math.sin(t*.45)*.12),ty=calm?0:(ptr?ptr.y*.2:Math.sin(t*.7)*.05)+(calm?0:Math.sin(t*1.1)*.04);
+      vel.x+=((tx-off.x)*22-vel.x*7.5)*dt;vel.y+=((ty-off.y)*22-vel.y*7.5)*dt;off.x+=vel.x*dt;off.y+=vel.y*dt;
+      ball.position.set(BASE.x+off.x,BASE.y+off.y,BASE.z);
+      spin.multiplyScalar(Math.exp(-dt*1.4));
+      ball.parent.getWorldQuaternion(pq);
+      // ориентация задаётся в мировых координатах: надпись смотрит в камеру, даже когда подиум поворачивают
+      eu.set((calm?0:Math.sin(t*.6)*.12)-ty*1.2+spin.x*.15,(calm?0:Math.sin(t*.43)*.3)+tx*1.6+spin.y*.15,-.06);
+      goal.setFromEuler(eu).multiply(home);goal.premultiply(pq.invert());ball.quaternion.slerp(goal,1-Math.exp(-dt*2.2));
+      dq.copy(ball.quaternion).multiply(prevQ.invert());prevQ.copy(ball.quaternion);
+      const turn=Math.hypot(dq.x,dq.y,dq.z)*2/dt;
+      want.set(-vel.x*.9-(dq.y>0?1:-1)*Math.min(turn,6)*.06,-vel.y*.9-.12,0).clampLength(0,.9);if(calm)want.set(0,0,0);
+      bv.x+=((want.x-bend.value.x)*90-bv.x*7)*dt;bv.y+=((want.y-bend.value.y)*90-bv.y*7)*dt;bend.value.x+=bv.x*dt;bend.value.y+=bv.y*dt;}};
+  }
   // модели из Blender (media/niche-*.glb, исходник tools/blender/niches.py): мрамор, латунь, стекло, керамика, запечённые тени.
   // Грузятся, когда блок подходит к экрану: подиум, выбранная ниша, затем остальные. До загрузки работают кодовые модели выше.
   { const loader=new THREE.GLTFLoader(),groups=[sport,med,food,home],files=['sport','clinic','food','home'],done=new Set();
@@ -949,8 +1058,16 @@ if(ns){
       if(nlite&&m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.35;m.depthWrite=false;}});return root;};
     const swap=(g,root,keep)=>{g.traverse(o=>{if(!o.isMesh)return;for(let p=o;p&&p!==g;p=p.parent)if(p===keep)return;o.visible=false;});g.add(root);};
     const ticks=[
-      r=>{const rk=r.getObjectByName('sport_racket'),b=r.getObjectByName('sport_ball');
-        return s=>{const h=Math.abs(Math.sin(s*2.3)),hit=Math.pow(1-h,14);b.position.set(1.32,TOP+.26+h*1.1-hit*.03,.2);b.scale.set(1+hit*.16,1-hit*.22,1+hit*.16);b.rotation.set(s*1.6,s*.7,0);rk.rotation.z=calm?0:Math.sin(s*.9)*.012;};},
+      r=>{const rk=r.getObjectByName('sport_racket');
+        // пилот вау-детализации: один герой крупно, ракетка за ним, мелочи убраны
+        // ракетка пока не дотягивает до уровня героя: вернём, когда доведём её детализацию
+        ['sport_static','sport_ball','sport_racket'].forEach(n=>{const o=r.getObjectByName(n);if(o)o.visible=false;});
+        const hb=heroBall();sport.add(hb.ball);
+        const el=ns.r.domElement,ptr=new THREE.Vector2();let over=false,px=0,py=0;
+        el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));over=true;
+          if(drag){hb.spin.y+=(e.clientX-px)*.02;hb.spin.x+=(e.clientY-py)*.02;hb.spin.clampLength(0,10);}px=e.clientX;py=e.clientY;});
+        el.addEventListener('pointerleave',()=>over=false);
+        return s=>{rk.rotation.z=calm?0:Math.sin(s*.9)*.012;hb.update(s,over&&shownN===0?ptr:null);};},
       ()=>med.userData.tick,
       r=>{const lat=r.getObjectByName('food_latte'),old=food.userData.tick;lat.traverse(o=>{if(!o.isMesh)return;
           // латте-арт из кода: плоская развёртка по диску
