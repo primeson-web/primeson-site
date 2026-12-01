@@ -362,7 +362,7 @@ function layout(){
   const put=(d,x,z,ry,sc)=>{d.root.position.set(x,0,z);d.root.rotation.y=ry;d.root.scale.setScalar(sc);};
   if(narrow){put(lap,0,-1.5,0,1);put(phone,-1.55,2.5,.28,.8);put(crm,.85,2.5,-.2,.74);view.el=.52;}
   else{put(lap,0,-.2,0,1);put(phone,-3.55,.5,.45,1);put(crm,3.9,.3,-.45,1);view.el=.2;}
-  fit();makePaths();
+  fit();makePaths();if(usePost)post.resize();
 }
 
 let flight=null, shake=0, drop=1;
@@ -392,6 +392,53 @@ function onButton(e){
 addEventListener('pointermove',e=>{look.x=e.clientX/innerWidth-.5;look.y=e.clientY/innerHeight-.5;renderer.domElement.style.cursor=onButton(e)?'pointer':'default';});
 renderer.domElement.addEventListener('click',e=>{if(onButton(e)){touched=true;send();}});
 
+// кинообработка: свечение, боке, хроматика, зерно, виньетка (на телефоне только боке, зерно, виньетка)
+// кадр рисуется как обычно, копируется в текстуру и проходит один общий шейдер; прозрачный фон сохраняется
+const post=(()=>{try{
+  const qs=new THREE.Scene(),oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
+  const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const mat=(fs,u,defs={})=>new THREE.ShaderMaterial({uniforms:u,defines:defs,vertexShader:vs,fragmentShader:fs,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending});
+  const opt={type:THREE.HalfFloatType,depthBuffer:false},bA=new THREE.WebGLRenderTarget(1,1,opt),bB=new THREE.WebGLRenderTarget(1,1,opt);
+  // яркие места (светящиеся экраны и искры) для свечения
+  const bright=mat('uniform sampler2D t;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c.rgb*smoothstep(.72,1.,l),1.);}',{t:{value:null}});
+  const blur=mat('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227;s+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;s+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07;gl_FragColor=vec4(s,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
+  const fin=mat(`uniform sampler2D t,b;uniform vec2 px,focus;uniform float aspect,focusR,blurR,bloomK,caK,grainK,time;varying vec2 vUv;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    vec4 tap(vec2 uv,vec2 ca){vec4 c=texture2D(t,uv);
+      #ifdef CA
+      c.r=texture2D(t,uv+ca).r;c.b=texture2D(t,uv-ca).b;
+      #endif
+      return c;}
+    void main(){
+      vec2 dc=vUv-.5,ca=dc*length(dc)*caK;
+      // боке: резко в зоне экрана ноутбука, мягкое размытие к краям кадра
+      float coc=smoothstep(focusR,focusR*2.4,length((vUv-focus)*vec2(aspect,1.)*vec2(.8,1.)));
+      vec4 c=tap(vUv,ca);float r=coc*blurR;
+      if(r>.4){vec4 s=c;for(int i=0;i<16;i++){float fi=float(i)+.5,a=fi*2.39996;s+=tap(vUv+vec2(cos(a),sin(a))*sqrt(fi/16.)*r*px,ca);}c=s/17.;}
+      #ifdef BLOOM
+      vec3 bl=texture2D(b,vUv).rgb*bloomK;c.rgb+=bl;c.a=min(1.,c.a+max(bl.r,max(bl.g,bl.b)));
+      #endif
+      // виньетка затемняет края, зерно живёт только на изображении, не на фоне страницы
+      c.rgb*=mix(1.,smoothstep(1.25,.3,length(dc*2.*vec2(1.,.8))),.55);
+      c.rgb+=(hash(gl_FragCoord.xy+fract(time)*97.)-.5)*grainK*c.a;
+      c=clamp(c,0.,1.);c.rgb=min(c.rgb,vec3(c.a));gl_FragColor=c;}`,
+    {t:{value:null},b:{value:bA.texture},px:{value:new THREE.Vector2()},focus:{value:new THREE.Vector2(.5,.5)},aspect:{value:1},focusR:{value:.3},blurR:{value:0},bloomK:{value:.75},caK:{value:.007},grainK:{value:.045},time:{value:0}},lite?{}:{BLOOM:1,CA:1});
+  const size=new THREE.Vector2(),v=new THREE.Vector3(),corner=new THREE.Vector3();let fb=null,bw=1,bh=1;
+  return {
+    resize(){renderer.getDrawingBufferSize(size);if(fb)fb.dispose();fb=new THREE.FramebufferTexture(size.x,size.y);
+      bw=Math.max(1,size.x>>2);bh=Math.max(1,size.y>>2);bA.setSize(bw,bh);bB.setSize(bw,bh);
+      const u=fin.uniforms;u.px.value.set(1/size.x,1/size.y);u.aspect.value=size.x/size.y;u.blurR.value=(lite?1.8:2.5)*renderer.getPixelRatio();},
+    render(s){
+      renderer.setRenderTarget(null);renderer.render(scene,camera);renderer.copyFramebufferToTexture(fb);
+      if(!lite){quad.material=bright;bright.uniforms.t.value=fb;renderer.setRenderTarget(bA);renderer.render(qs,oc);quad.material=blur;
+        for(let k=1;k<=2;k++){blur.uniforms.t.value=bA.texture;blur.uniforms.d.value.set(k/bw,0);renderer.setRenderTarget(bB);renderer.render(qs,oc);
+          blur.uniforms.t.value=bB.texture;blur.uniforms.d.value.set(0,k/bh);renderer.setRenderTarget(bA);renderer.render(qs,oc);}}
+      // фокус на экране ноутбука, радиус по его размеру в кадре
+      const u=fin.uniforms;siteFace.getWorldPosition(v).project(camera);corner.set(1.95,1.36,0);siteFace.localToWorld(corner).project(camera);
+      u.focus.value.set(v.x*.5+.5,v.y*.5+.5);u.focusR.value=Math.hypot((corner.x-v.x)*.5*u.aspect.value,(corner.y-v.y)*.5)*(narrow?2.1:1.3);
+      u.t.value=fb;u.time.value=calm?0:s;quad.material=fin;renderer.setRenderTarget(null);renderer.render(qs,oc);}
+  };}catch(e){console.warn('Кинообработка выключена:',e);return null;}})();
+let usePost=!!post;
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
 const born=performance.now();let cx=0,cy=0;
 function tick(now){
@@ -415,7 +462,7 @@ function tick(now){
   }
   sparks.forEach(q=>{if(q.life<=0){q.s.visible=false;return;}q.life-=.025;q.v.y-=.0012;q.v.multiplyScalar(.96);q.s.position.add(q.v);q.s.visible=true;q.s.scale.setScalar(.22*q.life+.02);q.s.material.opacity=Math.max(0,q.life);});
   flashes.forEach(o=>{o.t*=.92;const on=o.t>.02;o.f.visible=o.r.visible=on;if(on){o.f.scale.setScalar(1+o.t*2.2);o.f.material.opacity=o.t;o.r.scale.setScalar(.15+(1-o.t)*1.5);o.r.material.opacity=o.t*.8;}});
-  renderer.render(scene,camera);
+  if(usePost){try{post.render(s);}catch(e){console.warn('Кинообработка выключена:',e);usePost=false;renderer.setRenderTarget(null);renderer.render(scene,camera);}}else renderer.render(scene,camera);
 }
 const redrawAll=()=>redraws.forEach(m=>m.redraw());
 redrawAll();layout();new ResizeObserver(layout).observe(stage);
