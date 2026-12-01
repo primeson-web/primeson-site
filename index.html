@@ -878,11 +878,17 @@ if(ns){
   put(set,lathe([[0,yb],[.5,yb],[.55,yb+.02],[.56,yb+.05],[.62,yb+.08],[.76,yb+.28],[.86,yb+.62],[.9,yb+1],[.915,yb+1.28]]),stoneware);
   put(set,lathe([[.875,yb+1.28],[.855,yb+1],[.8,yb+.58],[.68,yb+.25],[.45,yb+.13],[0,yb+.11]]),glaze);
   put(set,T(.895,.025,Math.PI*2,12,120),glaze,0,yb+1.28,0).rotation.x=Math.PI/2;
-  const latte=canvasTex(512,512,(x,w)=>{const g=x.createRadialGradient(256,256,30,256,256,256);g.addColorStop(0,'#b77a42');g.addColorStop(.7,'#8a4d22');g.addColorStop(1,'#4a2410');x.fillStyle=g;x.fillRect(0,0,w,w);
-    for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?'60,30,14':'210,170,120'},.25)`;x.beginPath();x.arc(Math.random()*w,Math.random()*w,Math.random()*2.2,0,7);x.fill();}
-    x.fillStyle='#f5e6cf';x.shadowColor='rgba(120,70,30,.6)';x.shadowBlur=10;
-    for(let i=0;i<6;i++){const y=150+i*44,s_=1-i*.11;x.beginPath();x.moveTo(256,y+70*s_);x.bezierCurveTo(256-150*s_,y+10,256-120*s_,y-60*s_,256,y-10);x.bezierCurveTo(256+120*s_,y-60*s_,256+150*s_,y+10,256,y+70*s_);x.fill();x.fillStyle=i%2?'#f5e6cf':'#e9d2b0';}
-    x.fillRect(250,150,12,250);});
+  // латте-арт «розетта»: крема с тёмным кольцом у края, листья молока с протяжкой, сердце сверху, микропена
+  const latte=canvasTex(1024,1024,(x,w)=>{const c=w/2;let g=x.createRadialGradient(c,c,0,c,c,c);
+    g.addColorStop(0,'#c99062');g.addColorStop(.55,'#a86a38');g.addColorStop(.84,'#7a4119');g.addColorStop(.95,'#4e230b');g.addColorStop(1,'#2e1405');x.fillStyle=g;x.fillRect(0,0,w,w);
+    for(let i=0;i<240;i++){const a=Math.random()*6.28,r=Math.random()*c*.92,px=c+Math.cos(a)*r,py=c+Math.sin(a)*r,s=10+Math.random()*46,gg=x.createRadialGradient(px,py,0,px,py,s);
+      gg.addColorStop(0,`rgba(${Math.random()<.55?'70,32,10':'222,176,124'},.16)`);gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.fillRect(px-s,py-s,s*2,s*2);}
+    x.save();x.translate(c,c);x.rotate(-.18);x.lineCap='round';x.shadowColor='rgba(255,246,232,.85)';x.shadowBlur=16;x.strokeStyle=x.fillStyle='#fbf3e6';
+    for(let i=0;i<11;i++){const k=i/10,y=300-k*470,hw=300-k*200+Math.sin(i*2.1)*8,sag=46-k*18,lw=34-k*18;x.lineWidth=lw;x.beginPath();
+      x.moveTo(-hw,y-sag+Math.sin(i*1.7)*5);x.bezierCurveTo(-hw*.38,y+sag*.95,hw*.38,y+sag*.95+Math.cos(i*1.3)*4,hw,y-sag+Math.cos(i*2.3)*5);x.stroke();}
+    x.beginPath();x.moveTo(0,-205);x.bezierCurveTo(-95,-300,-120,-185,0,-120);x.bezierCurveTo(120,-185,95,-300,0,-205);x.fill();
+    x.lineWidth=8;x.beginPath();x.moveTo(0,-250);x.quadraticCurveTo(10,40,-2,350);x.stroke();x.restore();
+    for(let i=0;i<9000;i++){x.fillStyle=`rgba(255,250,240,${Math.random()*.07})`;x.fillRect(Math.random()*w,Math.random()*w,1.6,1.6);}});
   const coffee=put(set,new THREE.CircleGeometry(.865,80),P(0xffffff,{map:latte.tex,roughness:.25,clearcoat:1,clearcoatRoughness:.08}),0,yb+1.1,0);coffee.rotation.x=-Math.PI/2;
   put(set,T(.3,.075,Math.PI*1.18,16,64),stoneware,1.04,yb+.72,0).rotation.z=-Math.PI*.59;
   const sp=new THREE.Shape();sp.absellipse(0,0,.17,.25,0,Math.PI*2,false,0);
@@ -1050,6 +1056,33 @@ if(ns){
       want.set(-vel.x*.9-(dq.y>0?1:-1)*Math.min(turn,6)*.06,-vel.y*.9-.12,0).clampLength(0,.9);if(calm)want.set(0,0,0);
       bv.x+=((want.x-bend.value.x)*90-bv.x*7)*dt;bv.y+=((want.y-bend.value.y)*90-bv.y*7)*dt;bend.value.x+=bv.x*dt;bend.value.y+=bv.y*dt;}};
   }
+  // микрорельеф материала поверх физического освещения: шум в координатах предмета даёт высоту, из неё нормаль
+  // (как bump map, но без текстуры), плюс правка цвета. Используется для глазури, пены, теста.
+  const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+    float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+      return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
+    vec2 vor(vec3 p){vec3 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec3 g=vec3(x,y,z),o=vec3(h3(i+g),h3(i+g+19.1),h3(i+g+47.3));
+      float d=length(g+o-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(d1,d2-d1);}
+    vec3 perturbN(vec3 pos,vec3 n,float h){vec3 dpx=dFdx(pos),dpy=dFdy(pos);float dhx=dFdx(h),dhy=dFdy(h);vec3 r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
+      vec3 g=sign(det)*(dhx*r1+dhy*r2);return normalize(abs(det)*n-g);}`;
+  function detail(m,key,colGLSL){
+    m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
+      sh.fragmentShader='varying vec3 vOP;\n'+NOISE+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+colGLSL)
+        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=perturbN(-vViewPosition,normal,H);')
+        .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=perturbN(-vViewPosition,clearcoatNormal,H*.8);\n#endif');};
+    m.customProgramCacheKey=()=>key;m.needsUpdate=true;}
+  // пар: струйки на шейдере (вихревой шум), всегда стоят вертикально к камере и клонятся от курсора
+  function steamPlume(seed){const g=new THREE.PlaneGeometry(.9,2.3,1,40);g.translate(0,1.15,0);
+    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},lean:{value:0},seed:{value:seed}},
+      vertexShader:`uniform float t,lean,seed;varying vec2 vUv;void main(){vUv=uv;vec3 p=position;float k=uv.y;p.x+=lean*k*k*.9+sin(k*5.+t*.9+seed)*.08*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+      fragmentShader:`uniform float t,seed;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+        float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p*=2.02;a*=.5;}return s;}
+        void main(){vec2 q=vUv;float y=q.y;vec2 p=vec2(q.x*2.2,y*3.-t*.45)+seed;vec2 w=vec2(fb(p+t*.05),fb(p+3.1));float n=fb(p+w*1.6);
+          float wd=mix(.14,.42,y),edge=1.-smoothstep(wd*.35,wd,abs(q.x-.5+(w.x-.5)*.25*y));float env=smoothstep(0.,.16,y)*(1.-smoothstep(.45,1.,y));
+          gl_FragColor=vec4(vec3(.97,.95,.93),smoothstep(.42,.82,n)*edge*env*.34);}`});
+    const p=new THREE.Mesh(g,m);p.renderOrder=8;p.frustumCulled=false;return p;}
   // модели из Blender (media/niche-*.glb, исходник tools/blender/niches.py): мрамор, латунь, стекло, керамика, запечённые тени.
   // Грузятся, когда блок подходит к экрану: подиум, выбранная ниша, затем остальные. До загрузки работают кодовые модели выше.
   { const loader=new THREE.GLTFLoader(),groups=[sport,med,food,home],files=['sport','clinic','food','home'],done=new Set();
@@ -1069,11 +1102,32 @@ if(ns){
         el.addEventListener('pointerleave',()=>over=false);
         return s=>{rk.rotation.z=calm?0:Math.sin(s*.9)*.012;hb.update(s,over&&shownN===0?ptr:null);};},
       ()=>med.userData.tick,
-      r=>{const lat=r.getObjectByName('food_latte'),old=food.userData.tick;lat.traverse(o=>{if(!o.isMesh)return;
+      r=>{const lat=r.getObjectByName('food_latte');
+        // вау-детализация: глазурь с волной, цеком и вкраплениями, неглазурованная ножка, пена с пузырьками, слоистое тесто, пар на шейдере
+        const mats=n=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh)a.push(o.material);});return a;};
+        if(!nlite){
+          mats('food_cup').forEach(m=>{const k=m.name.split('.')[0];
+            if(k==='glaze')detail(m,'glaze',`float spk=smoothstep(.93,.975,vn(vOP*55.))*.7;vec2 vr=vor(vOP*11.);float crack=1.-smoothstep(.0,.022,vr.y);
+              diffuseColor.rgb*=1.-spk*.5;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.84,.8,.74),crack*.55);
+              float H=fbm(vOP*3.5)*.006+vn(vOP*40.)*.0005-crack*.0009;`);
+            else if(k==='clay')detail(m,'clay',`float gr=vn(vOP*160.);diffuseColor.rgb*=.85+.3*gr;float H=gr*.0016;`);});
+          mats('food_croissant').forEach(m=>detail(m,'dough',`float lam=sin(vOP.x*80.+vOP.z*30.+fbm(vOP*5.)*7.)*.5+.5;float fl=vn(vOP*140.);float bl=fbm(vOP*14.);
+            diffuseColor.rgb*=.8+.32*mix(lam,bl,.5);diffuseColor.rgb+=vec3(.06,.035,.0)*smoothstep(.75,1.,fl);
+            float H=lam*.0045+bl*.004+fl*.0012;`));
+          mats('food_spoon').forEach(m=>{m.roughness=.14;});}
+        lat.traverse(o=>{if(!o.isMesh)return;
           // латте-арт из кода: плоская развёртка по диску
           const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)/1.62+.5;uv[i*2+1]=p.getZ(i)/1.62+.5;}
-          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:latte.tex,roughness:.25,clearcoat:1,clearcoatRoughness:.08});});
-        return s=>{old(s);lat.rotation.y=calm?0:-s*.05;};},
+          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:latte.tex,roughness:.3,clearcoat:.6,clearcoatRoughness:.15});
+          if(!nlite)detail(o.material,'foam',`vec2 b=vor(vOP*85.);float bub=smoothstep(.5,.05,b.x);diffuseColor.rgb*=.93+.1*bub;float H=bub*.0011+fbm(vOP*18.)*.0014;`);});
+        steam.forEach(s=>s.visible=false);
+        // герой крупнее: весь набор ×1.3 относительно центра подиума, низ остаётся на мраморе
+        const K=1.3;r.scale.setScalar(K);r.position.y=TOP*(1-K);
+        const plumes=[[-.16,0,1.3],[.05,.06,4.1],[.2,-.04,7.7]].map(([dx,dz,sd])=>{const p=steamPlume(sd);p.scale.setScalar(K);p.position.set((.35+dx)*K,TOP+1.2*K,(-.3+dz)*K);food.add(p);return p;});
+        const el=ns.r.domElement,cw=new THREE.Vector3(),pw=new THREE.Vector3();let px=0,over=false,lean=0;
+        el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();px=(e.clientX-b.left)/b.width*2-1;over=true;});el.addEventListener('pointerleave',()=>over=false);
+        return s=>{lat.rotation.y=calm?0:-s*.05;lean+=((over&&shownN===2?-px*.45:Math.sin(s*.3)*.08)-lean)*.05;ns.camera.getWorldPosition(cw);
+          plumes.forEach(p=>{p.getWorldPosition(pw);p.lookAt(cw.x,pw.y,cw.z);p.material.uniforms.t.value=calm?0:s;p.material.uniforms.lean.value=calm?0:lean;p.visible=!calm||true;});};},
       r=>{const tr=[0,1,2].map(i=>r.getObjectByName('home_tree'+i)),warmM=[];r.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('warmlight'))warmM.push([o.material,o.material.emissiveIntensity]);});
         return s=>{const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f);tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
     const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb',g=>ok(prep(g.scene)),undefined,no));

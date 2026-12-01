@@ -650,23 +650,25 @@ cr = croissant_ob()
 miny = min(t3(v.co)[1] for v in cr.data.vertices)
 transform(cr, chain(scl(1.18, 1.18, 1.18), rot_y(2.35), move(-0.75, BOARD_T - miny * 1.18 + 0.002, 0.3)))
 cr['smooth'] = 80
+# вау-детализация: один герой (чашка), круассан вторым планом, три зерна; молочник убран.
+# Отдельные узлы, чтобы страница навесила на каждый свой шейдер микрорельефа (глазурь, пена, тесто).
 beans = []
-for i, (x, z, ry, on_board) in enumerate(((-0.15, 0.62, 0.3, 1), (0.05, 0.45, 1.7, 1), (-0.35, 0.72, 2.6, 1), (1.45, 1.05, 0.9, 0),
-                                           (-1.55, 0.95, 2.2, 0), (1.6, 0.55, 3.5, 0), (-1.3, 1.25, 1.2, 0))):
-    yb = (BOARD_T if on_board else TOP) + 0.058
+for i, (x, z, ry) in enumerate(((-0.15, 0.62, 0.3), (0.05, 0.45, 1.7), (-0.35, 0.72, 2.6))):
+    yb = BOARD_T + 0.058
     bb = sphere('bean%d' % i, 0.1, (0, 0, 0), bean, 28, 16, (1.0, 0.6, 0.74))
     crease = box('crease', 0.17, 0.012, 0.014, (0, 0.058, 0), blackr)
     beans.append(transform(join('bean%d' % i, [bb, crease]), chain(rot_y(ry), move(x, yb, z))))
-pitcher = lathe('pitcher', [(0, TOP), (0.22, TOP), (0.24, TOP + 0.02), (0.25, TOP + 0.3), (0.21, TOP + 0.5), (0.2, TOP + 0.62), (0.215, TOP + 0.66),
-                            (0.205, TOP + 0.665), (0.19, TOP + 0.62), (0.2, TOP + 0.5), (0.235, TOP + 0.3), (0, TOP + 0.03)], glaze, move(-1.45, 0, -0.55), seg=64)
-ph = tube('pitcher_h', [(-1.45 - 0.22, TOP + 0.55, -0.55), (-1.45 - 0.38, TOP + 0.5, -0.55), (-1.45 - 0.38, TOP + 0.25, -0.55), (-1.45 - 0.24, TOP + 0.18, -0.55)],
-          0.03, glaze, res=12)
-food_static = join('food_static', [saucer, cup, foot, hnd, spoon, cr] + beans + [pitcher, ph])
-food_static['smooth'] = 60
+food_cup = join('food_cup', [saucer, cup, foot, hnd])
+food_cup['smooth'] = 60
+food_spoon = join('food_spoon', [spoon])
+food_spoon['smooth'] = 60
+food_beans = join('food_beans', beans)
+food_beans['smooth'] = 60
+cr.name = 'food_croissant'
 latte = lathe('food_latte', [(0, 0), (0.8, 0), (0.81, -0.01), (0, -0.01)], lattem, seg=96)
 transform(latte, move(C[0], YC + 0.93, C[1]))
 origin_at(latte, (C[0], YC + 0.93, C[1]))
-niche('Food', [board, food_static, latte], (20, 0, 0))
+niche('Food', [board, food_cup, food_spoon, cr, food_beans, latte], (20, 0, 0))
 
 # ======================================================================
 # УСЛУГИ: архитектурный макет виллы на дубовой подложке, рулон чертежа, рулетка, карандаш
@@ -760,7 +762,7 @@ except AttributeError:
     ng.inputs.new('NodeSocketFloat', 'Occlusion')
 
 AO_RES = {'Podium': 1024, 'sport_static': 1024, 'sport_racket': 512, 'sport_ball': 256, 'clinic_static': 1024, 'food_board': 1024,
-          'food_static': 1024, 'food_latte': 128, 'home_static': 1024, 'home_tools': 512}
+          'food_cup': 1024, 'food_croissant': 512, 'food_spoon': 256, 'food_beans': 256, 'food_latte': 128, 'home_static': 1024, 'home_tools': 512}
 COLOR_RES = {'Podium': 2048, 'food_board': 1024, 'home_static': 1024}
 
 
