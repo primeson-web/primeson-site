@@ -132,7 +132,8 @@ h3{font:600 20px var(--display);margin:0}
 // Three.js r170 как модуль; сцены ниже берут его из window.THREE
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-window.THREE = {...T, Reflector};
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = {...T, Reflector, GLTFLoader};
 </script>
 <script type="module">
 // fromTap: живая сцена запущена кнопкой на телефоне, без пролёта камеры, заявка улетает сразу
@@ -284,7 +285,7 @@ const well=rounded(4.02,1.5,.07,std(0x1a1c22,.7,.5));well.rotation.x=-Math.PI/2;
   rows.forEach((row,r)=>{const widths=row.map(k=>k===' '?5:['tab','⌫'].includes(k)?1.5:['caps','⏎'].includes(k)?1.9:k==='⇧'?2.4:1),total=widths.reduce((a,b)=>a+b,0),unit=3.9/total,depth=r?.225:.16,z=-1.03+(r?.2+(r-1)*.245+.025:.035);let x=-1.95;
     row.forEach((k,i)=>{const w=widths[i]*unit,m=new THREE.Mesh(keyGeo,keyMat);m.scale.set(w-.035,depth,.04);m.rotation.x=-Math.PI/2;m.position.set(x+w/2,.168,z+.03);m.castShadow=true;lap.g.add(m);
       c.font=`600 ${k.length>1?18:r?30:18}px Manrope, sans-serif`;c.fillStyle='rgba(215,222,245,.8)';c.fillText(k,(x+w/2+2.01)/4.02*1560,(z+.03+1.13)/1.5*560);x+=w;});});
-  const legends=new THREE.Mesh(new THREE.PlaneGeometry(4.02,1.5),new THREE.MeshBasicMaterial({map:texture(cv),transparent:true,depthWrite:false,toneMapped:false,opacity:.85}));legends.rotation.x=-Math.PI/2;legends.position.set(0,.188,-.38);lap.g.add(legends); }
+  const legends=new THREE.Mesh(new THREE.PlaneGeometry(4.02,1.5),new THREE.MeshBasicMaterial({map:texture(cv),transparent:true,depthWrite:false,toneMapped:false,opacity:.85}));legends.rotation.x=-Math.PI/2;legends.position.set(0,.188,-.38);lap.g.add(legends);lap.legends=legends; }
 const pad=rounded(1.6,.88,.07,std(0x9aa0ae,1,.2));pad.rotation.x=-Math.PI/2;pad.position.set(0,.168,.9);pad.receiveShadow=true;lap.g.add(pad);
 const holes=new THREE.InstancedMesh(new THREE.CircleGeometry(.009,8),black,2*5*26);{const o=new THREE.Object3D();let n=0;[-1,1].forEach(side=>{for(let i=0;i<5;i++)for(let j=0;j<26;j++){o.position.set(side*(2.08+i*.032),.168,-1.0+j*.047);o.rotation.x=-Math.PI/2;o.updateMatrix();holes.setMatrixAt(n++,o.matrix);}});}lap.g.add(holes);
 const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.4,24),std(0x2a2c33,.9,.35));hinge.rotation.z=Math.PI/2;hinge.position.set(0,.17,-1.4);lap.g.add(hinge);
@@ -333,6 +334,21 @@ const tcam=new THREE.Mesh(new THREE.CircleGeometry(.02,20),std(0x10162a,.8,.1));
 [1.0,1.22].forEach(x=>{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.13,4,12),titan);b.rotation.z=Math.PI/2;b.scale.z=1.4;b.position.set(x,2.405,-.04);tb.add(b);});
 spill(crm.root,3,1.2,0x6c84ff,0,.006,.9);
 const devices=[lap,phone,crm];
+// модели из Blender (media/devices.glb, исходник tools/blender/devices.py): форма и запечённые тени (AO).
+// Пока файл грузится или если он недоступен, работают кодовые модели выше. Материалы остаются кодовыми.
+{ const hw=new Set([alu,titan,black,keyMat,darkAlu,bandMat,pad.material,well.material,hinge.material]),spare=new Set([holes,lensRing]);
+  const MAT={alu,titan,black,keys:keyMat,darkalu:darkAlu,band:bandMat,pad:pad.material,hinge:hinge.material};
+  new THREE.GLTFLoader().load('media/devices.glb',gltf=>{
+    const part=name=>{const o=gltf.scene.getObjectByName(name);o.traverse(m=>{if(!m.isMesh)return;const src=m.material,mm=(MAT[src.name.split('.')[0]]||alu).clone();
+      if(src.map){src.map.colorSpace=THREE.NoColorSpace;mm.aoMap=src.map;mm.aoMapIntensity=1;}
+      // зерно шероховатости и направление шлифовки рассчитаны на кодовую развёртку, у моделей из Blender она другая
+      mm.roughnessMap=null;if(mm.isMeshPhysicalMaterial)mm.anisotropy=0;m.material=mm;m.castShadow=m.receiveShadow=!lite;});return o;};
+    [lap.g,phone.g,crm.g].forEach(g=>g.traverse(o=>{if(o.isMesh&&hw.has(o.material)&&!spare.has(o))o.visible=false;}));
+    lap.g.add(part('Laptop_Base'));lid.add(part('Laptop_Lid'));pb.add(part('Phone_Body'));phone.g.add(part('Phone_Stand'));tb.add(part('Tablet_Body'));crm.g.add(part('Tablet_Leg'));
+    lap.legends.position.y=.1775; // подписи ложатся на верх клавиш из Blender
+    window.__devicesReady=true;
+  },undefined,e=>console.warn('Модели .glb не загрузились, остаются кодовые:',e));
+}
 
 const N=lite?140:320, pos=new Float32Array(N*3);
 for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*22;pos[i*3+1]=Math.random()*8;pos[i*3+2]=-4-Math.random()*8;}
