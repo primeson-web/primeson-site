@@ -756,7 +756,7 @@ const puff=canvasTex(128,128,x=>{for(let i=0;i<14;i++){const px=40+Math.random()
 const spriteOf=(color,add_=true,map=dot)=>new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,depthWrite:false,toneMapped:false,blending:add_?THREE.AdditiveBlending:THREE.NormalBlending}));
 const TOP=-1.55;
 
-let stageG,ringMat,glowS,rimL,bits=[],contact,keyL,keyHome,keyI;
+let stageG,ringMat,podGlow,glowS,rimL,bits=[],contact,keyL,keyHome,keyI;
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
 const ns=mini('nview',[5.6,4.8],(a,s)=>{
   if(leaving){born-=calm?1:.09;if(born<=0){born=0;leaving=false;shownN=niche;boom=true;theme();}}else born=Math.min(1,born+(calm?1:.035));
@@ -773,7 +773,7 @@ const ns=mini('nview',[5.6,4.8],(a,s)=>{
     const side=t.i?1:-1,x=side*(narrow?1.25:2.45),y=narrow?(t.i?-2.05:2.05):(t.i?-.4:1.05);t.s.position.set(x*(.7+.3*q),y+Math.sin(s*1.5+t.i*3)*.07,1.2);t.s.scale.set(1.7*(narrow?1.3:1),.5*(narrow?1.3:1),1);});
   const d=a.dist*(narrow?1.04:.98);a.camera.position.set(0,Math.sin(.24+tilt)*d,Math.cos(.24+tilt)*d);a.camera.lookAt(0,-.62,0);
 });
-function theme(){if(!ringMat)return;if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);keyL.intensity=keyI;keyL.color.copy(raw(0xfff2e0));}const c=NICHES[shownN][2];ringMat.color.set(c);glowS.material.color.set(c);rimL.color.copy(raw(c));bits.forEach(b=>b.s.material.color.set(c));}
+function theme(){if(!ringMat)return;if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);keyL.intensity=keyI;keyL.color.copy(raw(0xfff2e0));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimL.color.copy(raw(c));bits.forEach(b=>b.s.material.color.set(c));}
 if(ns){
   const R=ns.r,sc=ns.scene;
   R.setPixelRatio(Math.min(devicePixelRatio||1,nlite?1.5:2));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
@@ -789,13 +789,28 @@ if(ns){
   rimL=new THREE.DirectionalLight(0xffffff,1.1*PI);rimL.position.set(-5,2.5,-4);sc.add(rimL);
   const fill=new THREE.DirectionalLight(raw(0x9fb2ff),.35*PI);fill.position.set(-4,1,5);sc.add(fill);
 
-  // подиум из тёмного камня с металлическим кантом
+  // подиум: парящий диск из тёмного анодированного алюминия с токарными кольцами,
+  // светящаяся щель цвета ниши на крышке и свет из-под диска на утопленном цоколе
   stageG=new THREE.Group();sc.add(stageG);
-  // шероховатость ниже, чем в r128: в r170 отражения размываются сильнее
-  const stone=P(0x0b0d16,{roughness:.36,roughnessMap:noise(256,140,255,2),clearcoat:.25,clearcoatRoughness:.28});
-  put(stageG,C(2.05,2.1,.3,96),stone,0,TOP-.15,0);put(stageG,C(2.32,2.4,.16,96),P(0x0f1220,{roughness:.33}),0,TOP-.38,0);
-  const brushed=P(0xb9bec8,{metalness:1,roughness:.3});const band=put(stageG,T(2.07,.022,Math.PI*2,12,160),brushed,0,TOP-.01,0);band.rotation.x=Math.PI/2;
-  ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false});const r1=new THREE.Mesh(T(2.36,.012,Math.PI*2,8,160),ringMat);r1.rotation.x=Math.PI/2;r1.position.y=TOP-.3;stageG.add(r1);
+  ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false});
+  {const seg=nlite?96:180;
+   const alu=P(0x323a4e,{metalness:.55,roughness:.34,clearcoat:.6,clearcoatRoughness:.14,envMapIntensity:1.5});
+   put(stageG,lathe([[0,TOP-.17],[1.88,TOP-.17],[1.925,TOP-.155],[1.945,TOP-.13],[1.95,TOP-.1],[1.95,TOP-.045],[1.94,TOP-.02],[1.915,TOP-.004],[1.87,TOP],[1.66,TOP],[1.655,TOP-.012],[1.625,TOP-.012],[1.62,TOP],[0,TOP]],seg),alu);
+   if(!nlite)detail(alu,'podium',`float r=length(vOP.xz),top=step(${(TOP-.003).toFixed(3)},vOP.y);
+     float q=r*380.,fw=fwidth(q),ring=sin(q)*clamp(1.-fw*.5,0.,1.);
+     diffuseColor.rgb*=.88+.2*vn(vec3(r*38.,0.,0.))+.06*ring*top;
+     float H=top*(ring*.00035+vn(vec3(r*9.,0.,0.))*.0005)+vn(vOP*140.)*.00012;`);
+   // щель на крышке: тёмный паз и светящаяся нить в нём
+   const slot=new THREE.Mesh(T(1.64,.0055,Math.PI*2,6,seg),ringMat);slot.rotation.x=PI/2;slot.position.y=TOP-.006;stageG.add(slot);
+   // цоколь глубоко под диском: из щели между ними выходит свет
+   put(stageG,C(1.5,1.56,.3,seg),P(0x07080d,{roughness:.55,metalness:.5}),0,TOP-.33,0);
+   const under=new THREE.Mesh(T(1.505,.012,Math.PI*2,8,seg),ringMat);under.rotation.x=PI/2;under.position.y=TOP-.19;stageG.add(under);
+   // отсвет на нижней кромке диска
+   const halo=new THREE.Mesh(new THREE.RingGeometry(1.2,2.9,seg,1),new THREE.MeshBasicMaterial({map:canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);
+     g.addColorStop(.41,'rgba(255,255,255,0)');g.addColorStop(.52,'rgba(255,255,255,.55)');g.addColorStop(.7,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}).tex,
+     transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}));
+   {const p=halo.geometry.attributes.position,uv=halo.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/5.8+.5,p.getY(i)/5.8+.5);}
+   halo.rotation.x=-PI/2;halo.position.y=TOP-.48;stageG.add(halo);podGlow=halo.material;}
   const shade=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,8,.8)');g.addColorStop(.6,'rgba(0,0,8,.35)');g.addColorStop(1,'rgba(0,0,8,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
   contact=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.2),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
   glowS=spriteOf(0xffffff);glowS.scale.set(8,5.5,1);glowS.position.set(0,.2,-3.5);sc.add(glowS);
@@ -1057,6 +1072,77 @@ if(ns){
       want.set(-vel.x*.9-(dq.y>0?1:-1)*Math.min(turn,6)*.06,-vel.y*.9-.12,0).clampLength(0,.9);if(calm)want.set(0,0,0);
       bv.x+=((want.x-bend.value.x)*90-bv.x*7)*dt;bv.y+=((want.y-bend.value.y)*90-bv.y*7)*dt;bend.value.x+=bv.x*dt;bend.value.y+=bv.y*dt;}};
   }
+  // ракетка-герой: обод с профилем и канавкой под струны, карбон 3K под лаком, бампер с люверсами,
+  // струны переплетены (продольные и поперечные идут то сверху, то снизу), обмотка ручки с нахлёстом и перфорацией
+  function heroRacket(){
+    const T=THREE,lo=nlite,grp=new T.Group(),A=.6,B=.78,HC=2.3,W=.072,D=.15;
+    const mergeG=list=>{const pos=[],nor=[],col=[],idx=[];let off=0;list.forEach(g=>{const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color;
+        for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(n.getX(i),n.getY(i),n.getZ(i));if(c)col.push(c.getX(i),c.getY(i),c.getZ(i));}
+        const ix=g.index;for(let i=0;i<ix.count;i++)idx.push(ix.getX(i)+off);off+=p.count;g.dispose();});
+      const m=new T.BufferGeometry();m.setAttribute('position',new T.Float32BufferAttribute(pos,3));m.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+      if(col.length)m.setAttribute('color',new T.Float32BufferAttribute(col,3));m.setIndex(idx);return m;};
+    // профиль балки: скруглённый прямоугольник (u поперёк обода, v по толщине), на внешней стороне канавка под струны
+    const prof=(w,d,r,g)=>{const pts=[];[[w/2-r,d/2-r,0],[-w/2+r,d/2-r,PI/2],[-w/2+r,-d/2+r,PI],[w/2-r,-d/2+r,1.5*PI]].forEach(([cx,cy,a0])=>{
+        for(let i=0;i<=4;i++){const a=a0+i/4*PI/2;pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}});
+      if(g)pts.push([w/2,-g*1.7],[w/2-g*.8,-g*.8],[w/2-g*.8,g*.8],[w/2,g*1.7]);return pts;};
+    // протяжка профиля по пути в плоскости XY: n — нормаль в плоскости, z — толщина; цвет покраски по длине
+    const sweep=(path,closed,pr,paint)=>{const M=pr.length,R=path.length,pn=pr.map((p,j)=>{const a=pr[(j+M-1)%M],b=pr[(j+1)%M],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return [dy/l,-dx/l];});
+      const pos=[],nor=[],col=[],idx=[];path.forEach(({p,n,s})=>{const c=paint(s);pr.forEach(([u,v],j)=>{pos.push(p.x+n.x*u,p.y+n.y*u,v);nor.push(n.x*pn[j][0],n.y*pn[j][0],pn[j][1]);col.push(...c);});});
+      for(let i=0;i<(closed?R:R-1);i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=((i+1)%R)*M+j,d=((i+1)%R)*M+(j+1)%M;idx.push(a,c,b,b,c,d);}
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g;};
+    const BLK=[.012,.013,.017],LIME=[.5,.78,.03],WHT=[.85,.85,.82];
+    // голова: s=0 на «трёх часах», .25 сверху; лаймовые вставки сверху и по бокам, белая тонкая полоса у горла
+    const NH=lo?140:280,head=[];for(let i=0;i<NH;i++){const t=i/NH*PI*2;head.push({p:V(Math.cos(t)*A,HC+Math.sin(t)*B),n:V(Math.cos(t)*B,Math.sin(t)*A).normalize(),s:i/NH});}
+    const band=(s,a,b)=>s>a&&s<b,paintH=s=>band(s,.215,.285)||band(s,.455,.505)||band(s,-1,.045)||band(s,.955,2)?LIME:(band(s,.505,.512)||band(s,.988,.995)?WHT:BLK);
+    const parts=[sweep(head,true,prof(W,D,.022,.014),paintH)];
+    // горло: два плеча от боков головы сходятся к ручке
+    [-1,1].forEach(k=>{const cv=new T.CatmullRomCurve3([V(k*A*.86,HC-B*.5),V(k*.42,HC-B*.93),V(k*.17,1.42),V(k*.06,1.12),V(k*.045,.98)]),NP=lo?40:70,arm=[];
+      for(let i=0;i<=NP;i++){const u=i/NP,p=cv.getPointAt(u),t=cv.getTangentAt(u);const n=V(t.y,-t.x).normalize();if(n.x*k<0)n.negate();arm.push({p,n,s:u});}
+      parts.push(sweep(arm,false,prof(.058,.13,.02,0),s=>s>.9?LIME:BLK));});
+    const frame=new T.Mesh(mergeG(parts),P(0xffffff,{vertexColors:true,roughness:.32,metalness:.15,clearcoat:1,clearcoatRoughness:.04,side:T.DoubleSide}));
+    if(!lo)detail(frame.material,'carbon',`float isC=1.-step(.1,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      vec2 q=vec2(vOP.x+vOP.z*.7,vOP.y-vOP.z*.7)*95.;vec2 c=floor(q),f=fract(q);float tw=mod(c.x+c.y,2.);float wv=sin((tw>.5?f.x:f.y)*3.14159);
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.010,.011,.015),vec3(.05,.054,.064),tw)*(.75+.35*wv),isC);
+      float H=isC*(tw-.5)*wv*.0005+(1.-isC)*vn(vOP*300.)*.00008;`);
+    grp.add(frame);
+    // бампер сверху и люверсы на концах струн
+    const bump=[];for(let i=0;i<=60;i++){const t=PI*(.3+i/60*.4);bump.push({p:V(Math.cos(t)*(A+W/2+.006),HC+Math.sin(t)*(B+W/2+.006)),n:V(Math.cos(t)*B,Math.sin(t)*A).normalize(),s:0});}
+    const rub=P(0x16181e,{roughness:.6,clearcoat:.2,clearcoatRoughness:.5});
+    if(!lo)detail(rub,'rubberr',`float g=vn(vOP*240.);diffuseColor.rgb*=.9+.2*g;float H=g*.0004;`);
+    grp.add(new T.Mesh(sweep(bump,false,prof(.014,D*.7,.006,0),()=>[1,1,1]),rub));
+    // струны: внутренний контур обода, шаг основы и утка, переплетение через смещение по z
+    const Ai=A-W/2,Bi=B-W/2,NM=16,NC=19,dx=Ai*1.7/(NM-1),dy=Bi*1.78/(NC-1),x0=-Ai*.85,y0=HC-Bi*.89,zA=.0085,ends=[];
+    const sg=[],SR=lo?.0075:.0068,SEG=lo?40:110,RS=lo?4:6;
+    for(let i=0;i<NM;i++){const x=x0+i*dx,h=Bi*Math.sqrt(1-(x/Ai)**2)+W*.3,pts=[];
+      for(let k=0;k<=SEG;k++){const y=HC-h+2*h*k/SEG;pts.push(V(x,y,zA*Math.cos(PI*(y-y0)/dy+i*PI)));}
+      sg.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),SEG,SR,RS,false));ends.push([x,HC-h],[x,HC+h]);}
+    for(let j=0;j<NC;j++){const y=y0+j*dy,h=Ai*Math.sqrt(Math.max(0,1-((y-HC)/Bi)**2))+W*.3,pts=[];
+      for(let k=0;k<=SEG;k++){const x=-h+2*h*k/SEG;pts.push(V(x,y,-zA*Math.cos(PI*(x-x0)/dx+j*PI)));}
+      sg.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),SEG,SR,RS,false));ends.push([-h,y],[h,y]);}
+    const strM=P(0xf1ede0,{roughness:.3,clearcoat:.6,clearcoatRoughness:.2,sheen:.4,sheenColor:L(0xffffff)});
+    const strings=new T.Mesh(mergeG(sg),strM);grp.add(strings);
+    // люверсы: короткие трубки по нормали обода в точках выхода струн
+    const gr=new T.InstancedMesh(C(.011,.011,.024,lo?6:10),rub,ends.length),o=new T.Object3D(),up=V(0,1,0);
+    ends.forEach(([x,y],i)=>{const t=Math.atan2((y-HC)/B,x/A),n=V(Math.cos(t)*B,Math.sin(t)*A).normalize();o.position.set(Math.cos(t)*(A+W/2+.004),HC+Math.sin(t)*(B+W/2+.004),0);o.quaternion.setFromUnitVectors(up,n);o.updateMatrix();gr.setMatrixAt(i,o.matrix);});
+    grp.add(gr);
+    // шейка, лаймовая лента над обмоткой, восьмигранная ручка с обмоткой, торцевая заглушка
+    const neck=new T.Mesh(C(.06,.088,.12,8),frame.material);neck.position.y=1.02;grp.add(neck);
+    const tape=new T.Mesh(C(.093,.091,.035,24),P(0xc6ef2f,{roughness:.4,clearcoat:.6}));tape.position.y=.945;grp.add(tape);
+    const gripM=P(0xeeece4,{roughness:.62,sheen:.5,sheenColor:L(0xffffff)}),grip=new T.Mesh(C(.092,.094,.86,lo?8:16,lo?1:24),gripM);grip.position.y=.5;grp.add(grip);
+    if(!lo)detail(gripM,'grip',`float a=atan(vOP.z,vOP.x)/6.28318;float s=fract(vOP.y/.062+a);
+      vec2 hp=vec2(a*48.,vOP.y/.0155);float hole=1.-smoothstep(.16,.26,length(fract(hp)-.5));float lip=smoothstep(.0,.05,s)*(1.-smoothstep(.93,1.,s)*.0);
+      diffuseColor.rgb*=(.78+.22*smoothstep(0.,.12,s))*(1.-.35*hole*step(.15,s)*step(s,.85))*(.94+.08*vn(vOP*400.));
+      float H=s*.0016-hole*.0004*step(.15,s)*step(s,.85)+vn(vOP*500.)*.00008;`);
+    const cap=new T.Mesh(lathe([[0,.0],[.078,0],[.096,.014],[.1,.05],[.097,.07],[0,.07]],lo?24:48),P(0xc6ef2f,{roughness:.35,clearcoat:1,clearcoatRoughness:.05}));grp.add(cap);
+    grp.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=!lo;});
+    // поза «после удара»: ракетка парит за мячом, голова справа, ручка уходит влево вниз;
+    // поворот вокруг центра головы, лёгкое покачивание и отклик на курсор
+    const S=1.2,home=new T.Euler(-.12,.22,-.9),rk=new T.Group(),pivot=new T.Group();
+    grp.scale.setScalar(S);grp.position.y=-HC*S;pivot.add(grp);rk.add(pivot);rk.position.set(.55,.42,-.85);pivot.rotation.copy(home);
+    let sx=0,sy=0;
+    return {racket:rk,update(t,ptr){const tx=calm?0:(ptr?ptr.x:Math.sin(t*.45)*.4),ty=calm?0:(ptr?ptr.y:0);sx+=(tx-sx)*.04;sy+=(ty-sy)*.04;
+      pivot.rotation.set(home.x-sy*.05,home.y+sx*.1,home.z-sx*.04+(calm?0:Math.sin(t*.9)*.015));pivot.position.y=calm?0:Math.sin(t*1.1+1)*.03;}};
+  }
   // микрорельеф материала поверх физического освещения: шум в координатах предмета даёт высоту, из неё нормаль
   // (как bump map, но без текстуры), плюс правка цвета. Используется для глазури, пены, теста.
   const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -1092,16 +1178,15 @@ if(ns){
       if(nlite&&m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.35;m.depthWrite=false;}});return root;};
     const swap=(g,root,keep)=>{g.traverse(o=>{if(!o.isMesh)return;for(let p=o;p&&p!==g;p=p.parent)if(p===keep)return;o.visible=false;});g.add(root);};
     const ticks=[
-      r=>{const rk=r.getObjectByName('sport_racket');
-        // пилот вау-детализации: один герой крупно, ракетка за ним, мелочи убраны
-        // ракетка пока не дотягивает до уровня героя: вернём, когда доведём её детализацию
+      r=>{
+        // пилот вау-детализации: мяч-герой крупно, за ним кодовая ракетка того же уровня; модели из Blender скрыты
         ['sport_static','sport_ball','sport_racket'].forEach(n=>{const o=r.getObjectByName(n);if(o)o.visible=false;});
-        const hb=heroBall();sport.add(hb.ball);
+        const hb=heroBall();sport.add(hb.ball);const hr=heroRacket();sport.add(hr.racket);
         const el=ns.r.domElement,ptr=new THREE.Vector2();let over=false,px=0,py=0;
         el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));over=true;
           if(drag){hb.spin.y+=(e.clientX-px)*.02;hb.spin.x+=(e.clientY-py)*.02;hb.spin.clampLength(0,10);}px=e.clientX;py=e.clientY;});
         el.addEventListener('pointerleave',()=>over=false);
-        return s=>{rk.rotation.z=calm?0:Math.sin(s*.9)*.012;hb.update(s,over&&shownN===0?ptr:null);};},
+        return s=>{const p=over&&shownN===0?ptr:null;hb.update(s,p);hr.update(s,p);};},
       r=>{// вау-детализация клиники: хром с токарными кольцами, матовая резина, толстое янтарное стекло, этикетка, фарфор, живой пульс
         const mats=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
         const K=1.15;r.scale.setScalar(K);r.position.y=TOP*(1-K);
@@ -1194,8 +1279,8 @@ if(ns){
     const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb',g=>ok(prep(g.scene)),undefined,no));
     const loadNiche=k=>{if(done.has(k))return Promise.resolve();done.add(k);
       return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
-    const start=async()=>{try{const pod=await get('podium');stageG.traverse(o=>{if(o.isMesh&&o.material!==ringMat&&o!==contact)o.visible=false;});stageG.add(pod);
-        await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
+    // подиум теперь кодовый (алюминиевый диск выше), media/niche-podium.glb больше не грузится
+    const start=async()=>{try{await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
       catch(e){console.warn('Модели ниш .glb не загрузились, остаются кодовые:',e);}};
     const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);
   }
