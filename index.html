@@ -794,12 +794,13 @@ if(ns){
   stageG=new THREE.Group();sc.add(stageG);
   ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false});
   {const seg=nlite?96:180;
-   const alu=P(0x323a4e,{metalness:.55,roughness:.34,clearcoat:.6,clearcoatRoughness:.14,envMapIntensity:1.5});
+   const alu=P(0x46506a,{metalness:.6,roughness:.3,clearcoat:.8,clearcoatRoughness:.08,envMapIntensity:1.9});
    put(stageG,lathe([[0,TOP-.17],[1.88,TOP-.17],[1.925,TOP-.155],[1.945,TOP-.13],[1.95,TOP-.1],[1.95,TOP-.045],[1.94,TOP-.02],[1.915,TOP-.004],[1.87,TOP],[1.66,TOP],[1.655,TOP-.012],[1.625,TOP-.012],[1.62,TOP],[0,TOP]],seg),alu);
    if(!nlite)detail(alu,'podium',`float r=length(vOP.xz),top=step(${(TOP-.003).toFixed(3)},vOP.y);
      float q=r*380.,fw=fwidth(q),ring=sin(q)*clamp(1.-fw*.5,0.,1.);
-     diffuseColor.rgb*=.88+.2*vn(vec3(r*38.,0.,0.))+.06*ring*top;
+     diffuseColor.rgb*=.9+.14*vn(vec3(r*38.,0.,0.))+.12*ring*top+.18*smoothstep(1.86,1.95,r);
      float H=top*(ring*.00035+vn(vec3(r*9.,0.,0.))*.0005)+vn(vOP*140.)*.00012;`);
+   const lip=new THREE.Mesh(T(1.905,.007,Math.PI*2,8,seg),P(0xe6e9ef,{metalness:1,roughness:.12}));lip.rotation.x=PI/2;lip.position.y=TOP-.004;stageG.add(lip);
    // щель на крышке: тёмный паз и светящаяся нить в нём
    const slot=new THREE.Mesh(T(1.64,.0055,Math.PI*2,6,seg),ringMat);slot.rotation.x=PI/2;slot.position.y=TOP-.006;stageG.add(slot);
    // цоколь глубоко под диском: из щели между ними выходит свет
@@ -807,7 +808,7 @@ if(ns){
    const under=new THREE.Mesh(T(1.505,.012,Math.PI*2,8,seg),ringMat);under.rotation.x=PI/2;under.position.y=TOP-.19;stageG.add(under);
    // отсвет на нижней кромке диска
    const halo=new THREE.Mesh(new THREE.RingGeometry(1.2,2.9,seg,1),new THREE.MeshBasicMaterial({map:canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);
-     g.addColorStop(.41,'rgba(255,255,255,0)');g.addColorStop(.52,'rgba(255,255,255,.55)');g.addColorStop(.7,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}).tex,
+     g.addColorStop(.41,'rgba(255,255,255,0)');g.addColorStop(.52,'rgba(255,255,255,.32)');g.addColorStop(.7,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}).tex,
      transparent:true,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}));
    {const p=halo.geometry.attributes.position,uv=halo.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/5.8+.5,p.getY(i)/5.8+.5);}
    halo.rotation.x=-PI/2;halo.position.y=TOP-.48;stageG.add(halo);podGlow=halo.material;}
@@ -1120,6 +1121,16 @@ if(ns){
       for(let k=0;k<=SEG;k++){const x=-h+2*h*k/SEG;pts.push(V(x,y,-zA*Math.cos(PI*(x-x0)/dx+j*PI)));}
       sg.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),SEG,SR,RS,false));ends.push([-h,y],[h,y]);}
     const strM=P(0xf1ede0,{roughness:.3,clearcoat:.6,clearcoatRoughness:.2,sheen:.4,sheenColor:L(0xffffff)});
+    // трафарет на струнах, как у настоящих ракеток: монограмма демо-клуба «КОРТ 7» с мяча, краска только на самих струнах
+    const logo=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+      x.font='800 150px Unbounded, Manrope, sans-serif';x.fillText('К7',w/2,h/2+8);},false);
+    if(document.fonts)document.fonts.load('800 150px Unbounded','К7').then(()=>logo.paint(),()=>{});
+    strM.onBeforeCompile=sh=>{sh.uniforms.uLogo={value:logo.tex};
+      sh.vertexShader='varying vec2 vLP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position.xy;');
+      sh.fragmentShader='uniform sampler2D uLogo;varying vec2 vLP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        vec2 lu=(vLP-vec2(0.,${HC.toFixed(2)}))/vec2(.95,.95)+.5;float lg=all(greaterThan(lu,vec2(0.)))&&all(lessThan(lu,vec2(1.)))?texture2D(uLogo,lu).r:0.;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.66,.02),lg*.92);`);};
+    strM.customProgramCacheKey=()=>'strlogo';
     const strings=new T.Mesh(mergeG(sg),strM);grp.add(strings);
     // люверсы: короткие трубки по нормали обода в точках выхода струн
     const gr=new T.InstancedMesh(C(.011,.011,.024,lo?6:10),rub,ends.length),o=new T.Object3D(),up=V(0,1,0);
@@ -1137,8 +1148,8 @@ if(ns){
     grp.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=!lo;});
     // поза «после удара»: ракетка парит за мячом, голова справа, ручка уходит влево вниз;
     // поворот вокруг центра головы, лёгкое покачивание и отклик на курсор
-    const S=1.2,home=new T.Euler(-.12,.22,-.9),rk=new T.Group(),pivot=new T.Group();
-    grp.scale.setScalar(S);grp.position.y=-HC*S;pivot.add(grp);rk.add(pivot);rk.position.set(.55,.42,-.85);pivot.rotation.copy(home);
+    const S=1.38,home=new T.Euler(-.1,.14,-.98),rk=new T.Group(),pivot=new T.Group();
+    grp.scale.setScalar(S);grp.position.y=-HC*S;pivot.add(grp);rk.add(pivot);rk.position.set(.92,.5,-.95);pivot.rotation.copy(home);
     let sx=0,sy=0;
     return {racket:rk,update(t,ptr){const tx=calm?0:(ptr?ptr.x:Math.sin(t*.45)*.4),ty=calm?0:(ptr?ptr.y:0);sx+=(tx-sx)*.04;sy+=(ty-sy)*.04;
       pivot.rotation.set(home.x-sy*.05,home.y+sx*.1,home.z-sx*.04+(calm?0:Math.sin(t*.9)*.015));pivot.position.y=calm?0:Math.sin(t*1.1+1)*.03;}};
