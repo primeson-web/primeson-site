@@ -6,12 +6,12 @@ document.getElementById('nview').scrollIntoView({block: 'center'});
 for (let i = 0; i < 600 && !window.__nichesReady; i++) { __step(16); await new Promise(r => requestIdleCallback(r)); }
 if (!window.__nichesReady) throw new Error('модели ниш не загрузились');
 const W = 654, H = 780, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-// фон body на телефоне 375×8498: radial-gradient(120% 80% at 50% 70%, #18205a, #0b1030 70%), блок ниш в (24, 5757.5)
+// фон body на телефоне 375×8498: radial-gradient(120% 80% at 50% 70%, #1b1d24, #0a0b0f 70%), блок ниш в (24, 5757.5)
 const BW = 375, BH = 8498, SX = 24, SY = 5757.5;
 const shot = async (i, name) => {
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0b1030'; x.fillRect(0, 0, W, H);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0a0b0f'; x.fillRect(0, 0, W, H);
   x.setTransform(2 * 1.2 * BW, 0, 0, 2 * .8 * BH, 2 * (.5 * BW - SX), 2 * (.7 * BH - SY));
-  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#18205a'); g.addColorStop(.7, '#0b1030'); g.addColorStop(1, '#0b1030');
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#1b1d24'); g.addColorStop(.7, '#0a0b0f'); g.addColorStop(1, '#0a0b0f');
   x.fillStyle = g; x.fillRect(-3, -3, 6, 6);
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(window.__mini.nview, 0, 0, W, H);
   const b = await new Promise(r => cv.toBlob(r, 'image/png'));

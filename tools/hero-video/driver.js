@@ -9,9 +9,9 @@ const W = 656, H = 920, cv = document.createElement('canvas'); cv.width = W; cv.
 // фон main на телефоне 375×812: radial-gradient(90% 55% at 50% 72%) для main 359×924.875, сцена смещена на (16, 366.875)
 const MW = 359, MH = 924.875, SX = 16, SY = 366.875;
 const shot = async (i, name) => {
-  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#05060c'; x.fillRect(0, 0, W, H);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#050608'; x.fillRect(0, 0, W, H);
   x.setTransform(2 * .9 * MW, 0, 0, 2 * .55 * MH, 2 * (.5 * MW - SX), 2 * (.72 * MH - SY));
-  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#141b3a'); g.addColorStop(.75, '#05060c'); g.addColorStop(1, '#05060c');
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#17191f'); g.addColorStop(.75, '#050608'); g.addColorStop(1, '#050608');
   x.fillStyle = g; x.fillRect(-3, -3, 6, 6);
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(window.__heroCanvas, 0, 0, W, H);
   const b = await new Promise(r => cv.toBlob(r, 'image/png'));
