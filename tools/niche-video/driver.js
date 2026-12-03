@@ -3,7 +3,7 @@
 // в frames/n<номер>_NNNNN.png. Фон за сценой рисуется как фон страницы на телефоне 375 px. Прогресс: window.__prog.
 await document.fonts.ready;
 document.getElementById('nview').scrollIntoView({block: 'center'});
-for (let i = 0; i < 600 && !window.__nichesReady; i++) { __step(16); await new Promise(r => requestIdleCallback(r)); }
+for (let i = 0; i < 600 && !window.__nichesReady; i++) { __step(16); await new Promise(r => requestIdleCallback(r, {timeout: 30})); }
 if (!window.__nichesReady) throw new Error('модели ниш не загрузились');
 const W = 654, H = 780, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
 // фон body на телефоне 375×8498: radial-gradient(120% 80% at 50% 70%, #1b1d24, #0a0b0f 70%), блок ниш в (24, 5757.5)
@@ -13,6 +13,12 @@ const shot = async (i, name) => {
   x.setTransform(2 * 1.2 * BW, 0, 0, 2 * .8 * BH, 2 * (.5 * BW - SX), 2 * (.7 * BH - SY));
   const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#1b1d24'); g.addColorStop(.7, '#0a0b0f'); g.addColorStop(1, '#0a0b0f');
   x.fillStyle = g; x.fillRect(-3, -3, 6, 6);
+  // свечение фона цвета ниши, как CSS у #nview: radial-gradient(42% 46% at 50% 40%, цвет 14 %, прозрачный)
+  x.setTransform(.42 * W, 0, 0, .46 * H, .5 * W, .4 * H);
+  const c = getComputedStyle(document.getElementById('nview')).getPropertyValue('--nc').trim() || '#cdf24a';
+  const n = parseInt(c.slice(1), 16), rgb = [n >> 16, n >> 8 & 255, n & 255].join(',');
+  const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1); gl.addColorStop(0, `rgba(${rgb},.14)`); gl.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = gl; x.fillRect(-1, -1, 2, 2);
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(window.__mini.nview, 0, 0, W, H);
   const b = await new Promise(r => cv.toBlob(r, 'image/png'));
   await fetch('/frame?i=' + i + '&name=' + name, {method: 'POST', body: b});

@@ -30,6 +30,11 @@ rep('hero(false);', '')
 rep("const nlite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;", 'const nlite=false;')
 rep("if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches){\n  const v=document.createElement('video')",
     "if(false){\n  const v=document.createElement('video')")
+# съёмка не зависит от IntersectionObserver: в скрытом окне браузера он не срабатывает
+rep('}else window.near3D(nview,startNiches);', '}else startNiches();')
+rep("new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf){quality.pause();raf=requestAnimationFrame(loop);}}).observe(el);",
+    "vis=true;raf=requestAnimationFrame(loop);")
+rep("const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);", 'start();')
 # доступ к холсту ниш для съёмки
 rep("r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);",
     "r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);(window.__mini=window.__mini||{})[id]=r.domElement;")
