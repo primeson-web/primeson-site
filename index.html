@@ -179,6 +179,9 @@ scene.add(new THREE.HemisphereLight(raw(0x9fb0ff), raw(0x0a0a12), .25*PI));
 const key = new THREE.DirectionalLight(0xffffff, .7*PI); key.position.set(-4, 8, 5); scene.add(key);
 if (!lite) { key.castShadow = true; key.shadow.mapSize.set(2048,2048); key.shadow.radius = 5; key.shadow.bias = -.0004; const c = key.shadow.camera; c.left=-8;c.right=8;c.top=8;c.bottom=-8;c.far=25; }
 const spark = new THREE.PointLight(raw(0xffa030), 0, 7, 1); world.add(spark);
+// низкий контровой свет из-за устройств: его отражение даёт серебристый отлив корпуса, светит кромки клавиш,
+// решётку динамиков и фаски. Идёт за курсором, поэтому блик перетекает по металлу слева направо.
+const rim = new THREE.DirectionalLight(raw(0xdfe6ff), .8*PI); rim.position.set(1, .6, -9); scene.add(rim);
 
 const leads = [['Анна К.','Запись на тренировку','€40'],['Олег М.','Лендинг для клиники','€900'],['Марта Л.','Турнир, 2 участника','€80'],['Игорь П.','Расчёт стоимости','€350']];
 let count = 0, got = null, pressed = false, touched = false;
@@ -244,6 +247,8 @@ const phys=(color,o)=>lite?std(color,o.metalness,o.roughness,{...(o.roughnessMap
 // в r170 отражения размываются сильнее, поэтому шероховатость ниже, чем была в r128 (.44)
 const alu=phys(0x9a9ca5,{metalness:1,roughness:.26,roughnessMap:grain,envMapIntensity:1.05,anisotropy:.6,clearcoat:.12,clearcoatRoughness:.45});
 const titan=phys(0x8d8f98,{metalness:1,roughness:.22,envMapIntensity:1.3,clearcoat:.35,clearcoatRoughness:.12});
+// алмазная фаска по краю корпуса, крышки и планшета: полированный алюминий, ловит блики
+const chamferMat=phys(0xd4d7df,{metalness:1,roughness:.07,envMapIntensity:1.7});
 const darkAlu=std(0x2b2d33,.9,.42);
 const black=std(0x050507,.1,.28);
 const keyMat=std(0x0c0d11,.2,.55);
@@ -334,15 +339,50 @@ const tcam=new THREE.Mesh(new THREE.CircleGeometry(.02,20),std(0x10162a,.8,.1));
 [1.0,1.22].forEach(x=>{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.13,4,12),titan);b.rotation.z=Math.PI/2;b.scale.z=1.4;b.position.set(x,2.405,-.04);tb.add(b);});
 spill(crm.root,3,1.2,0x6c84ff,0,.006,.9);
 const devices=[lap,phone,crm];
-// модели из Blender (media/devices.glb, исходник tools/blender/devices.py): форма и запечённые тени (AO).
+// микрорельеф металла на шейдере (только компьютер), в координатах модели, поэтому не зависит от развёртки:
+// alu: пескоструй и шлифовка вдоль X; lathe: токарные кольца на подставке телефона; titan: шлифовка вдоль рамки; keys: зерно пластика.
+// Направление шлифовки задаёт анизотропию: блик тянется поперёк штрихов, как на настоящем металле.
+const RELIEF=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+    return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  vec3 perturbN(vec3 pos,vec3 n,float h){vec3 dpx=dFdx(pos),dpy=dFdy(pos);float dhx=dFdx(h),dhy=dFdy(h);vec3 r1=cross(dpy,n),r2=cross(n,dpx);float det=dot(dpx,r1);
+    vec3 g=sign(det)*(dhx*r1+dhy*r2);return normalize(abs(det)*n-g);}
+  // штрихи гаснут, когда становятся мельче пикселя: без ряби и муара
+  float aa(float x){return 1.-smoothstep(.35,.9,fwidth(x));}`;
+const RMODE={
+  alu:{dir:'vec3(1.,0.,0.)',an:.55,
+    rough:'float st=vn(vec3(vOP.x*6.,vOP.y*900.,vOP.z*900.))*aa(vOP.z*900.);roughnessFactor+=(st-.5)*.1+(vn(vOP*1400.)-.5)*.05*aa(vOP.x*1400.);'},
+  lathe:{dir:'vec3(-position.z,0.,position.x)',an:.85,
+    rough:'float rr=length(vOP.xz)*320.;float k=aa(rr);roughnessFactor+=(sin(rr*6.2832)*.5)*.09*k+(vn(vec3(rr,0.,0.)*.7)-.5)*.08;',
+    h:'float rr2=length(vOP.xz)*320.;H=sin(rr2*6.2832)*.00035*aa(rr2)*step(.095,vOP.y);'},
+  titan:{dir:'cross(vec3(0.,0.,1.),objectNormal)',an:.7,
+    rough:'roughnessFactor+=(vn(vec3(vOP.x*900.,vOP.y*8.,vOP.z*900.))-.5)*.08*aa(vOP.x*900.);'},
+  keys:{rough:'roughnessFactor+=(vn(vOP*1600.)-.5)*.12*aa(vOP.x*1600.);'}
+};
+function relief(m,mode){
+  const R=RMODE[mode];if(lite||!R)return;
+  if(R.an!==undefined&&m.isMeshPhysicalMaterial)m.anisotropy=R.an;
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vOP;varying vec3 vBr;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vBr=normalize((modelViewMatrix*vec4('+(R.dir||'vec3(1.,0.,0.)')+',0.)).xyz+1e-6);');
+    sh.fragmentShader='varying vec3 vOP;varying vec3 vBr;\n'+RELIEF+'\n'+sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+R.rough+'roughnessFactor=clamp(roughnessFactor,.04,1.);')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(R.h?'{float H=0.;'+R.h+'normal=perturbN(-vViewPosition,normal,H);}':''))
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_ANISOTROPY\n{vec3 bt=vBr-normal*dot(vBr,normal);if(dot(bt,bt)>1e-5){bt=normalize(bt);material.anisotropyT=bt;material.anisotropyB=cross(normal,bt);}}\n#endif');};
+  m.customProgramCacheKey=()=>'dev-'+mode;
+}
+// модели из Blender (media/devices.glb, исходник tools/blender/devices.py): форма, запечённые тени (AO),
+// у корпуса ноутбука ещё карта нормалей (вогнутые клавиши, отверстия динамиков) и алмазная фаска (материал chamfer).
 // Пока файл грузится или если он недоступен, работают кодовые модели выше. Материалы остаются кодовыми.
 { const hw=new Set([alu,titan,black,keyMat,darkAlu,bandMat,pad.material,well.material,hinge.material]),spare=new Set([holes,lensRing]);
-  const MAT={alu,titan,black,keys:keyMat,darkalu:darkAlu,band:bandMat,pad:pad.material,hinge:hinge.material};
+  const MAT={alu,chamfer:chamferMat,titan,black,keys:keyMat,darkalu:darkAlu,band:bandMat,pad:pad.material,hinge:hinge.material};
   new THREE.GLTFLoader().load('media/devices.glb',gltf=>{
-    const part=name=>{const o=gltf.scene.getObjectByName(name);o.traverse(m=>{if(!m.isMesh)return;const src=m.material,mm=(MAT[src.name.split('.')[0]]||alu).clone();
+    const part=name=>{const o=gltf.scene.getObjectByName(name);o.traverse(m=>{if(!m.isMesh)return;const src=m.material,key=src.name.split('.')[0],mm=(MAT[key]||alu).clone();
       if(src.map){src.map.colorSpace=THREE.NoColorSpace;mm.aoMap=src.map;mm.aoMapIntensity=1;}
-      // зерно шероховатости и направление шлифовки рассчитаны на кодовую развёртку, у моделей из Blender она другая
-      mm.roughnessMap=null;if(mm.isMeshPhysicalMaterial)mm.anisotropy=0;m.material=mm;m.castShadow=m.receiveShadow=!lite;});return o;};
+      if(src.normalMap){mm.normalMap=src.normalMap;mm.normalScale.copy(src.normalScale);}
+      // зерно шероховатости кодовых моделей рассчитано на их развёртку; у моделей из Blender рельеф и шлифовка на шейдере
+      mm.roughnessMap=null;if(mm.isMeshPhysicalMaterial)mm.anisotropy=0;
+      relief(mm,key==='alu'?(name==='Phone_Stand'?'lathe':'alu'):key);
+      m.material=mm;m.castShadow=m.receiveShadow=!lite;});return o;};
     [lap.g,phone.g,crm.g].forEach(g=>g.traverse(o=>{if(o.isMesh&&hw.has(o.material)&&!spare.has(o))o.visible=false;}));
     lap.g.add(part('Laptop_Base'));lid.add(part('Laptop_Lid'));pb.add(part('Phone_Body'));phone.g.add(part('Phone_Stand'));tb.add(part('Tablet_Body'));crm.g.add(part('Tablet_Leg'));
     lap.legends.position.y=.1775; // подписи ложатся на верх клавиш из Blender
@@ -484,7 +524,9 @@ function tick(now){
   const fly=skipIntro?1:io(t/FLY),k=1-fly,arc=Math.sin(Math.PI*fly),open=skipIntro?1:ease((t-.6)/2.2);
   renderer.toneMappingExposure=1.05*(skipIntro?1:.2+.8*ease(t/1.5)); // свет студии разгорается
   lid.rotation.x=Math.PI/2+(OPEN-Math.PI/2)*open;siteFace.material.color.setScalar(Math.min(1,Math.max(.03,(open-.45)*2)));kbSpill.material.opacity=.16*Math.min(1,Math.max(0,(open-.45)*2));
-  if(!calm){cx+=(look.x-cx)*.04;cy+=(look.y-cy)*.04;}
+  if(!calm){cx+=(look.x-cx)*.04;cy+=(look.y-cy)*.04;
+    // контровой свет идёт за курсором и сам медленно плавает (период 18 с, как у видео для телефонов: цикл без шва)
+    rim.position.set(cx*7+Math.sin(s*Math.PI/9)*1.2,.6-cy*.5,-9);}
   // мышь начинает влиять на камеру только по мере завершения пролёта
   const yaw=calm?0:(cx*.34+Math.sin(s*.23)*.035)*fly-.6*k,el=view.el+cy*.12*fly-.11*k+.1*arc,dist=view.dist*(1-.3*k),ty=view.ty*(1-.3*k);
   camera.position.set(Math.sin(yaw)*Math.cos(el)*dist,ty+Math.sin(el)*dist,Math.cos(yaw)*Math.cos(el)*dist);camera.lookAt(0,ty,0);camera.rotateZ(.06*k*k);

@@ -6,11 +6,15 @@
 Координаты в скрипте даны в системе Three.js (Y вверх, Z к зрителю) и в локальном пространстве той группы,
 куда деталь добавляется на странице: lap.g, lid, phone.g, pb, crm.g, tb. Размеры сняты со сцены index.html.
 В .glb шесть узлов: Laptop_Base, Laptop_Lid, Phone_Body, Phone_Stand, Tablet_Body, Tablet_Leg.
-Материалы на странице заменяются кодовыми по имени (alu, titan, black, keys, darkalu, band, pad, hinge),
-из .glb берутся форма и карта AO (лежит в baseColor, страница переносит её в aoMap).
+Материалы на странице заменяются кодовыми по имени (alu, chamfer, titan, black, keys, darkalu, band, pad, hinge),
+из .glb берутся форма, карта AO (лежит в baseColor, страница переносит её в aoMap) и у Laptop_Base карта нормалей
+(вогнутые клавиши и отверстия динамиков, запечены из процедурного рельефа).
+chamfer: алмазная фаска по краю корпуса и крышки, на странице полированный алюминий.
 """
 import math
+import os
 import sys
+import tempfile
 
 import bmesh
 import bpy
@@ -18,6 +22,7 @@ from mathutils import Matrix, Vector
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '/tmp/devices.glb'
 SAMPLES = 96
+TMP = tempfile.mkdtemp()
 
 # ---------- сцена ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -81,7 +86,7 @@ def rr_loop(w, h, r, seg=10, cx=0.0, cy=0.0):
     return pts
 
 
-def prism(name, loop, plane, t0, t1, material, xf=ID, bevel=0.0, bseg=3):
+def prism(name, loop, plane, t0, t1, material, xf=ID, bevel=0.0, bseg=3, chamfer=None):
     """Призма из 2D-контура. plane='xz': лежит, толщина по Y от t0 до t1; plane='xy': стоит, толщина по Z."""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -108,6 +113,10 @@ def prism(name, loop, plane, t0, t1, material, xf=ID, bevel=0.0, bseg=3):
         md = ob.modifiers.new('bevel', 'BEVEL')
         md.width = bevel
         md.segments = bseg
+        if chamfer:
+            # грани фаски получают свой материал: на странице это полированная кромка
+            ob.data.materials.append(mat(chamfer))
+            md.material = len(ob.data.materials) - 1
         md.limit_method = 'ANGLE'
         md.angle_limit = math.radians(40)
         apply_mods(ob)
@@ -164,7 +173,7 @@ def join(name, parts):
 
 # ---------- ноутбук: основание (пространство lap.g) ----------
 TOP = 0.165
-base = prism('base', rr_loop(4.5, 2.9, 0.16, 12), 'xz', 0.015, TOP, 'alu', bevel=0.022)
+base = prism('base', rr_loop(4.5, 2.9, 0.16, 12), 'xz', 0.015, TOP, 'alu', bevel=0.016, bseg=1, chamfer='chamfer')
 # углубление под клавиатуру
 cut(base, prism('c_well', rr_loop(4.02, 1.5, 0.07, 8, 0, -0.38), 'xz', TOP - 0.012, TOP + 0.05, 'alu'))
 # неглубокий вырез под трекпад (тёмный шов вокруг)
@@ -190,8 +199,13 @@ for r, row in enumerate(ROWS):
     x = -1.95
     for wk in widths:
         w = wk * unit
-        parts_base.append(prism('key', rr_loop(w - 0.035, depth - 0.012, 0.022, 3, x + w / 2, z), 'xz', TOP - 0.011, TOP + 0.011, 'keys',
-                                bevel=0.006, bseg=2))
+        k = prism('key', rr_loop(w - 0.035, depth - 0.012, 0.024, 4, x + w / 2, z), 'xz', TOP - 0.011, TOP + 0.011, 'keys',
+                  bevel=0.008, bseg=3)
+        # центр и полуразмеры клавиши (в осях Blender) для запекания вогнутости
+        n = len(k.data.vertices)
+        k.data.attributes.new('kc', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', [x + w / 2, -z, 1.0] * n)
+        k.data.attributes.new('ks', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', [(w - 0.035) / 2, (depth - 0.012) / 2, 0.0] * n)
+        parts_base.append(k)
         x += w
 # трекпад
 parts_base.append(prism('pad', rr_loop(1.6, 0.88, 0.07, 8, 0, 0.9), 'xz', TOP - 0.004, TOP - 0.0006, 'pad', bevel=0.0015, bseg=2))
@@ -200,7 +214,7 @@ parts_base.append(cylinder('hinge', 0.06, 3.4, 'x', (0, 0.17, -1.4), 'hinge', 40
 laptop_base = join('Laptop_Base', parts_base)
 
 # ---------- ноутбук: крышка (пространство lid, начало в оси петли) ----------
-shell = prism('shell', rr_loop(4.46, 2.96, 0.15, 12, 0, 1.5), 'xy', -0.06, 0.0, 'alu', bevel=0.018)
+shell = prism('shell', rr_loop(4.46, 2.96, 0.15, 12, 0, 1.5), 'xy', -0.06, 0.0, 'alu', bevel=0.013, bseg=1, chamfer='chamfer')
 # нижний край крышки обнимает петлю
 lid_parts = [shell, cylinder('lidroll', 0.07, 3.0, 'x', (0, 0.0, -0.03), 'hinge', 40, bevel=0.01)]
 # фронтальная чёрная панель под стеклом
@@ -238,7 +252,7 @@ stand_parts.append(prism('lip', rr_loop(0.95, 0.07, 0.03, 6, 0, 0.0), 'xy', 0.0,
 phone_stand = join('Phone_Stand', stand_parts)
 
 # ---------- планшет (пространство tb) ----------
-tbody = prism('tbody', rr_loop(3.02, 2.4, 0.17, 12, 0, 1.2), 'xy', -0.1, 0.0, 'alu', bevel=0.025, bseg=4)
+tbody = prism('tbody', rr_loop(3.02, 2.4, 0.17, 12, 0, 1.2), 'xy', -0.1, 0.0, 'alu', bevel=0.014, bseg=1, chamfer='chamfer')
 tab_parts = [tbody]
 tab_parts.append(prism('tfront', rr_loop(2.96, 2.34, 0.15, 10, 0, 1.2), 'xy', -0.002, 0.003, 'black', bevel=0.0015, bseg=2))
 for x in (1.0, 1.22):
@@ -282,9 +296,77 @@ bpy.ops.mesh.primitive_plane_add(size=60, location=(10, 0, 0))
 floor = bpy.context.active_object
 floor.name = 'floor'
 
-# ---------- развёртка и запекание AO ----------
-RES = {'Laptop_Base': 1024, 'Laptop_Lid': 1024, 'Phone_Body': 512, 'Phone_Stand': 512, 'Tablet_Body': 1024, 'Tablet_Leg': 256}
+# ---------- процедурный рельеф для карты нормалей ----------
+def relief_group():
+    """Высота рельефа Laptop_Base в осях объекта Blender: вогнутые клавиши и отверстия динамиков."""
+    g = bpy.data.node_groups.new('relief', 'ShaderNodeTree')
+    g.interface.new_socket('Height', in_out='OUTPUT', socket_type='NodeSocketFloat')
+    nn, ln = g.nodes, g.links
+    out = nn.new('NodeGroupOutput')
+
+    def math(op, a, b2=None):
+        m = nn.new('ShaderNodeMath')
+        m.operation = op
+        for i, v in enumerate((a, b2)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                m.inputs[i].default_value = v
+            else:
+                ln.new(v, m.inputs[i])
+        return m.outputs[0]
+
+    def sep(sock):
+        s = nn.new('ShaderNodeSeparateXYZ')
+        ln.new(sock, s.inputs[0])
+        return s.outputs
+
+    def smooth(v, a, b2, lo, hi):
+        """smoothstep: v из [a, b2] в [lo, hi]."""
+        m = nn.new('ShaderNodeMapRange')
+        m.interpolation_type = 'SMOOTHSTEP'
+        m.clamp = True
+        ln.new(v, m.inputs['Value'])
+        m.inputs['From Min'].default_value, m.inputs['From Max'].default_value = a, b2
+        m.inputs['To Min'].default_value, m.inputs['To Max'].default_value = lo, hi
+        return m.outputs['Result']
+
+    tc = nn.new('ShaderNodeTexCoord')
+    X, Y, Z = sep(tc.outputs['Object'])
+    # отверстия динамиков: сетка 5×26 по бокам клавиатуры, как точки в коде страницы
+    u = math('DIVIDE', math('SUBTRACT', math('ABSOLUTE', X), 2.08), 0.032)
+    v = math('DIVIDE', math('SUBTRACT', 1.0, Y), 0.047)
+    inside = math('MULTIPLY', math('MULTIPLY', math('GREATER_THAN', u, -0.5), math('LESS_THAN', u, 4.5)),
+                  math('MULTIPLY', math('GREATER_THAN', v, -0.5), math('LESS_THAN', v, 25.5)))
+    du = math('MULTIPLY', math('SUBTRACT', math('FRACT', math('ADD', u, 0.5)), 0.5), 0.032)
+    dv = math('MULTIPLY', math('SUBTRACT', math('FRACT', math('ADD', v, 0.5)), 0.5), 0.047)
+    d = math('SQRT', math('ADD', math('MULTIPLY', du, du), math('MULTIPLY', dv, dv)))
+    hole = smooth(d, 0.0068, 0.0098, 1.0, 0.0)
+    top = math('GREATER_THAN', Z, TOP - 0.003)
+    holes = math('MULTIPLY', math('MULTIPLY', hole, inside), math('MULTIPLY', top, -0.006))
+    # вогнутость клавиш: цилиндрическая чаша поперёк ряда, только на верхней грани клавиши
+    a1 = nn.new('ShaderNodeAttribute')
+    a1.attribute_name = 'kc'
+    a2 = nn.new('ShaderNodeAttribute')
+    a2.attribute_name = 'ks'
+    cx, cy, flag = sep(a1.outputs['Vector'])
+    hw, hd, _ = sep(a2.outputs['Vector'])
+    dx = math('DIVIDE', math('SUBTRACT', X, cx), math('MAXIMUM', hw, 0.01))
+    dy = math('DIVIDE', math('SUBTRACT', Y, cy), math('MAXIMUM', hd, 0.01))
+    r2 = math('MINIMUM', math('ADD', math('MULTIPLY', math('MULTIPLY', dx, dx), 0.35), math('MULTIPLY', dy, dy)), 1.0)
+    keytop = math('MULTIPLY', flag, math('GREATER_THAN', Z, TOP + 0.0095))
+    dish = math('MULTIPLY', math('MULTIPLY', math('SUBTRACT', 1.0, r2), keytop), -0.0035)
+    ln.new(math('ADD', holes, dish), out.inputs['Height'])
+    return g
+
+
+RELIEF = {'Laptop_Base'}  # детали, у которых запекается карта нормалей
+
+# ---------- развёртка, запекание нормалей и AO ----------
+RES = {'Laptop_Base': 2048, 'Laptop_Lid': 1024, 'Phone_Body': 512, 'Phone_Stand': 512, 'Tablet_Body': 1024, 'Tablet_Leg': 256}
 scene.render.bake.margin = 6
+scene.render.bake.normal_space = 'TANGENT'
+relief = relief_group()
 for ob in PARTS:
     for o in bpy.context.selected_objects:
         o.select_set(False)
@@ -296,7 +378,14 @@ for ob in PARTS:
     bpy.ops.object.mode_set(mode='OBJECT')
     img = bpy.data.images.new('ao_' + ob.name, RES[ob.name], RES[ob.name])
     img.colorspace_settings.name = 'Non-Color'
+    img.file_format = 'JPEG'
+    nrm = None
+    if ob.name in RELIEF:
+        nrm = bpy.data.images.new('n_' + ob.name, RES[ob.name], RES[ob.name])
+        nrm.colorspace_settings.name = 'Non-Color'
+        nrm.file_format = 'PNG'
     # у каждой детали свои копии материалов: AO-карта своя
+    texs = []
     for i, slot in enumerate(ob.material_slots):
         m = slot.material.copy()
         m.name = slot.material.name.split('.')[0] + '.' + ob.name
@@ -306,10 +395,45 @@ for ob in PARTS:
         tex.image = img
         bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
         nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+        ntex = None
+        if nrm:
+            grp = nt.nodes.new('ShaderNodeGroup')
+            grp.node_tree = relief
+            bump = nt.nodes.new('ShaderNodeBump')
+            nt.links.new(grp.outputs['Height'], bump.inputs['Height'])
+            bump.inputs['Distance'].default_value = 1.0
+            nt.links.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
+            ntex = nt.nodes.new('ShaderNodeTexImage')
+            ntex.image = nrm
+        texs.append((nt, tex, ntex, bsdf))
+    if nrm:
+        for nt, tex, ntex, bsdf in texs:
+            nt.nodes.active = ntex
+        print('bake normal', ob.name, flush=True)
+        bpy.ops.object.bake(type='NORMAL')
+        nrm.pack()
+        # рельеф заменяется запечённой картой: она и уходит в .glb как normalTexture
+        for nt, tex, ntex, bsdf in texs:
+            for n in [n for n in nt.nodes if n.type in ('GROUP', 'BUMP')]:
+                nt.nodes.remove(n)
+            nm = nt.nodes.new('ShaderNodeNormalMap')
+            nt.links.new(ntex.outputs['Color'], nm.inputs['Color'])
+            nt.links.new(nm.outputs['Normal'], bsdf.inputs['Normal'])
+    for nt, tex, ntex, bsdf in texs:
         nt.nodes.active = tex
     print('bake', ob.name, flush=True)
     bpy.ops.object.bake(type='AO')
-    img.pack()
+    # AO уходит в .glb как JPEG (карта нормалей остаётся PNG): сохраняем в файл и подменяем картинку
+    path = os.path.join(TMP, img.name + '.jpg')
+    img.filepath_raw = path
+    img.file_format = 'JPEG'
+    scene.render.image_settings.quality = 88
+    img.save(filepath=path, quality=88)
+    jpg = bpy.data.images.load(path)
+    jpg.colorspace_settings.name = 'Non-Color'
+    jpg.pack()
+    for nt, tex, ntex, bsdf in texs:
+        tex.image = jpg
 
 # ---------- экспорт ----------
 bpy.data.objects.remove(floor, do_unlink=True)
@@ -321,7 +445,7 @@ for o in bpy.context.selected_objects:
 for ob in PARTS:
     ob.select_set(True)
 kw = dict(filepath=OUT, export_format='GLB', use_selection=True, export_yup=True, export_apply=False,
-          export_materials='EXPORT', export_image_format='JPEG', export_jpeg_quality=88, export_tangents=False)
+          export_materials='EXPORT', export_image_format='AUTO', export_jpeg_quality=88, export_tangents=False)
 try:
     bpy.ops.export_scene.gltf(**kw)
 except TypeError:
