@@ -1,0 +1,29 @@
+// Вставить в консоль браузера на странице http://localhost:8123/capture.html (окно шире 700px).
+// Для каждой ниши: переключает вкладку, ждёт 2,5 с появления модели и снимает 15 с (450 кадров, 30 к/с)
+// в frames/n<номер>_NNNNN.png. Фон за сценой рисуется как фон страницы на телефоне 375 px. Прогресс: window.__prog.
+await document.fonts.ready;
+document.getElementById('nview').scrollIntoView({block: 'center'});
+for (let i = 0; i < 600 && !window.__nichesReady; i++) { __step(16); await new Promise(r => requestIdleCallback(r)); }
+if (!window.__nichesReady) throw new Error('модели ниш не загрузились');
+const W = 654, H = 780, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+// фон body на телефоне 375×8498: radial-gradient(120% 80% at 50% 70%, #18205a, #0b1030 70%), блок ниш в (24, 5757.5)
+const BW = 375, BH = 8498, SX = 24, SY = 5757.5;
+const shot = async (i, name) => {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0b1030'; x.fillRect(0, 0, W, H);
+  x.setTransform(2 * 1.2 * BW, 0, 0, 2 * .8 * BH, 2 * (.5 * BW - SX), 2 * (.7 * BH - SY));
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#18205a'); g.addColorStop(.7, '#0b1030'); g.addColorStop(1, '#0b1030');
+  x.fillStyle = g; x.fillRect(-3, -3, 6, 6);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(window.__mini.nview, 0, 0, W, H);
+  const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+  await fetch('/frame?i=' + i + '&name=' + name, {method: 'POST', body: b});
+};
+const dt = 1000 / 60, tabs = [...document.getElementById('ntabs').children];
+const stepFor = ms => { const end = __now() + ms; while (__now() + dt / 2 < end) __step(dt); };
+window.__prog = {niche: 0, done: 0, err: null};
+(async () => { try {
+  for (let k = 0; k < 4; k++) {
+    tabs[k].click(); stepFor(2500); __prog.niche = k;
+    for (let f = 0; f < 450; f++) { stepFor(1000 / 30); await shot(f, 'n' + k + '_'); __prog.done = f + 1; }
+  }
+  __prog.finished = true;
+} catch (e) { __prog.err = String(e); } })();

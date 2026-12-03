@@ -63,6 +63,8 @@ legend{font-weight:800;font-size:15px;margin-bottom:10px;padding:0}
 .show{max-width:1100px;margin:0 auto;padding-block:64px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .view{position:relative;width:100%;height:500px;touch-action:pan-y;cursor:grab}
 @media (max-width:600px){.view{height:390px}}
+.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(75% 70% at 50% 50%,#000 70%,transparent);mask-image:radial-gradient(75% 70% at 50% 50%,#000 70%,transparent)}
+.live3d{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(11,16,48,.7);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:8px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--line);font-size:14px;padding:10px 16px}
 .tabs button[aria-pressed=true]{border-color:var(--spark);background:rgba(255,181,71,.14)}
@@ -134,6 +136,10 @@ import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 window.THREE = {...T, Reflector, GLTFLoader};
+// near3D: сцена просыпается, когда блок ближе экрана от видимой области, и засыпает дальше.
+// Первое пробуждение создаёт сцену (ленивый запуск), сон освобождает видеопамять кадра (буфер 1×1).
+window.near3D = (el, wake, sleep, margin = '100%') => { let on = null;
+  new IntersectionObserver(e => { const n = e[0].isIntersecting; if (n === on) return; on = n; n ? wake() : sleep && sleep(); }, {rootMargin: margin + ' 0px'}).observe(el); };
 </script>
 <script type="module">
 // fromTap: живая сцена запущена кнопкой на телефоне, без пролёта камеры, заявка улетает сразу
@@ -426,8 +432,9 @@ function fit(){
   for(let i=0;i<14;i++){const r=aim(),k=Math.tan(camera.fov*Math.PI/360)*dist;ty+=(r.a+r.b)/2*k;dist*=Math.max(r.w/.97,(r.b-r.a)/1.92);}
   view.dist=dist;view.ty=ty;
 }
+let awake=true;
 function layout(){
-  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!awake)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   narrow=w/h<1.15;world.rotation.set(0,0,0);
   const put=(d,x,z,ry,sc)=>{d.root.position.set(x,0,z);d.root.rotation.y=ry;d.root.scale.setScalar(sc);};
   if(narrow){put(lap,0,-1.5,0,1);put(phone,-1.55,2.5,.28,.8);put(crm,.85,2.5,-.2,.74);view.el=.52;}
@@ -545,6 +552,8 @@ function tick(now){
 }
 const redrawAll=()=>redraws.forEach(m=>m.redraw());
 redrawAll();layout();new ResizeObserver(layout).observe(stage);
+// далеко от экрана: буфер кадра и кинообработки сжимаются до 1×1, при возвращении восстанавливаются
+window.near3D(stage,()=>{if(awake)return;awake=true;layout();},()=>{awake=false;renderer.setSize(1,1,false);if(usePost)post.resize();});
 if(document.fonts) Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(redrawAll,()=>{});
 requestAnimationFrame(tick);
 // первая заявка улетает сама, если посетитель ещё не нажал
@@ -571,9 +580,12 @@ function ui(p){
   items.forEach((li,i)=>li.firstChild.style.transform=`scaleX(${Math.min(1,Math.max(0,p*5-i))})`);
   if(n===step)return;step=n;title.textContent=info[n][0];desc.textContent=info[n][1];items.forEach((li,i)=>li.classList.toggle('on',i===n));
 }
-let renderer;
+// 3D создаётся при подходе к блоку
+let ctl=null;window.near3D(sec,()=>{if(!ctl)ctl=init3D();else ctl.wake();},()=>ctl&&ctl.sleep());
+function init3D(){
+let renderer,awake=true;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
-catch(e){addEventListener('scroll',()=>ui(progress()),{passive:true});return;}
+catch(e){addEventListener('scroll',()=>ui(progress()),{passive:true});return {wake(){},sleep(){}};}
 const lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,lite?1.6:2));stage.appendChild(renderer.domElement);
 const dc=document.createElement('canvas');dc.width=dc.height=64;{const x=dc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);}
@@ -676,7 +688,7 @@ const live=plane(2,.55,(c,W,H)=>{box(c,0,0,W,H,55,'#3ecf8e');c.textAlign='center
 const look={x:0,y:0},sm={x:0,y:0};addEventListener('pointermove',e=>{look.x=e.clientX/innerWidth-.5;look.y=e.clientY/innerHeight-.5;},{passive:true});
 let narrow=false;
 function layout(){
-  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;narrow=w/h<1.15;
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!awake)return;renderer.setSize(w,h,false);camera.aspect=w/h;narrow=w/h<1.15;
   grid.position.y=narrow?-4.2:-2.75;const bw=narrow?5.9:9.9,bh=narrow?7.5:5.3,k=Math.tan(camera.fov*Math.PI/360);
   camera.userData.dist=Math.max(bh/2/k,bw/2/(k*camera.aspect))+.5;camera.position.z=camera.userData.dist;camera.updateProjectionMatrix();
   const spots=narrow?[[-1.75,-2.6],[0,2.65],[1.75,-2.6]]:[[-3.65,.9],[3.65,.35],[-3.65,-.9]];
@@ -729,6 +741,8 @@ function frame(now){
 const all=()=>redraws.forEach(f=>f());all();layout();new ResizeObserver(layout).observe(stage);
 if(document.fonts)Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(all,()=>{});
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible&&!raf){shown=progress();raf=requestAnimationFrame(frame);}}).observe(sec);
+return {wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize(1,1,false);}};
+}
 })();
 </script>
 <script type="module">
@@ -757,8 +771,12 @@ form.addEventListener('submit',e=>e.preventDefault());
 copy.addEventListener('click',()=>{const fail=()=>{msg.select();copy.textContent='Выделено, скопируйте';};
   navigator.clipboard?navigator.clipboard.writeText(msg.value).then(()=>copy.textContent='Скопировано',fail):fail();});
 update();
-const stage=document.getElementById('mstage');let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){stage.textContent='3D-макет недоступен на этом устройстве';return;}
+const stage=document.getElementById('mstage');
+// 3D-макет создаётся при подходе к блоку
+let ctl=null;window.near3D(stage,()=>{if(!ctl)ctl=init3D();else ctl.wake();},()=>ctl&&ctl.sleep());
+function init3D(){
+let renderer,awake=true;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){stage.textContent='3D-макет недоступен на этом устройстве';return {wake(){},sleep(){}};}
 const lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,lite?1.6:2));renderer.domElement.setAttribute('aria-hidden','true');stage.appendChild(renderer.domElement);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -837,7 +855,7 @@ const tgB=badge('Telegram','новая заявка'),crmB=badge('CRM','карт
 const look={x:0,y:0},sm={x:0,y:0};addEventListener('pointermove',e=>{look.x=e.clientX/innerWidth-.5;look.y=e.clientY/innerHeight-.5;},{passive:true});
 redraw=()=>{texs.forEach(f=>f());const c1=COLORS[st.color][1];if(core.material.attenuationColor)core.material.attenuationColor.set(c1).lerp(new THREE.Color(0xffffff),.35);else core.material.color.set(c1);
   glow.material.color.set(c1);rim.color.set(c1).lerp(new THREE.Color(0xffffff),.35);};
-function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const k=Math.tan(camera.fov*Math.PI/360);
+function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!awake)return;renderer.setSize(w,h,false);camera.aspect=w/h;const k=Math.tan(camera.fov*Math.PI/360);
   camera.position.z=Math.max(4.8/2/k,6.8/2/(k*camera.aspect))+.7;camera.updateProjectionMatrix();}
 desk.position.set(-.35,0,0);
 let visible=false,raf=0;
@@ -853,6 +871,8 @@ function frame(now){const s=now/1000,f=calm?0:1;spin*=calm?0:.92;
 redraw();layout();new ResizeObserver(layout).observe(stage);
 if(document.fonts)Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(redraw,()=>{});
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(frame);}).observe(stage);
+return {wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize(1,1,false);}};
+}
 })();
 </script>
 <script type="module">
@@ -864,8 +884,11 @@ function mini(id,fit,frame){
   try{r=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){el.textContent='3D недоступно на этом устройстве';return null;}
   r.setPixelRatio(Math.min(devicePixelRatio||1,2));el.appendChild(r.domElement);r.domElement.style.touchAction='pan-y';
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100),api={el,r,scene,camera,dist:8};
-  new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-    const k=Math.tan(camera.fov*Math.PI/360);api.k=k;api.dist=Math.max(fit[1]/2/k,fit[0]/2/(k*camera.aspect))+.6;}).observe(el);
+  let awake=true;
+  const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||!awake)return;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    const k=Math.tan(camera.fov*Math.PI/360);api.k=k;api.dist=Math.max(fit[1]/2/k,fit[0]/2/(k*camera.aspect))+.6;};
+  new ResizeObserver(size).observe(el);
+  window.near3D(el,()=>{if(awake)return;awake=true;size();},()=>{awake=false;r.setSize(1,1,false);});
   let vis=false,raf=0;
   const loop=now=>{frame(api,calm?0:now/1000);r.render(scene,camera);raf=vis?requestAnimationFrame(loop):0;};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(loop);}).observe(el);
@@ -880,6 +903,20 @@ const NICHES=[
 ['Сайт для ресторана','Меню, бронь стола и банкетные заявки без звонков.','#ffb547',['Стол на двоих','Банкет, 20 гостей']],
 ['Сайт для компании услуг','Примеры работ, расчёт стоимости и карточка клиента в CRM.','#7f93ff',['Расчёт готов','Выезд мастера']]];
 let niche=0,shownN=0,born=0,leaving=false,rotY=.3,tilt=0,drag=null,boom=false;
+const nview=document.getElementById('nview');
+// телефон: видео выбранной ниши в цикле (media/niche-N.mp4, сняты из этой же сцены), живая 3D по кнопке;
+// компьютер: 3D создаётся при подходе к блоку
+let nStarted=false,nVideo=null;const startNiches=()=>{if(nStarted)return;nStarted=true;initNiches();};
+if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches){
+  const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
+  const b=document.createElement('button');b.type='button';b.className='live3d';b.textContent='Покрутить в 3D';
+  nview.append(v,b);let near=false;
+  nVideo={set(){v.poster=`media/niche-${niche}.jpg`;if(!near)return;v.src=`media/niche-${niche}.mp4`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  window.near3D(nview,()=>{near=true;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
+  b.addEventListener('click',()=>{v.remove();b.remove();nVideo=null;startNiches();});
+  nVideo.set();
+}else window.near3D(nview,startNiches);
+function initNiches(){
 const models=[],tags=[];
 const nlite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
 const L=h=>new THREE.Color(h);const PI=Math.PI;
@@ -1448,7 +1485,8 @@ if(ns){
   el.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-drag.x)*.01;tilt=Math.max(-.15,Math.min(.45,tilt+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY};});
   ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>drag=null));
 }
-function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;}press(document.getElementById('ntabs'),i);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
+}
+function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();}press(document.getElementById('ntabs'),i);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
 [...document.getElementById('ntabs').children].forEach((b,i)=>b.addEventListener('click',()=>pickNiche(i)));pickNiche(0);
 document.getElementById('ngo').addEventListener('click',()=>{document.getElementById('niche'+niche).click();document.getElementById('maker').scrollIntoView({behavior:calm?'auto':'smooth'});});
 
