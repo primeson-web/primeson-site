@@ -759,14 +759,32 @@ copy.addEventListener('click',()=>{const fail=()=>{msg.select();copy.textContent
 update();
 const stage=document.getElementById('mstage');let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){stage.textContent='3D-макет недоступен на этом устройстве';return;}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.domElement.setAttribute('aria-hidden','true');stage.appendChild(renderer.domElement);
+const lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,lite?1.6:2));renderer.domElement.setAttribute('aria-hidden','true');stage.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100),rig=new THREE.Group();scene.add(rig);
+// студия из софтбоксов: отражения в рамках, стекле экранов, кристалле и золоте
+{const room=new THREE.Scene();room.background=new THREE.Color(0x07080d);
+  const sb=(w,h,color,power,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(power),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m);};
+  sb(9,2.2,0xffffff,4.5,0,8,3);sb(1.6,8,0xf4f6ff,3.4,-8,1,4);sb(1.2,8,0xffb36b,3,8,0,2);sb(10,1.2,0x6c84ff,2,0,-6,4);sb(14,6,0x3a4a9a,.9,0,1,12);sb(4,1.2,0xffffff,2.4,3,4,9);
+  const gen=new THREE.PMREMGenerator(renderer);scene.environment=gen.fromScene(room,.035).texture;gen.dispose();}
+function rshape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+// плита со скруглёнными углами, лицевая сторона в z = 0
+function slabGeo(w,h,r,d,bv){const g=new THREE.ExtrudeGeometry(rshape(w-bv*2,h-bv*2,r),{depth:d,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:lite?2:5,curveSegments:lite?8:16});g.translate(0,0,-d-bv);return g;}
+const PM=(o)=>lite?new THREE.MeshStandardMaterial({color:o.color,metalness:o.metalness,roughness:o.roughness,envMapIntensity:o.envMapIntensity||1}):new THREE.MeshPhysicalMaterial(o);
+// шлифовка металла на шейдере: штрихи вдоль X меняют шероховатость, гаснут мельче пикселя
+function brushed(m,k){if(lite)return m;m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
+  sh.fragmentShader='varying vec3 vOP;\nfloat h1(float n){return fract(sin(n)*43758.5453);}float vn1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}\n'+sh.fragmentShader
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n{float q=vOP.y*'+k+'.+vn1(vOP.x*3.)*4.;roughnessFactor=clamp(roughnessFactor+(vn1(q)-.5)*.14*(1.-smoothstep(.35,.9,fwidth(q))),.04,1.);}');};
+  m.customProgramCacheKey=()=>'brush'+k;return m;}
+// стекло экрана: добавляет только отражения студии поверх картинки
+const glassM=new THREE.MeshStandardMaterial({color:0,metalness:0,roughness:.05,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,envMapIntensity:.55});
 function box(c,x,y,w,h,r,fill){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();}
 function t(c,s,x,y,size,color,weight=600,font='Manrope'){c.font=`${weight} ${size}px ${font}, sans-serif`;c.fillStyle=color;c.fillText(s,x,y);}
 const texs=[];
 function plane(w,h,px,draw){const cv=document.createElement('canvas');cv.width=Math.round(w*px);cv.height=Math.round(h*px);const c=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
   texs.push(()=>{c.clearRect(0,0,cv.width,cv.height);draw(c,cv.width,cv.height);tex.needsUpdate=true;});
-  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));}
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}));}
 const grad=(c,x,y,w,h)=>{const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,COLORS[st.color][1]);g.addColorStop(1,COLORS[st.color][2]);return g;};
 // простые рисунки по нишам
 function art(c,x,y,r){c.save();c.translate(x,y);c.fillStyle=c.strokeStyle='#fff';c.lineWidth=r*.12;c.beginPath();
@@ -788,19 +806,45 @@ const mob=plane(1.25,2.45,260,(c,W,H)=>{const N=NICHES[st.niche];box(c,0,0,W,H,5
   t(c,N.h[0],30,418,28,'#0b1030',800);t(c,N.h[1],30,452,28,'#0b1030',800);
   if(st.feat[2]){t(c,'Свободное время',30,484,19,'#5a6399');['10:00','12:30','17:00'].forEach((v,i)=>{box(c,30+i*92,494,82,40,10,i===1?COLORS[st.color][1]:'#e1e5fb');t(c,v,45+i*92,521,19,i===1?'#fff':'#0b1030',800);});}
   box(c,28,H-92,W-56,60,16,'#0b1030');c.textAlign='center';t(c,N.b,W/2,H-53,24,'#fff',800);c.textAlign='left';});
+// экраны непрозрачные (обрезка по альфе): их видно сквозь кристалл, стекло преломляет только непрозрачное
+[desk,mob].forEach(m=>{m.material.transparent=false;m.material.alphaTest=.5;});
 rig.add(desk,mob);
-// 3D-объект для опции «3D-сцена»
-const gem=new THREE.Group(),core=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,0),new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.35,metalness:.2})),ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,10,60),new THREE.MeshBasicMaterial({color:0xffb547}));
-gem.add(core,ring);rig.add(gem);scene.add(new THREE.AmbientLight(0xffffff,.55*Math.PI));const sun=new THREE.DirectionalLight(0xffffff,.75*Math.PI);sun.position.set(2,3,4);scene.add(sun);
-const badge=(a,b)=>plane(1.45,.6,200,(c,W,H)=>{box(c,0,0,W,H,28,'#ffb547');t(c,a,24,52,32,'#0b1030',800);t(c,b,24,92,24,'#0b1030');});
+// устройства: монитор в рамке из тёмного шлифованного алюминия, телефон в титановой рамке; у обоих стекло с отражениями
+const frameM=brushed(PM({color:new THREE.Color(0x3a3e4a),metalness:1,roughness:.3,envMapIntensity:1.2,clearcoat:.3,clearcoatRoughness:.2}),700);
+const titanM=brushed(PM({color:new THREE.Color(0x9a9ca6),metalness:1,roughness:.24,envMapIntensity:1.3,clearcoat:.4,clearcoatRoughness:.12}),900);
+const dFrame=new THREE.Mesh(slabGeo(4.78,3.18,.22,.09,.04),frameM);dFrame.position.z=-.004;desk.add(dFrame);
+const dGlass=new THREE.Mesh(new THREE.ShapeGeometry(rshape(4.7,3.1,.18),12),glassM);dGlass.position.z=.008;dGlass.renderOrder=2;desk.add(dGlass);
+const mFrame=new THREE.Mesh(slabGeo(1.33,2.53,.25,.07,.03),titanM);mFrame.position.z=-.004;mob.add(mFrame);
+const mGlass=new THREE.Mesh(new THREE.ShapeGeometry(rshape(1.25,2.45,.21),12),glassM);mGlass.position.z=.008;mGlass.renderOrder=2;mob.add(mGlass);
+[[-1,.6,.22],[-1,.3,.22],[1,.45,.38]].forEach(([sd,y,h])=>{const b=new THREE.Mesh(new THREE.CapsuleGeometry(.016,h,4,10),titanM);b.position.set(sd*.668,y,-.05);b.scale.z=1.4;mob.add(b);});
+// опция «3D-сцена»: гранёный кристалл с дисперсией (радужные блики) в полированном золотом кольце
+const gem=new THREE.Group(),core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,0),lite?new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.1,metalness:.3}):
+  new THREE.MeshPhysicalMaterial({color:0xffffff,flatShading:true,roughness:0,metalness:0,transmission:1,thickness:.9,ior:2.1,dispersion:6,iridescence:.5,iridescenceIOR:1.6,specularIntensity:1,envMapIntensity:1.6,attenuationDistance:1.1,attenuationColor:new THREE.Color(0xffffff)})),
+  ring=new THREE.Mesh(new THREE.TorusGeometry(.74,.045,lite?16:28,lite?60:120),PM({color:new THREE.Color(0xffb547),metalness:1,roughness:.12,envMapIntensity:1.5,clearcoat:.6,clearcoatRoughness:.05}));
+gem.add(core,ring);rig.add(gem);
+scene.add(new THREE.AmbientLight(0xffffff,.22*Math.PI));const sun=new THREE.DirectionalLight(0xffffff,.8*Math.PI);sun.position.set(2,3,4);scene.add(sun);
+// контровой свет цвета выбранной палитры: обводит рамки; идёт за курсором
+const rim=new THREE.DirectionalLight(0xffffff,1.3*Math.PI);rim.position.set(0,1,-6);scene.add(rim);
+// подсветка фона за макетом в выбранном цвете
+const gc=document.createElement('canvas');gc.width=gc.height=128;{const x=gc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.45,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(9,6.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(.2,0,-1.6);glow.renderOrder=-1;rig.add(glow);
+// бейджи: толстые эмалевые жетоны под лаком, надпись на лицевой стороне
+const enamel=PM({color:new THREE.Color(0xffb547),metalness:0,roughness:.35,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1});
+const badge=(a,b)=>{const m=plane(1.45,.6,200,(c,W,H)=>{box(c,0,0,W,H,28,'#ffb547');t(c,a,24,52,32,'#0b1030',800);t(c,b,24,92,24,'#0b1030');});
+  const body=new THREE.Mesh(slabGeo(1.45,.6,.13,.06,.03),enamel);body.position.z=-.002;m.add(body);
+  const gl=new THREE.Mesh(new THREE.ShapeGeometry(rshape(1.43,.58,.13),8),glassM);gl.position.z=.006;gl.renderOrder=2;m.add(gl);return m;};
 const tgB=badge('Telegram','новая заявка'),crmB=badge('CRM','карточка клиента');rig.add(tgB,crmB);
-redraw=()=>{texs.forEach(f=>f());core.material.color.set(COLORS[st.color][1]);};
+const look={x:0,y:0},sm={x:0,y:0};addEventListener('pointermove',e=>{look.x=e.clientX/innerWidth-.5;look.y=e.clientY/innerHeight-.5;},{passive:true});
+redraw=()=>{texs.forEach(f=>f());const c1=COLORS[st.color][1];if(core.material.attenuationColor)core.material.attenuationColor.set(c1).lerp(new THREE.Color(0xffffff),.35);else core.material.color.set(c1);
+  glow.material.color.set(c1);rim.color.set(c1).lerp(new THREE.Color(0xffffff),.35);};
 function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const k=Math.tan(camera.fov*Math.PI/360);
   camera.position.z=Math.max(4.8/2/k,6.8/2/(k*camera.aspect))+.7;camera.updateProjectionMatrix();}
 desk.position.set(-.35,0,0);
 let visible=false,raf=0;
 function frame(now){const s=now/1000,f=calm?0:1;spin*=calm?0:.92;
-  rig.rotation.y=Math.sin(s*.5)*.12*f+spin*.7;rig.rotation.x=Math.sin(s*.37)*.03*f;
+  if(!calm){sm.x+=(look.x-sm.x)*.05;sm.y+=(look.y-sm.y)*.05;}
+  rig.rotation.y=Math.sin(s*.5)*.08*f+sm.x*.3+spin*.7;rig.rotation.x=Math.sin(s*.37)*.03*f+sm.y*.14;
+  rim.position.set(sm.x*9+Math.sin(s*.4)*1.5*f,1-sm.y*2,-6);
   mob.position.set(2.45,-.4+Math.sin(s*1.3)*.05*f,.65);mob.rotation.y=-.22;
   const items=[[tgB,0,-2.3,1.9],[crmB,1,-2.3,-1.9],[gem,3,.75,.45]];
   items.forEach(([o,i,x,y])=>{pop[i]*=.92;o.visible=st.feat[i];o.position.set(x,y+Math.sin(s*1.5+i)*.07*f,i===3?.8:.5);o.scale.setScalar((i===3?.9:1)*(1+(calm?0:pop[i]*.35)));});
