@@ -30,7 +30,7 @@ rep("const lite = matchMedia('(max-width: 700px)').matches || matchMedia('(point
 rep('+Math.sin(s*.23)*.035', '+0')
 rep('grainK:{value:.045}', 'grainK:{value:0}')
 # свечение мягче: в видео белый экран иначе засвечивает мелкий текст
-rep('bloomK:{value:.75}', 'bloomK:{value:.4}')
+rep('bloomK:{value:.5}', 'bloomK:{value:.3}')
 # доступ к холсту сцены для съёмки
 rep("stage.appendChild(renderer.domElement);", "stage.appendChild(renderer.domElement);window.__heroCanvas=renderer.domElement;")
 open(dst, 'w', encoding='utf-8').write(s)

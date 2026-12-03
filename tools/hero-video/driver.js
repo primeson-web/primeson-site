@@ -3,7 +3,7 @@
 // Кадры уходят на capserver.py и сохраняются в frames/. Прогресс: window.__prog.
 await document.fonts.ready;
 // ждём модели из Blender (media/devices.glb), иначе в кадр попадут запасные кодовые
-for (let i = 0; i < 200 && !window.__devicesReady; i++) await new Promise(r => requestIdleCallback(r));
+for (let i = 0; i < 1000 && !window.__devicesReady; i++) await new Promise(r => requestIdleCallback(r, {timeout: 30}));
 if (!window.__devicesReady) throw new Error('devices.glb не загрузился');
 const W = 656, H = 920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
 // фон main на телефоне 375×812: radial-gradient(90% 55% at 50% 72%) для main 359×924.875, сцена смещена на (16, 366.875)
