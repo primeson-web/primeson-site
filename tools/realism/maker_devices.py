@@ -7,8 +7,9 @@
   glare.png  — только отражения на стёклах экранов (base в пределах масок), кладётся поверх живого экрана
   screens.json — углы экранов в долях кадра (x вправо, y вниз): ЛВ, ПВ, ПН, ЛН
 Запуск из папки проекта:
-  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/realism/maker_devices.py -- OUT [ширина]
-Потом сжатие: zsh tools/realism/pack_maker.sh OUT
+  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/realism/maker_devices.py -- OUT [ширина] [maker|build]
+  maker — ноутбук и телефон для конструктора; build — крупный план одного ноутбука для «Сборки сайта по скроллу»
+Потом сжатие: zsh tools/realism/pack_maker.sh OUT [maker|build]
 """
 import json
 import math
@@ -24,6 +25,7 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else '/tmp/maker'
 RW = int(args[1]) if len(args) > 1 else 1600
 RH = RW * 10 // 16
+SCENE = args[2] if len(args) > 2 else 'maker'
 os.makedirs(OUT, exist_ok=True)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -42,7 +44,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'media', 'devices.glb'))
 objs = {o.name.split('.')[0]: o for o in sc.objects if o.type == 'MESH'}
-for n in ('Tablet_Body', 'Tablet_Leg'):
+for n in ('Tablet_Body', 'Tablet_Leg') + (('Phone_Body', 'Phone_Stand') if SCENE == 'build' else ()):
     if n in objs:
         bpy.data.objects.remove(objs.pop(n), do_unlink=True)
 
@@ -101,8 +103,9 @@ phG = empty('phG', PH, 0, PH_RY)
 pbG = empty('pbG', (0, .09, .05), -.12, 0, phG)
 place(objs['Laptop_Base'], lapG)
 place(objs['Laptop_Lid'], lidG)
-place(objs['Phone_Stand'], phG)
-place(objs['Phone_Body'], pbG)
+if SCENE == 'maker':
+    place(objs['Phone_Stand'], phG)
+    place(objs['Phone_Body'], pbG)
 
 
 # экраны: плоскости в пространстве крышки и корпуса телефона (размеры как у экранов на первом экране)
@@ -117,9 +120,10 @@ def screen(name, parent, w, h, cy, z):
 
 
 scrL = screen('scr_l', lidG, 3.9, 2.73, 1.51, .009)
-scrP = screen('scr_p', pbG, 1.31, 2.515, 1.41, .008)
+scrP = screen('scr_p', pbG, 1.31, 2.515, 1.41, .008) if SCENE == 'maker' else None
+SCREENS = [('laptop', 'l', scrL)] + ([('phone', 'p', scrP)] if scrP else [])
 glassM = mat('screenglass', 0x020203, 0, .03, 1.0, .02)
-for s in (scrL, scrP):
+for _, _, s in SCREENS:
     s.data.materials.append(glassM)
 
 # пол: ловит тень, в отражениях тёмный
@@ -151,7 +155,7 @@ def area(name, size, pos, power, color, look=(1.0, 1.2, 0), sy=None):
 area('top', 7.0, (0.5, 10, 2.5), 2200, (1.0, 0.97, 0.93), sy=4)
 area('key', 3.5, (7, 6, 7), 1500, (1.0, 0.92, 0.82))
 area('rim', 2.5, (-7, 5, -6), 1600, (0.85, 0.9, 1.0), sy=6)
-area('fill', 8.0, (-8, 3, 8), 200, (0.95, 0.97, 1.0))
+area('fill', 8.0, (-8, 3, 8), 200, (0.95, 0.97, 1.0)).visible_glossy = False  # даёт свет, но не огромный блик на экране
 area('stripL', 0.4, (-5.5, 2.5, 4.5), 500, (1.0, 0.98, 0.95), sy=5)
 area('stripR', 0.4, (6.5, 2.5, -1.0), 400, (1.0, 0.95, 0.88), sy=5)
 
@@ -165,6 +169,9 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 target = Vector((0.85, 1.2, 0.2))
 az, el, d = -0.32, 0.26, 11.0
+if SCENE == 'build':  # крупный план ноутбука, ракурс слева-снизу, отличается от первого экрана
+    target = Vector((0.15, 1.15, -0.35))
+    az, el, d = 0.4, 0.2, 10.6
 p = Vector((target.x + d * math.sin(az) * math.cos(el), target.y + d * math.sin(el), target.z + d * math.cos(az) * math.cos(el)))
 cam.location = b(*p)
 cam.rotation_euler = (b(*target) - cam.location).to_track_quat('-Z', 'Y').to_euler()
@@ -200,7 +207,7 @@ bpy.context.view_layer.update()
 # углы экранов в кадре
 deps = bpy.context.evaluated_depsgraph_get()
 corners = {}
-for key, ob in (('laptop', scrL), ('phone', scrP)):
+for key, _, ob in SCREENS:
     mw = ob.matrix_world
     vs = [mw @ v.co for v in ob.data.vertices]
     order = [vs[3], vs[2], vs[1], vs[0]]  # ЛВ, ПВ, ПН, ЛН
@@ -237,8 +244,8 @@ sc.view_settings.exposure = 0
 sc.cycles.samples = 16
 sc.cycles.use_denoising = False
 cam_d.dof.use_dof = False
-for key, ob in (('l', scrL), ('p', scrP)):
-    for s in (scrL, scrP):
+for _, key, ob in SCREENS:
+    for _, _, s in SCREENS:
         s.material_slots[0].material = white_e if s is ob else black_e
     sc.render.filepath = os.path.join(OUT, 'mask_%s.png' % key)
     bpy.ops.render.render(write_still=True)
@@ -246,9 +253,11 @@ for key, ob in (('l', scrL), ('p', scrP)):
 # слой бликов: base в пределах масок экранов, альфа = маска
 base = bpy.data.images.load(os.path.join(OUT, 'base.png'))
 ml = bpy.data.images.load(os.path.join(OUT, 'mask_l.png'))
-mp = bpy.data.images.load(os.path.join(OUT, 'mask_p.png'))
 B = np.array(base.pixels[:]).reshape(-1, 4)
-mk = np.maximum(np.array(ml.pixels[:]).reshape(-1, 4)[:, 0], np.array(mp.pixels[:]).reshape(-1, 4)[:, 0])
+mk = np.array(ml.pixels[:]).reshape(-1, 4)[:, 0]
+if scrP:
+    mp = bpy.data.images.load(os.path.join(OUT, 'mask_p.png'))
+    mk = np.maximum(mk, np.array(mp.pixels[:]).reshape(-1, 4)[:, 0])
 G = np.zeros_like(B)
 G[:, :3] = B[:, :3]
 G[:, 3] = mk
