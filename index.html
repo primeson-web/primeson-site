@@ -34,6 +34,10 @@ footer{display:flex;justify-content:center}
 #build{height:560vh;position:relative}
 .pin{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;height:100svh;display:flex;flex-direction:column;box-sizing:border-box;padding-block:24px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden}
 .cap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:130px}
+#biz{width:min(320px,100%);box-sizing:border-box;margin-top:4px;background:rgba(255,255,255,.04);border:2px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 14px;font:600 16px var(--body);text-align:center}
+#biz::placeholder{color:var(--mute)}
+#biz:focus{outline:none;border-color:var(--spark)}
+#biz:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 h2{font:800 clamp(22px,3.4vw,38px)/1.2 var(--display);margin:0;text-wrap:balance}
 #bstage{flex:1;min-height:0;position:relative}
 ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:760px}
@@ -94,7 +98,7 @@ h3{font:600 20px var(--display);margin:0}
 </main>
 <section id="build" aria-label="Как собирается ваш сайт">
   <div class="pin">
-    <div class="cap"><h2 id="bt">Идея</h2><p id="bd">Разбираем ваш бизнес: кто клиент, что он должен сделать на сайте и какие блоки для этого нужны.</p></div>
+    <div class="cap"><h2 id="bt">Идея</h2><p id="bd">Разбираем ваш бизнес: кто клиент, что он должен сделать на сайте и какие блоки для этого нужны.</p><input id="biz" type="text" maxlength="28" autocomplete="organization" enterkeyhint="done" aria-label="Название вашего бизнеса: появится на макете" placeholder="Впишите название бизнеса"></div>
     <div id="bstage"></div>
     <ol id="steps"><li class="on"><i></i>Идея</li><li><i></i>Дизайн</li><li><i></i>Разработка</li><li><i></i>Автоматизация</li><li><i></i>Запуск</li></ol>
     <a class="skip" href="#niches">Пропустить анимацию</a>
@@ -629,6 +633,10 @@ const info=[
 ['Автоматизация','Подключаем Telegram, CRM и уведомления, чтобы заявки не терялись.'],
 ['Запуск','Сайт в сети, проверен на телефоне и компьютере и готов принимать клиентов.']];
 let step=0;
+// название бизнеса из поля: появляется в шапке макета (каркас и готовый вид) и на плашке «Сайт в сети»
+let biz='';const bizIn=document.getElementById('biz');
+bizIn.addEventListener('input',()=>{biz=bizIn.value.trim().replace(/\s+/g,' ');ctl?.rename?.();});
+bizIn.addEventListener('keydown',e=>{if(e.key==='Enter')bizIn.blur();});
 function progress(){const r=sec.getBoundingClientRect(),total=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/total));}
 function ui(p){
   const n=Math.min(4,Math.floor(p*5));
@@ -662,14 +670,17 @@ function t(c,s,x,y,size,color,weight=600,font='Manrope'){c.font=`${weight} ${siz
 function plane(w,h,draw){
   const cv=document.createElement('canvas');cv.width=Math.round(w*200);cv.height=Math.round(h*200);const c=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  redraws.push(()=>{c.clearRect(0,0,cv.width,cv.height);draw(c,cv.width,cv.height);tex.needsUpdate=true;});
-  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
+  const redraw=()=>{c.clearRect(0,0,cv.width,cv.height);draw(c,cv.width,cv.height);tex.needsUpdate=true;};redraws.push(redraw);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));m.userData.redraw=redraw;return m;
 }
-const wire=label=>(c,W,H)=>{box(c,4,4,W-8,H-8,22,'rgba(77,107,255,.16)');c.setLineDash([14,10]);c.lineWidth=5;c.strokeStyle='#8ea0ff';c.stroke();c.setLineDash([]);c.textAlign='center';t(c,label,W/2,H/2+11,32,'#f2f4ff',800);c.textAlign='left';};
+// текст в заданную ширину: шрифт уменьшается до 60 %, дальше обрезается многоточием
+function fitT(c,s,x,y,maxW,size,color,weight=600,font='Manrope'){let k=size;const set=()=>c.font=`${weight} ${k}px ${font}, sans-serif`;set();
+  while(c.measureText(s).width>maxW&&k>size*.6){k-=1;set();}while(c.measureText(s).width>maxW&&s.length>2){s=s.slice(0,-2)+'…';}c.fillStyle=color;c.fillText(s,x,y);}
+const wire=label=>(c,W,H)=>{if(typeof label==='function')label=label();box(c,4,4,W-8,H-8,22,'rgba(77,107,255,.16)');c.setLineDash([14,10]);c.lineWidth=5;c.strokeStyle='#8ea0ff';c.stroke();c.setLineDash([]);c.textAlign='center';fitT(c,label,W/2,H/2+11,W-60,32,'#f2f4ff',800);c.textAlign='left';};
 const card=(name,sub,col)=>(c,W,H)=>{box(c,0,0,W,H,24,'#fff');c.beginPath();c.arc(54,62,26,0,7);c.fillStyle=col;c.fill();t(c,name,28,140,34,'#0b1030',800);t(c,sub,28,184,25,'#5a6399');};
 // место на странице, откуда прилетает, подпись каркаса, готовый вид
 const defs=[
- {w:5,h:.5,x:0,y:1.65,from:[-3.6,2.6,1.5],label:'Меню',draw:(c,W,H)=>{box(c,0,0,W,H,22,'#fff');t(c,'Ваш бизнес',30,62,34,'#0b1030',800,'Unbounded');t(c,'Услуги    Цены    Контакты',W-440,61,26,'#5a6399');}},
+ {w:5,h:.5,x:0,y:1.65,from:[-3.6,2.6,1.5],label:()=>biz?'Меню · '+biz:'Меню',draw:(c,W,H)=>{box(c,0,0,W,H,22,'#fff');fitT(c,biz||'Ваш бизнес',30,62,W-500,34,'#0b1030',800,'Unbounded');t(c,'Услуги    Цены    Контакты',W-440,61,26,'#5a6399');}},
  {w:3.1,h:1.45,x:-.95,y:.57,from:[3.8,1.9,-1],label:'Оффер и кнопка',draw:(c,W,H)=>{box(c,0,0,W,H,24,'#fff');t(c,'Тренировки',34,85,48,'#0b1030',800,'Unbounded');t(c,'рядом с домом',34,145,48,'#0b1030',800,'Unbounded');box(c,34,190,300,70,16,'#ffb547');t(c,'Записаться',100,236,32,'#0b1030',800);}},
  {w:1.8,h:1.45,x:1.6,y:.57,from:[-3.2,-1.8,2],label:'Фото',draw:(c,W,H)=>{const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#4d6bff');g.addColorStop(1,'#9b5cff');box(c,0,0,W,H,24,g);c.beginPath();c.arc(W*.62,H*.4,62,0,7);c.fillStyle='#ffb547';c.fill();}},
  {w:1.6,h:1.05,x:-1.7,y:-.78,from:[3.2,-2.4,.5],label:'Услуга 1',draw:card('Группы','от €10','#4d6bff')},
@@ -740,7 +751,9 @@ function moveParts(){parts.forEach((q,j)=>{if(q.life<=0)return;q.life-=.016;q.v.
 let salute=0;
 const chip=(name,sub)=>(c,W,H)=>{box(c,0,0,W,H,30,'#ffb547');t(c,name,30,70,40,'#0b1030',800);t(c,sub,30,118,27,'#0b1030');};
 const chips=[['Telegram','новая заявка'],['CRM','карточка клиента'],['Уведомления','ответ клиенту']].map(c=>{const m=plane(1.6,.75,chip(...c));m.renderOrder=4;const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffb547,transparent:true}));const dot=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));rig.add(m,l,dot);return {m,l,dot};});
-const live=plane(2,.55,(c,W,H)=>{box(c,0,0,W,H,55,'#3ecf8e');c.textAlign='center';t(c,'● Сайт в сети',W/2,69,40,'#0b1030',800);c.textAlign='left';});live.renderOrder=5;rig.add(live);
+// плашка шире холста по запасу: пилюля рисуется по длине текста, короткий текст остаётся компактным
+const live=plane(3,.55,(c,W,H)=>{const s=biz?'● '+biz+' в сети':'● Сайт в сети';c.font='800 40px Manrope, sans-serif';const w=Math.min(W-4,Math.max(400,c.measureText(s).width+80));
+  box(c,(W-w)/2,0,w,H,55,'#3ecf8e');c.textAlign='center';fitT(c,s,W/2,69,w-50,40,'#0b1030',800);c.textAlign='left';});live.renderOrder=5;rig.add(live);
 const look={x:0,y:0},sm={x:0,y:0};addEventListener('pointermove',e=>{look.x=e.clientX/innerWidth-.5;look.y=e.clientY/innerHeight-.5;},{passive:true});
 let narrow=false;
 function layout(){
@@ -798,7 +811,11 @@ function frame(now){
 const all=()=>redraws.forEach(f=>f());all();layout();new ResizeObserver(layout).observe(stage);
 if(document.fonts)Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(all,()=>{});
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible&&!raf){shown=progress();quality.pause();raf=requestAnimationFrame(frame);}}).observe(sec);
-return {wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize(1,1,false);}};
+// новое название: перерисовать шапку (каркас и готовый вид) и плашку запуска, шапка вспыхивает
+let pulseAt=0;const rename=()=>{const m=blocks[0];m.a.userData.redraw();m.b.userData.redraw();live.userData.redraw();
+  if(!calm&&performance.now()>pulseAt){pulseAt=performance.now()+350;m.flash=1;burst(m.d.x,m.d.y+site.position.y,.2,lite?6:14,.05,0xffc46b,.001,m.d.w,m.d.h);}};
+if(biz)rename();
+return {rename,wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize(1,1,false);}};
 }
 })();
 </script>
