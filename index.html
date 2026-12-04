@@ -1118,7 +1118,7 @@ if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').mat
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   const b=document.createElement('button');b.type='button';b.className='live3d';b.textContent='Покрутить в 3D';
   nview.append(v,b);let near=false;
-  nVideo={set(){v.poster=`media/niche-${niche}.jpg?v=20261204b`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204b`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  nVideo={set(){v.poster=`media/niche-${niche}.jpg?v=20261204c`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204c`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
   window.near3D(nview,()=>{near=true;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   b.addEventListener('click',()=>{v.remove();b.remove();nVideo=null;startNiches();});
   nVideo.set();
@@ -1585,22 +1585,36 @@ if(ns){
           byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;detail(o.material,'silver',`float scr=vn(vOP*vec3(600.,40.,600.));diffuseColor.rgb*=.97+.03*scr;float H=scr*.00008;`);});
           byObj('food_table','lacquer').forEach(o=>{o.material.envMapIntensity=1.6;});
           byObj('food_table','porcelain').forEach(o=>detail(o.material,'porc2',`float H=fbm(vOP*4.)*.003;`));
-          byObj('food_glass').forEach(o=>{const m=o.material;m.thickness=.05;m.roughness=.02;m.ior=1.5;m.envMapIntensity=1.8;});
-          byObj('food_wine').forEach(o=>{const m=o.material;m.color.set(0x5c0a18);m.roughness=.04;m.clearcoat=1;m.envMapIntensity=1.6;});
-          byObj('food_bottle','bottleglass').forEach(o=>{o.material.envMapIntensity=2.2;});}
+          // хрусталь: тонкая стенка, чистый блик по кромке
+          byObj('food_glass').forEach(o=>{const m=o.material;m.thickness=.015;m.roughness=0;m.ior=1.52;m.envMapIntensity=2.4;m.specularIntensity=1;m.attenuationColor.set(0xeef6ff);m.attenuationDistance=2;});
+          byObj('food_wine').forEach(o=>{const m=o.material;m.color.set(0x5c0a18);m.roughness=.03;m.clearcoat=1;m.envMapIntensity=1.8;});
+          // бутылка: толстое тёмно-зелёное стекло, на краях и плечах просвечивает зелёным
+          byObj('food_bottle','bottleglass').forEach(o=>{const m=o.material;m.color.set(0xd6e6cf);m.transmission=1;m.thickness=.6;m.attenuationColor.set(0x16320f);m.attenuationDistance=.14;m.ior=1.5;m.roughness=.03;m.envMapIntensity=2.4;});
+          byObj('food_bottle','gold').forEach(o=>{o.material.roughness=.2;o.material.envMapIntensity=2.6;});}
         if(nlite)byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;});
-        // этикетка вина: цилиндрическая развёртка лицом к камере
-        const lab=canvasTex(1024,256,(x,w,h)=>{x.fillStyle='#efe6d2';x.fillRect(0,0,w,h);const cx=w/2;x.fillStyle='#b8924a';x.fillRect(cx-150,26,300,3);x.fillRect(cx-150,h-30,300,3);
-          x.textAlign='center';x.fillStyle='#1a1410';x.font='600 34px Unbounded, Manrope, sans-serif';x.fillText('Стол у окна',cx,112);
-          x.fillStyle='#7a2230';x.font='700 22px Manrope, sans-serif';x.fillText('КРАСНОЕ СУХОЕ',cx,156);x.fillStyle='#8a7a5c';x.font='600 20px Manrope, sans-serif';x.fillText('Reserve',cx,196);});
+        // этикетка вина: бумага с волокнами, двойная золотая рамка и монограмма (золото металлическое через карту металличности).
+        // Развёртка цилиндра 1,72 × 0,5: этикетка занимает переднюю треть, остальное прозрачно (alphaTest)
+        const LW=2048,LH=512,SXl=1.165,lx0=LW/2-330*SXl,lw=660*SXl;
+        const labelArt=(x,gold)=>{x.save();x.translate(LW/2,0);x.scale(SXl,1);const G=gold?'#fff':'#c9a45c',ink=gold?'#000':'#1a1410';
+          const frame=(i,lw_)=>{x.strokeStyle=G;x.lineWidth=lw_;x.strokeRect(-330+i,i,660-2*i,LH-2*i);};frame(20,5);frame(32,1.5);
+          x.beginPath();x.arc(0,118,44,0,7);x.lineWidth=3;x.strokeStyle=G;x.stroke();x.beginPath();x.arc(0,118,36,0,7);x.lineWidth=1;x.stroke();
+          x.textAlign='center';x.fillStyle=G;x.font='700 34px Unbounded, Manrope, sans-serif';x.fillText('СУ',0,131);
+          x.fillStyle=gold?'#000':ink;x.font='600 40px Unbounded, Manrope, sans-serif';x.fillText('Стол у окна',0,244);
+          x.fillStyle=G;x.fillRect(-120,276,240,2);
+          x.fillStyle=gold?'#000':'#7a2230';x.font='700 26px Manrope, sans-serif';x.fillText('Г Р А Н   Р Е З Е Р В',0,330);
+          x.fillStyle=gold?'#000':'#5c5244';x.font='600 24px Manrope, sans-serif';x.fillText('Красное сухое',0,378);x.font='600 20px Manrope, sans-serif';x.fillText('750 мл',0,440);x.restore();};
+        const lab=canvasTex(LW,LH,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#efe6d2';x.fillRect(lx0,0,lw,h);
+          for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.5?'rgba(120,96,60,.06)':'rgba(255,255,255,.18)';x.fillRect(lx0+Math.random()*lw,Math.random()*h,1+Math.random()*7,1);}
+          labelArt(x,false);});
+        const labM=canvasTex(LW,LH,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);labelArt(x,true);},false);
         byObj('food_bottle','label').forEach(o=>{const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);
-          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-.95,p.getZ(i)+.8)/(Math.PI*2)+.5;uv[i*2+1]=(p.getY(i)-(TOP+.33))/.52;}
-          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,roughness:.7,sheen:.3});});
+          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-.95,p.getZ(i)+.8)/(Math.PI*2)+.5;uv[i*2+1]=(p.getY(i)-(TOP+.3))/.5;}
+          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,metalnessMap:labM.tex,metalness:.55,roughness:.38,alphaTest:.5,envMapIntensity:1.6});});
         // карточка брони под клошем: «домик» на тарелке, светится, когда клош поднят
         const card=canvasTex(512,320,(x,w,h)=>{x.fillStyle='#0d0d10';x.fillRect(0,0,w,h);x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(14,14,w-28,h-28);
           x.textAlign='center';x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('СТОЛ У ОКНА',w/2,78);
           x.fillStyle='#fff';x.font='700 92px Unbounded, Manrope, sans-serif';x.fillText('19:30',w/2,190);x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('Бронь подтверждена',w/2,254);});
-        if(document.fonts)Promise.all(['600 34px Unbounded','700 92px Unbounded'].map(f=>document.fonts.load(f,'Стол 19:30'))).then(()=>{lab.paint();card.paint();},()=>{});
+        if(document.fonts)Promise.all(['600 34px Unbounded','700 92px Unbounded'].map(f=>document.fonts.load(f,'Стол 19:30'))).then(()=>{lab.paint();labM.paint();card.paint();},()=>{});
         const tent=new THREE.Group();tent.position.set(-.3,TOP+.088,.3);r.add(tent);
         const cardM=new THREE.MeshStandardMaterial({map:card.tex,emissiveMap:card.tex,emissive:0xffffff,emissiveIntensity:0,roughness:.45});
         const front=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),cardM);front.geometry.translate(0,.195,0);front.position.z=.06;front.rotation.x=-.28;
@@ -1648,7 +1662,7 @@ if(ns){
           room.intensity=night*6;sc.environmentIntensity=.28+.72*d; // к вечеру студия темнеет
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
-    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204b',g=>ok(prep(g.scene)),undefined,no));
+    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204c',g=>ok(prep(g.scene)),undefined,no));
     const loadNiche=k=>{if(done.has(k))return Promise.resolve();done.add(k);
       return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
     // подиум теперь кодовый (алюминиевый диск выше), media/niche-podium.glb больше не грузится
