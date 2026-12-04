@@ -1590,29 +1590,53 @@ function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();}
 [...document.getElementById('ntabs').children].forEach((b,i)=>b.addEventListener('click',()=>pickNiche(i)));pickNiche(0);
 document.getElementById('ngo').addEventListener('click',()=>{document.getElementById('niche'+niche).click();document.getElementById('maker').scrollIntoView({behavior:calm?'auto':'smooth'});});
 
-/* ---------- Объект под курсор ---------- */
-const ptr=new THREE.Vector2(9,9);let geo,home0,cur,cloud;
+/* ---------- Финал: частицы складываются в бумажный самолётик, курсор их разбрасывает ---------- */
+// самолётик — общий знак «отправить», а не копия чужого логотипа: янтарный корпус и стальной сгиб.
+// При подходе к блоку частицы слетаются из облака; курсор или палец толкает их, и они пружинят обратно.
+const ptr=new THREE.Vector2(9,9),prev=new THREE.Vector2(9,9);let geo,shapeP,startP,cur,vel,cloud,form=0,go=false,spd=0;
+const orbEl=document.getElementById('orb');
+new IntersectionObserver(e=>{if(e[0].isIntersecting)go=true;},{threshold:.45}).observe(orbEl);
 const os=mini('orb',[5.6,4],(a,s)=>{
   a.camera.position.z=a.dist;if(!cloud)return;
+  if(go)form=calm?1:Math.min(1,form+.011);const e=form<1?1-Math.pow(1-form,3):1;
   const near=ptr.x<8;
-  cloud.rotation.y+=((near?ptr.x*.6:Math.sin(s*.4)*.5)-cloud.rotation.y)*.06;cloud.rotation.x+=((near?-ptr.y*.5:.25)-cloud.rotation.x)*.06;cloud.rotation.z=s*.12;
+  // скорость курсора: резкое движение разбрасывает сильнее
+  if(near&&prev.x<8)spd+=(Math.min(.2,ptr.distanceTo(prev))-spd)*.5;else spd*=.8;prev.copy(ptr);
+  cloud.rotation.y+=((near?ptr.x*.35:Math.sin(s*.4)*.22)-cloud.rotation.y)*.05;cloud.rotation.x+=((near?-ptr.y*.25:Math.sin(s*.3)*.08)-cloud.rotation.x)*.05;
+  cloud.position.y=calm?0:Math.sin(s*.9)*.05;
   cloud.updateMatrixWorld();
   const k=a.k*a.camera.position.z,target=new THREE.Vector3(ptr.x*k*a.camera.aspect,ptr.y*k,0);cloud.worldToLocal(target);
-  const p=geo.attributes.position.array;
-  for(let i=0;i<p.length;i+=3){let x=home0[i],y=home0[i+1],z=home0[i+2];
-    if(near){const dx=x-target.x,dy=y-target.y,dz=(z-target.z)*.4,d=Math.hypot(dx,dy,dz);if(d<1){const q=(1-d)*(1-d)*1.6/(d+.001);x+=dx*q;y+=dy*q;z+=dz*q;}}
-    cur[i]+=(x-cur[i])*.1;cur[i+1]+=(y-cur[i+1])*.1;cur[i+2]+=(z-cur[i+2])*.1;p[i]=cur[i];p[i+1]=cur[i+1];p[i+2]=cur[i+2];}
+  const ax=Math.min(1,a.camera.aspect/2.2),p=geo.attributes.position.array,R=1.2,push=calm?0:.007+spd*.4;
+  for(let i=0;i<p.length;i+=3){
+    const hx=startP[i]*ax+(shapeP[i]-startP[i]*ax)*e,hy=startP[i+1]+(shapeP[i+1]-startP[i+1])*e,hz=startP[i+2]+(shapeP[i+2]-startP[i+2])*e;
+    if(near&&push){const dx=cur[i]-target.x,dy=cur[i+1]-target.y,d=Math.hypot(dx,dy);
+      if(d<R){const f=(1-d/R)*(1-d/R)*push/(d+.05);vel[i]+=dx*f;vel[i+1]+=dy*f;vel[i+2]+=(Math.random()-.5)*f*1.5;}}
+    vel[i]+=(hx-cur[i])*.035;vel[i+1]+=(hy-cur[i+1])*.035;vel[i+2]+=(hz-cur[i+2])*.035;
+    vel[i]*=.86;vel[i+1]*=.86;vel[i+2]*=.86;
+    cur[i]+=vel[i];cur[i+1]+=vel[i+1];cur[i+2]+=vel[i+2];p[i]=cur[i];p[i+1]=cur[i+1];p[i+2]=cur[i+2];}
   geo.attributes.position.needsUpdate=true;
 });
 if(os){
-  const base=new THREE.TorusKnotGeometry(1.15,.36,260,18);home0=Float32Array.from(base.attributes.position.array);cur=Float32Array.from(home0);
-  const colors=new Float32Array(home0.length),c1=new THREE.Color(0x8fa3ff),c2=new THREE.Color(0xffb547);
-  for(let i=0;i<home0.length;i+=3){const c=c1.clone().lerp(c2,Math.min(1,Math.max(0,(home0[i]+home0[i+1])/3+.5)));colors.set([c.r,c.g,c.b],i);}
-  geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(home0),3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
-  cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:.045,vertexColors:true}));os.scene.add(cloud);
+  // силуэт самолётика рисуется на холсте 256×256, точки берутся из закрашенных пикселей вместе с их цветом
+  const S=256,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
+  const poly=(pts,fill)=>{x.beginPath();pts.forEach(([u,v],n)=>n?x.lineTo(u,v):x.moveTo(u,v));x.closePath();x.fillStyle=fill;x.fill();};
+  const g=x.createLinearGradient(24,200,232,40);g.addColorStop(0,'#ff9f2e');g.addColorStop(1,'#ffd08a');
+  poly([[22,122],[234,38],[168,216],[120,162]],g);         // корпус
+  poly([[120,162],[234,38],[104,214]],'#8fa3ff');           // сгиб крыла
+  poly([[104,214],[120,162],[140,184]],'#5d6dba');          // тень под сгибом
+  const img=x.getImageData(0,0,S,S).data,pix=[];for(let n=0;n<S*S;n++)if(img[n*4+3]>200)pix.push(n);
+  const lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches,N=lite?1800:4200,W=5;
+  shapeP=new Float32Array(N*3);startP=new Float32Array(N*3);const colors=new Float32Array(N*3),c=new THREE.Color();
+  for(let n=0;n<N;n++){const q=pix[Math.random()*pix.length|0],px=q%S+Math.random(),py=(q/S|0)+Math.random();
+    shapeP.set([(px/S-.5)*W,-(py/S-.5)*W+.05,(Math.random()-.5)*.14],n*3);
+    const u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1),r=1+Math.random()*1.1;startP.set([Math.sin(v)*Math.cos(u)*r*1.9,Math.cos(v)*r*.75,Math.sin(v)*Math.sin(u)*r],n*3); // облако в пределах кадра
+    c.setRGB(img[q*4]/255,img[q*4+1]/255,img[q*4+2]/255,THREE.SRGBColorSpace);colors.set([c.r,c.g,c.b],n*3);}
+  cur=Float32Array.from(calm?shapeP:startP);if(!calm){const ax=Math.min(1,orbEl.clientWidth/orbEl.clientHeight/2.2);for(let n=0;n<N*3;n+=3)cur[n]*=ax;}vel=new Float32Array(N*3);
+  geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(cur),3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:lite?.06:.045,vertexColors:true}));os.scene.add(cloud);
   const el=os.r.domElement,move=e=>{const b=el.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);};
   el.addEventListener('pointermove',move);el.addEventListener('pointerdown',move);
-  ['pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,()=>ptr.set(9,9)));
+  ['pointerleave','pointercancel','pointerup'].forEach(n=>el.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse')ptr.set(9,9);}));
 }
 })();
 </script>
