@@ -553,7 +553,10 @@ function relief(m,mode){
 }
 // модели из Blender (media/devices.glb, исходник tools/blender/devices.py): форма, запечённые тени (AO),
 // у корпуса ноутбука ещё карта нормалей (вогнутые клавиши, отверстия динамиков) и алмазная фаска (материал chamfer).
-// Пока файл грузится или если он недоступен, работают кодовые модели выше. Материалы остаются кодовыми.
+// Пока файл грузится, устройства скрыты и пролёт камеры не начинается: упрощённые кодовые корпуса не показываются.
+// Только если файл не загрузился совсем, остаются кодовые корпуса. Материалы остаются кодовыми.
+devices.forEach(d=>d.g.visible=false);
+const showDevices=()=>{devices.forEach(d=>d.g.visible=true);window.__devicesReady=true;};
 { const hw=new Set([alu,titan,black,keyMat,darkAlu,bandMat,pad.material,well.material,hinge.material]),spare=new Set([holes,lensRing]);
   const MAT={alu,chamfer:chamferMat,titan,black,keys:keyMat,darkalu:darkAlu,band:bandMat,pad:pad.material,hinge:hinge.material};
   new THREE.GLTFLoader().load('media/devices.glb',gltf=>{
@@ -567,8 +570,8 @@ function relief(m,mode){
     [lap.g,phone.g,crm.g].forEach(g=>g.traverse(o=>{if(o.isMesh&&hw.has(o.material)&&!spare.has(o))o.visible=false;}));
     lap.g.add(part('Laptop_Base'));lid.add(part('Laptop_Lid'));pb.add(part('Phone_Body'));phone.g.add(part('Phone_Stand'));tb.add(part('Tablet_Body'));crm.g.add(part('Tablet_Leg'));
     lap.legends.position.y=.1775; // подписи ложатся на верх клавиш из Blender
-    window.__devicesReady=true;
-  },undefined,e=>console.warn('Модели .glb не загрузились, остаются кодовые:',e));
+    showDevices();
+  },undefined,e=>{console.warn('Модели .glb не загрузились, остаются кодовые:',e);showDevices();});
 }
 
 const N=lite?140:320, pos=new Float32Array(N*3);
@@ -706,7 +709,9 @@ let heroVis=true,heroRaf=true;
 new IntersectionObserver(e=>{heroVis=e[0].isIntersecting;if(heroVis&&!heroRaf){heroRaf=true;quality.pause();requestAnimationFrame(tick);}}).observe(stage);
 function tick(now){
   if(!heroVis){heroRaf=false;return;}
-  requestAnimationFrame(tick);quality.begin();
+  requestAnimationFrame(tick);
+  if(!window.__devicesReady)return; // ждём устройства из Blender: пролёт начинается с первого кадра, где они уже в финальном виде
+  quality.begin();
   if(!lite&&(frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   if(born===null)born=now; // отсчёт с первого показанного кадра, а не с загрузки скрипта
   const s=now/1000;
@@ -1287,63 +1292,10 @@ if(ns){
   contact=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
   glowS=spriteOf(0xffffff); // свечение фона теперь CSS за холстом (#nview), спрайт в сцену не добавляется
   bits=Array.from({length:nlite?14:26},()=>{const s=spriteOf(0xffffff);sc.add(s);return {s,v:V(0,0),burst:0};});
-  const chrome=P(0xdfe3ea,{metalness:1,roughness:.12}),rubber=c=>P(c,{roughness:.62,clearcoat:.25,clearcoatRoughness:.5});
-
-  /* спорт: карбоновая ракетка с натянутыми струнами и мячи с войлоком */
-  const sport=new THREE.Group(),racket=new THREE.Group();
-  const carbon=canvasTex(1024,64,x=>{for(let i=0;i<1024;i+=6)for(let j=0;j<64;j+=6){x.fillStyle=((i+j)/6)%2?'#1d2029':'#0f1116';x.fillRect(i,j,6,6);}
-    [[0,.09],[.91,1],[.41,.59]].forEach(([a,b])=>{x.fillStyle='#c6ef2f';x.fillRect(a*1024,0,(b-a)*1024,64);x.fillStyle='#0b0d12';x.fillRect(a*1024,28,(b-a)*1024,8);});});
-  const frameM=P(0xffffff,{map:carbon.tex,metalness:.3,roughness:.3,clearcoat:1,clearcoatRoughness:.05});
-  const A=.78,BH=1,ell=[];for(let i=0;i<120;i++){const t=i/120*Math.PI*2;ell.push(V(Math.cos(t)*A,Math.sin(t)*BH));}
-  put(racket,tubeG(ell,.055,true,240,14),frameM).scale.z=1.75;
-  [-1,1].forEach(k=>put(racket,tubeG([V(k*.366,-.883),V(k*.22,-1.2),V(k*.09,-1.5),V(k*.07,-1.66)],.052,false,60,12),frameM).scale.z=1.7);
-  const bump=[];for(let i=0;i<=30;i++){const t=Math.PI*(.32+i/30*.36);bump.push(V(Math.cos(t)*A*1.04,Math.sin(t)*BH*1.035));}
-  put(racket,tubeG(bump,.045,false,60,10),rubber(0x1a1c22)).scale.z=1.9;
-  put(racket,C(.075,.1,.45,8),frameM,0,-1.85,0);
-  put(racket,C(.112,.112,1.15,8),P(0x15171d,{roughness:.6}),0,-2.62,0);
-  const helix=[];for(let i=0;i<=220;i++){const t=i/220,an=t*Math.PI*2*11;helix.push(V(Math.cos(an)*.118,-2.08-t*1.1,Math.sin(an)*.118));}
-  put(racket,tubeG(helix,.03,false,nlite?500:900,8),P(0x2b2e36,{roughness:.7,bumpMap:noise(128,120,255,8),bumpScale:.002,sheen:1,sheenColor:L(0x555a66)}));
-  put(racket,C(.13,.125,.1,8),P(0xc6ef2f,{roughness:.35,clearcoat:1}),0,-3.24,0);
-  const strM=P(0xf2efe2,{roughness:.35,clearcoat:.4}),strings=new THREE.InstancedMesh(C(.0065,.0065,1,6),strM,16+19),o3=new THREE.Object3D();let si=0;
-  for(let i=0;i<16;i++){const x=-.6+i*.08,len=2*.94*Math.sqrt(1-(x/.72)**2);o3.position.set(x,0,(i%2?.005:-.005));o3.rotation.set(0,0,0);o3.scale.set(1,len,1);o3.updateMatrix();strings.setMatrixAt(si++,o3.matrix);}
-  for(let j=0;j<19;j++){const y=-.81+j*.09,w=2*.72*Math.sqrt(1-(y/.94)**2);o3.position.set(0,y,(j%2?-.005:.005));o3.rotation.set(0,0,Math.PI/2);o3.scale.set(1,w,1);o3.updateMatrix();strings.setMatrixAt(si++,o3.matrix);}
-  strings.castShadow=true;racket.add(strings);
-  put(racket,S(.06,24,16),P(0xc6ef2f,{roughness:.5}),0,-.86,0).scale.set(1.5,.75,.7);
-  racket.scale.setScalar(.74);racket.rotation.set(0,-.4,.5);racket.position.set(-.3,.62,0);
-  const feltB=noise(256,90,255,4);
-  function tennisBall(r){const g=new THREE.Group();put(g,S(r,nlite?40:64,nlite?28:48),P(0xbcdc12,{roughness:1,bumpMap:feltB,bumpScale:.006,sheen:1,sheenColor:L(0x6f7a30)}));
-    const al=.3,pts=[];for(let i=0;i<120;i++){const t=i/120*Math.PI*2;pts.push(V(Math.cos(t)*(1-al)+al*Math.cos(3*t),Math.sin(t)*(1-al)-al*Math.sin(3*t),2*Math.sqrt(al*(1-al))*Math.sin(2*t)).multiplyScalar(r*1.002));}
-    put(g,tubeG(pts,r*.05,true,240,8),P(0xf4f4ea,{roughness:.55}));return g;}
-  const ball=tennisBall(.26);sport.add(ball);
-  const restA=tennisBall(.26),restB=tennisBall(.26);restA.position.set(-1.1,TOP+.26,.8);restB.position.set(-.58,TOP+.26,1.22);restA.rotation.set(.4,1,.2);restB.rotation.set(2,.3,1);sport.add(restA,restB);
-  sport.add(racket);
-  sport.userData.tick=s=>{const ph=s*2.3,h=Math.abs(Math.sin(ph)),hit=Math.pow(1-h,14);ball.position.set(1.2,TOP+.26+h*1.25-hit*.03,.35);ball.scale.set(1+hit*.16,1-hit*.22,1+hit*.16);ball.rotation.set(s*1.6,s*.7,0);
-    racket.position.y=.62+(calm?0:Math.sin(s*1.1)*.05);racket.rotation.z=.5+(calm?0:Math.sin(s*.9)*.03);};
-
-  /* клиника: стетоскоп, капсулы, флакон и стеклянная карточка с пульсом */
-  const med=new THREE.Group(),tubeM=P(0x0f6d5b,{roughness:.38,clearcoat:.6,clearcoatRoughness:.25});
-  const chest=new THREE.Group();chest.position.set(.62,TOP,.55);med.add(chest);
-  put(chest,lathe([[0,.002],[.34,.002],[.39,.02],[.41,.06],[.4,.12],[.35,.155],[.2,.17],[.12,.22],[.1,.3],[0,.31]]),chrome);
-  put(chest,T(.395,.03,Math.PI*2,12,96),P(0x0c0d12,{roughness:.5}),0,.04,0).rotation.x=Math.PI/2;
-  put(chest,C(.045,.045,.42,24),chrome,-.25,.2,0).rotation.z=Math.PI/2;
-  put(chest,C(.06,.06,.08,24),chrome,-.46,.2,0).rotation.z=Math.PI/2;
-  const Y0=TOP+.055,yoke=V(-.42,-.05,-.22);
-  put(med,tubeG([V(.12,TOP+.2,.55),V(-.05,Y0+.02,.78),V(-.55,Y0,.92),V(-1.15,Y0,.5),V(-1.28,Y0,-.15),V(-.95,Y0,-.62),V(-.38,Y0+.02,-.72),V(-.18,TOP+.35,-.48),V(-.3,-.75,-.3),yoke],.055,false,nlite?180:320,14),tubeM);
-  put(med,S(.075,24,16),chrome,yoke.x,yoke.y,yoke.z).scale.y=1.5;
-  const ears=[];[-1,1].forEach(k=>{const top=V(-.42+k*.38,.62,-.22);
-    put(med,tubeG([yoke,V(-.42+k*.2,.22,-.22),top],.045,false,60,12),tubeM);
-    const tip=V(-.42+k*.24,1.28,.02);put(med,tubeG([top,V(-.42+k*.43,1.02,-.22),V(-.42+k*.36,1.22,-.1),tip],.024,false,60,10),chrome);
-    const e=put(med,S(.075,24,16),P(0x15161b,{roughness:.55}),tip.x,tip.y,tip.z);e.scale.set(1,1.25,1);ears.push(e);});
-  function capsule(col){const g=new THREE.Group(),r=.105,len=.17,pts=[];for(let i=0;i<=10;i++){const a=-Math.PI/2+i/10*Math.PI/2;pts.push([Math.cos(a)*r,Math.sin(a)*r-len]);}pts.push([r,0]);
-    const geo=lathe(pts,40);put(g,geo,P(col,{roughness:.18,clearcoat:1,clearcoatRoughness:.04}));put(g,geo,P(0xf6f6f2,{roughness:.2,clearcoat:1,clearcoatRoughness:.04})).scale.y=-1;g.rotation.z=Math.PI/2;return g;}
-  [[0x3ecf8e,1.05,1.05,.4],[0xf0575a,1.42,.55,-.9],[0x3ecf8e,1.38,1.0,1.5]].forEach(([c,x,z,ry])=>{const w=new THREE.Group(),cp=capsule(c);w.add(cp);w.position.set(x,TOP+.105,z);w.rotation.y=ry;med.add(w);});
-  const bottle=new THREE.Group();bottle.position.set(1.22,TOP,-.55);med.add(bottle);
-  put(bottle,lathe([[0,0],[.3,0],[.33,.03],[.33,.62],[.3,.7],[.2,.76],[.2,.84],[0,.84]]),P(0x8e3f0e,{roughness:.06,transparent:true,opacity:.86,clearcoat:1,clearcoatRoughness:.02}));
-  const ribs=canvasTex(256,8,x=>{for(let i=0;i<256;i+=8){x.fillStyle='#fff';x.fillRect(i,0,4,8);x.fillStyle='#777';x.fillRect(i+4,0,4,8);}},false).tex;ribs.wrapS=THREE.RepeatWrapping;ribs.repeat.set(10,1);
-  put(bottle,C(.225,.225,.22,64),P(0xf5f5f2,{roughness:.45,bumpMap:ribs,bumpScale:.01}),0,.92,0);
-  const label=canvasTex(512,180,(x,w,h)=>{x.fillStyle='#f7f8f5';x.fillRect(0,0,w,h);x.fillStyle='#3ecf8e';x.fillRect(0,0,w,26);x.fillRect(0,h-14,w,14);
-    x.fillStyle='#3ecf8e';x.fillRect(206,58,26,76);x.fillRect(181,83,76,26);x.fillStyle='#0b1030';x.font='800 30px Manrope, sans-serif';x.fillText('Витамин D',274,96);x.fillStyle='#8a90a8';x.fillRect(274,112,150,8);x.fillRect(274,128,110,8);});
-  put(bottle,new THREE.CylinderGeometry(.335,.335,.34,64,1,true),new THREE.MeshStandardMaterial({map:label.tex,roughness:.5}),0,.34,0).rotation.y=-.6;
+  // наборы ниш: только финальные версии, упрощённых запасных нет. Спорт — мяч-герой и ракетка (код, строятся сразу),
+  // клиника и услуги — модели из Blender (появляются, когда загрузятся; до этого подиум пустой), ресторан — пререндер 360°
+  const sport=new THREE.Group(),med=new THREE.Group(),home=new THREE.Group();
+  /* клиника: живая карточка пульса поверх модели из Blender */
   const card=new THREE.Group();card.position.set(.78,.72,-.62);card.rotation.y=-.3;med.add(card);
   let cardBpm=72; // цифра пульса на карточке; в клинике растёт от движения курсора
   const cardBg=canvasTex(512,320,(x,w,h)=>{pill(x,0,0,w,h,34,'rgba(10,22,34,.72)');x.strokeStyle='rgba(160,255,210,.5)';x.lineWidth=3;x.stroke();
@@ -1353,49 +1305,8 @@ if(ns){
   const ecgT=canvasTex(512,128,(x,w,h)=>{x.strokeStyle='#5dffb0';x.lineWidth=5;x.shadowColor='#3ecf8e';x.shadowBlur=12;x.beginPath();const pts=[[0,64],[150,64],[175,52],[200,64],[230,64],[245,82],[268,10],[292,108],[310,64],[360,64],[388,48],[416,64],[512,64]];pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();});
   ecgT.tex.wrapS=THREE.RepeatWrapping;const ecg=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.34),new THREE.MeshBasicMaterial({map:ecgT.tex,transparent:true,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));ecg.position.set(0,.07,.01);card.add(ecg);
   med.userData.tick=s=>{ecgT.tex.offset.x=calm?0:s*.35;const th=Math.pow(Math.max(0,Math.sin(s*2.62)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.02);};
-
   /* ресторан: показывает пререндер 360° (просмотрщик foodTurn ниже), в 3D-сцене группа пустая */
   const food=new THREE.Group();food.userData.tick=()=>{};
-
-  /* услуги: архитектурный макет дома с подсветкой, бассейном и гаечным ключом */
-  const home=new THREE.Group(),G0=TOP+.08;
-  put(home,B(2.6,.08,1.95),P(0x3a6e3f,{roughness:.95,bumpMap:noise(256,60,255,6),bumpScale:.01}),0,TOP+.04,0);
-  const concrete=P(0xc9c8c4,{roughness:.8,bumpMap:noise(256,170,255,3),bumpScale:.003}),plaster=P(0xf2f0ea,{roughness:.7});
-  put(home,B(.9,.03,.42),concrete,-.55,G0+.015,.7);
-  const pool=new THREE.Group();pool.position.set(.62,G0,.6);home.add(pool);put(pool,B(.86,.05,.5),concrete,0,.025,0);
-  const water=canvasTex(256,256,(x,w)=>{x.fillStyle='#1e86c8';x.fillRect(0,0,w,w);x.strokeStyle='rgba(190,240,255,.5)';x.lineWidth=2;for(let i=0;i<40;i++){x.beginPath();const px=Math.random()*w,py=Math.random()*w;x.ellipse(px,py,10+Math.random()*16,6+Math.random()*9,Math.random()*3,0,Math.PI*1.4);x.stroke();}});
-  water.tex.wrapS=water.tex.wrapT=THREE.RepeatWrapping;const wat=put(pool,new THREE.PlaneGeometry(.76,.4),P(0xffffff,{map:water.tex,roughness:.05,clearcoat:1,emissive:L(0x0a3c66),emissiveIntensity:.6}),0,.052,0);wat.rotation.x=-Math.PI/2;
-  const house=new THREE.Group();house.position.set(-.1,G0,-.28);home.add(house);
-  put(house,B(.62,.68,1.05),plaster,-.72,.34,0);
-  const warm=new THREE.MeshStandardMaterial({color:L(0x2a1a10),emissive:L(0xffb066),emissiveIntensity:1.1,roughness:.9});
-  const room=put(house,B(1.06,.64,.98),warm,.13,.33,-.02);
-  put(house,B(.42,.16,.2),P(0x3a3f4a,{roughness:.8}),.05,.1,.12);put(house,C(.12,.12,.36,24),P(0x1d1f24,{roughness:.6}),.45,.18,-.15);
-  const glassM=P(0xa8c4dc,{roughness:.04,transparent:true,opacity:.22,clearcoat:1,depthWrite:false});const gl=put(house,B(1.12,.68,1.05),glassM,.13,.34,0);gl.castShadow=false;
-  const frameM2=P(0x1c1e24,{metalness:.6,roughness:.4});
-  for(let i=0;i<6;i++){put(house,B(.025,.68,.025),frameM2,-.42+i*.22,.34,.525);}put(house,B(1.14,.03,.03),frameM2,.13,.67,.525);
-  put(house,B(2.15,.07,1.25),P(0x3b3d44,{roughness:.6}),.1,.71,0);
-  const up=new THREE.Group();up.position.set(.3,1.05,0);house.add(up);
-  const wood=canvasTex(256,256,(x,w)=>{for(let i=0;i<w;i++){const v=150+Math.sin(i*.35)*18+Math.random()*24;x.fillStyle=`rgb(${v+40|0},${v-10|0},${v-62|0})`;x.fillRect(0,i,w,1);}}).tex;wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
-  put(up,B(1.86,.6,1.06),P(0x1b1714,{roughness:.8}),0,0,0);
-  const slatM=P(0xffffff,{map:wood,roughness:.62,clearcoat:.2});const slatG=B(.045,.62,.03);
-  const slats=new THREE.InstancedMesh(slatG,slatM,nlite?70:110);let sn=0;
-  const addSlat=(x,z,ry)=>{if(sn>=slats.count)return;o3.position.set(x,0,z);o3.rotation.set(0,ry,0);o3.scale.set(1,1,1);o3.updateMatrix();slats.setMatrixAt(sn++,o3.matrix);};
-  for(let x=-.9;x<=-.25;x+=.07)addSlat(x,.545,0);for(let x=.62;x<=.9;x+=.07)addSlat(x,.545,0);for(let x=-.9;x<=.9;x+=.07)addSlat(x,-.545,0);for(let z=-.5;z<=.5;z+=.07){addSlat(-.945,z,Math.PI/2);addSlat(.945,z,Math.PI/2);}
-  slats.count=sn;slats.castShadow=slats.receiveShadow=true;up.add(slats);
-  const strip=put(up,B(.84,.42,.02),new THREE.MeshStandardMaterial({color:L(0x2a1a10),emissive:L(0xffb066),emissiveIntensity:1.2}),.18,0,.535);
-  put(up,B(.86,.44,.02),glassM,.18,0,.55).castShadow=false;put(up,B(.025,.44,.03),frameM2,.18,0,.56);
-  put(up,B(2.0,.06,1.2),plaster,0,.33,0);put(up,B(.3,.08,.3),frameM2,-.55,.4,-.25);
-  function tree(x,z,k){const t=new THREE.Group();put(t,C(.035,.05,.5,10),P(0x5b3b24,{roughness:.9}),0,.25,0);
-    const leaf=P(0x3f8a47,{roughness:.75,bumpMap:noise(128,80,255,3),bumpScale:.02});[[0,.62,0,.26],[.13,.52,.05,.18],[-.12,.55,-.05,.2],[.02,.78,.04,.18],[-.05,.5,.12,.16]].forEach(([a,b,c,r])=>put(t,new THREE.IcosahedronGeometry(r,2),leaf,a,b,c));
-    t.position.set(x,G0,z);t.scale.setScalar(k);home.add(t);return t;}
-  const trees=[tree(-1.05,.55,1),tree(1.08,-.6,1.15),tree(-1.12,-.75,.8)];
-  const wr=new THREE.Group();wr.position.set(.15,TOP+.025,1.45);wr.rotation.y=.25;home.add(wr);
-  const jaw=new THREE.Shape();jaw.absarc(0,0,.16,.55,Math.PI*2-.55,false);jaw.lineTo(.04,-.065);jaw.lineTo(.04,.065);jaw.closePath();
-  const ringS=new THREE.Shape();ringS.absarc(0,0,.14,0,Math.PI*2,false);const hole=new THREE.Path();for(let i=0;i<=6;i++){const an=i/6*Math.PI*2;i?hole.lineTo(Math.cos(an)*.075,Math.sin(an)*.075):hole.moveTo(.075,0);}ringS.holes.push(hole);
-  const hand=rshape(.86,.1,.04);
-  const wM=P(0xd9dde4,{metalness:1,roughness:.18});const ex=sh=>new THREE.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:32});
-  [[jaw,-.55,Math.PI],[hand,0,0],[ringS,.55,0]].forEach(([sh,x,rz])=>{const m=put(wr,ex(sh),wM,x,0,0);m.rotation.x=-Math.PI/2;m.rotation.z=rz;});
-  home.userData.tick=s=>{water.tex.offset.set(calm?0:s*.03,calm?0:s*.02);const f=1.05+Math.sin(s*1.3)*.05;warm.emissiveIntensity=f;strip.material.emissiveIntensity=f+.1;trees.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};
 
   [sport,med,food,home].forEach(g=>{models.push(g);sc.add(g);});
   // мяч-герой для «Спорта» по эталону KYNG Ball: ворс из слоёв (shell texturing), волокна-линии, шов-канавка по полю расстояний,
@@ -1604,7 +1515,8 @@ if(ns){
         .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=perturbN(-vViewPosition,normal,H);')
         .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=perturbN(-vViewPosition,clearcoatNormal,H*.8);\n#endif');};
     m.customProgramCacheKey=()=>key;m.needsUpdate=true;}
-  // модели из Blender (media/niche-*.glb, исходник tools/blender/niches.py): мрамор, латунь, стекло, керамика, запечённые тени.
+  // модели из Blender (media/niche-clinic.glb и niche-home.glb, исходник tools/blender/niches.py): латунь, стекло, керамика, запечённые тени.
+  // Спорт строится кодом сразу (ticks[0]), ресторан — пререндер 360°; их .glb не грузятся.
   // Грузятся, когда блок подходит к экрану: подиум, выбранная ниша, затем остальные. До загрузки работают кодовые модели выше.
   { const loader=new THREE.GLTFLoader(),groups=[sport,med,food,home],files=['sport','clinic','food','home'],done=new Set();
     const prep=root=>{root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=!nlite;const m=o.material;
@@ -1613,8 +1525,7 @@ if(ns){
     const swap=(g,root,keep)=>{g.traverse(o=>{if(!o.isMesh)return;for(let p=o;p&&p!==g;p=p.parent)if(p===keep)return;o.visible=false;});g.add(root);};
     const ticks=[
       r=>{
-        // пилот вау-детализации: мяч-герой крупно, за ним кодовая ракетка того же уровня; модели из Blender скрыты
-        ['sport_static','sport_ball','sport_racket'].forEach(n=>{const o=r.getObjectByName(n);if(o)o.visible=false;});
+        // мяч-герой крупно, за ним ракетка того же уровня (обе из кода, без файла .glb); строятся сразу при запуске сцены
         const hb=heroBall();sport.add(hb.ball);const hr=heroRacket();sport.add(hr.racket);
         // мягкие тени-пятна на подиуме под мячом и ракеткой: без них парящие предметы кажутся стоящими рядом с подиумом, а не над ним
         const blob=(w,d,op)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:op}));m.rotation.x=-PI/2;m.position.y=TOP+.005;sport.add(m);return m;};
@@ -1690,14 +1601,15 @@ if(ns){
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
     const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204c',g=>ok(prep(g.scene)),undefined,no));
-    const loadNiche=k=>{if(done.has(k)||k===2)return Promise.resolve();done.add(k);
-      return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
-    // подиум теперь кодовый (алюминиевый диск выше), media/niche-podium.glb больше не грузится
+    const loadNiche=k=>{if(done.has(k)||k===0||k===2)return Promise.resolve();done.add(k);
+      // модель появляется, когда загрузилась: если ниша уже на экране, она заново «вырастает» на подиуме
+      return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);if(shownN===k&&!leaving){born=0;boom=true;}});};
+    sport.userData.tick=ticks[0](null); // спорт сразу в финальном виде
     const start=async()=>{try{await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
-      catch(e){console.warn('Модели ниш .glb не загрузились, остаются кодовые:',e);}};
+      catch(e){console.warn('Модели ниш .glb не загрузились:',e);}};
     const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);
   }
-  if(document.fonts)Promise.all(['800 36px Manrope','800 64px Unbounded'].map(f=>document.fonts.load(f,'Заявка 72'))).then(()=>{cardBg.paint();label.paint();},()=>{});
+  if(document.fonts)Promise.all(['800 36px Manrope','800 64px Unbounded'].map(f=>document.fonts.load(f,'Заявка 72'))).then(()=>{cardBg.paint();},()=>{});
   theme();rimL.color.copy(rimT);keyL.color.copy(raw(0xfff4e8));
   const el=ns.r.domElement;
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
