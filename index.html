@@ -117,6 +117,7 @@ body{overflow-x:clip}
 .view::before{content:"";position:absolute;inset:-160px 0;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 15%,transparent),transparent)}
 @media (min-width:900px){.view{height:580px}}
 .view canvas{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)} /* пар и ракетка растворяются у верхнего края, без среза */
+#nview canvas{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent)} /* свет пола затухает к низу блока, без среза */
 @media (max-width:600px){.view{height:440px}}
 .view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;--m:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
 .live3d{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(10,11,15,.7);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:8px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -1117,7 +1118,7 @@ if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').mat
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   const b=document.createElement('button');b.type='button';b.className='live3d';b.textContent='Покрутить в 3D';
   nview.append(v,b);let near=false;
-  nVideo={set(){v.poster=`media/niche-${niche}.jpg`;if(!near)return;v.src=`media/niche-${niche}.mp4`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  nVideo={set(){v.poster=`media/niche-${niche}.jpg?v=20261204b`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204b`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
   window.near3D(nview,()=>{near=true;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   b.addEventListener('click',()=>{v.remove();b.remove();nVideo=null;startNiches();});
   nVideo.set();
@@ -1179,17 +1180,24 @@ if(ns){
   // контровой сзади слева чуть подкрашен цветом ниши (на треть, а не чистым цветом)
   sc.add(new THREE.HemisphereLight(raw(0xe6e8ec),raw(0x0c0c0e),.22*PI));
   const key=new THREE.DirectionalLight(raw(0xfff4e8),1.3*PI);key.position.set(3,6.5,4.5);sc.add(key);keyL=key;keyHome=key.position.clone();keyI=key.intensity;
-  if(!nlite){key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=10;key.shadow.blurSamples=16;key.shadow.bias=-.0006;key.shadow.normalBias=.02;const c=key.shadow.camera;c.left=-3;c.right=3;c.top=3;c.bottom=-3;c.near=1;c.far=16;}
+  if(!nlite){key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=10;key.shadow.blurSamples=16;key.shadow.bias=-.0006;key.shadow.normalBias=.02;const c=key.shadow.camera;c.left=-4.5;c.right=4.5;c.top=4.5;c.bottom=-4.5;c.near=1;c.far=16;}
   rimL=new THREE.DirectionalLight(0xffffff,.9*PI);rimL.position.set(-5,3,-4);sc.add(rimL);
   const fill=new THREE.DirectionalLight(raw(0xeceef3),.22*PI);fill.position.set(-4,1.5,5);sc.add(fill);fillL=fill;
 
-  // подиум убран (4 декабря 2026): твёрдый постамент читался как непонятная «шайба». Вместо него студийный пол:
-  // матовое графитовое пятно света под набором, края растворяются в фоне, предметы отбрасывают на него мягкие тени
+  // подиум (4 декабря 2026, вечер): графитовый постамент со скруглённой кромкой, освещается только настоящим светом сцены
+  // (без нарисованных в шейдере пятен и затемнений: из-за них свет казался идущим с другой стороны, а подиум «не на месте»).
+  // Предметы бросают на него тени, сам он стоит на студийном полу и тоже бросает тень
   stageG=new THREE.Group();sc.add(stageG);
   ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false}); // не рисуется, оставлен для theme()
-  {const fade=canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.38,'#d8d8d8');g.addColorStop(.7,'#4a4a4a');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,256,256);},false).tex;
-   const floor=new THREE.Mesh(new THREE.CircleGeometry(4.4,nlite?64:128),new THREE.MeshStandardMaterial({color:0x34363d,roughness:.78,metalness:0,envMapIntensity:.35,alphaMap:fade,transparent:true,depthWrite:false}));
-   floor.rotation.x=-PI/2;floor.position.y=TOP;floor.receiveShadow=!nlite;floor.renderOrder=-2;stageG.add(floor);}
+  const H0=.34;
+  {const seg=nlite?96:160,R0=2.5,rr=.07,prof=[[0,TOP-H0]];
+   for(let i=0;i<=8;i++){const a=i/8*PI/2;prof.push([R0-rr+Math.sin(a)*rr,TOP-H0+rr-Math.cos(a)*rr]);}
+   for(let i=0;i<=8;i++){const a=i/8*PI/2;prof.push([R0-rr+Math.cos(a)*rr,TOP-rr+Math.sin(a)*rr]);}
+   prof.push([0,TOP]);
+   const pod=put(stageG,lathe(prof,seg),P(0x3a3c43,{roughness:.5,metalness:0,clearcoat:.25,clearcoatRoughness:.35,envMapIntensity:.7}));pod.castShadow=pod.receiveShadow=!nlite;}
+  {const fade=canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.45,'#bdbdbd');g.addColorStop(.75,'#3a3a3a');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,256,256);},false).tex;
+   const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,nlite?64:128),new THREE.MeshStandardMaterial({color:0x2a2c32,roughness:.85,metalness:0,envMapIntensity:.3,alphaMap:fade,transparent:true,depthWrite:false}));
+   floor.rotation.x=-PI/2;floor.position.y=TOP-H0;floor.receiveShadow=!nlite;floor.renderOrder=-2;stageG.add(floor);}
   const shade=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,8,.8)');g.addColorStop(.6,'rgba(0,0,8,.35)');g.addColorStop(1,'rgba(0,0,8,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
   contact=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
   glowS=spriteOf(0xffffff); // свечение фона теперь CSS за холстом (#nview), спрайт в сцену не добавляется
@@ -1640,7 +1648,7 @@ if(ns){
           room.intensity=night*6;sc.environmentIntensity=.28+.72*d; // к вечеру студия темнеет
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
-    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb',g=>ok(prep(g.scene)),undefined,no));
+    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204b',g=>ok(prep(g.scene)),undefined,no));
     const loadNiche=k=>{if(done.has(k))return Promise.resolve();done.add(k);
       return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
     // подиум теперь кодовый (алюминиевый диск выше), media/niche-podium.glb больше не грузится
