@@ -38,6 +38,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 footer{display:flex;justify-content:center}
 .down{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;padding:8px 12px}
 .down:hover{color:var(--ink)}
+/* В.7: мягкое янтарное пятно света за курсором (только мышь), поверх фона экраном, не мешает кликам */
+.lamp{position:fixed;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s;
+background:radial-gradient(closest-side,rgba(255,181,71,.09),rgba(255,181,71,.03) 55%,transparent);mix-blend-mode:screen;will-change:transform}
+/* переключатель звука отправки заявки: по умолчанию выключен */
+#sound{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--mute);border:2px solid var(--line);padding:13px 14px;font-size:13px}
+#sound:hover{color:var(--ink);border-color:var(--blue)}
+#sound[aria-pressed=true]{color:var(--spark);border-color:rgba(255,181,71,.6)}
+#sound svg{width:18px;height:18px}
+#sound .on{display:none}#sound[aria-pressed=true] .on{display:inline}#sound[aria-pressed=true] .off{display:none}
 /* В.6: искра заявки летит по скроллу с первого экрана в гнездо плиты «Сборки» */
 .spark{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;z-index:5;will-change:transform,opacity;
 background:radial-gradient(circle,#fff 0 25%,#ffd08a 45%,#ffb547 72%);box-shadow:0 0 14px 4px rgba(255,181,71,.75),0 0 42px 12px rgba(255,150,50,.28)}
@@ -103,6 +112,7 @@ h3{font:600 20px var(--display);margin:0}
     <div class="actions">
       <button id="send" type="button">Отправить тестовую заявку</button>
       <a class="cta" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Хочу так же</a>
+      <button id="sound" type="button" aria-pressed="false" aria-label="Звук отправки заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="lbl">Звук</span></button>
     </div>
   </header>
   <div id="stage"></div>
@@ -196,6 +206,41 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 // «Листайте вниз»: плавный скролл к сборке сайта (при «уменьшить движение» сразу)
 document.getElementById('down').addEventListener('click', e => { e.preventDefault();
   document.getElementById('build').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
+// В.7: пятно света за курсором. Только для мыши (на телефоне пальцу оно не нужно), при «уменьшить движение» нет
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const lamp = document.createElement('div'); lamp.className = 'lamp'; lamp.setAttribute('aria-hidden', 'true'); document.body.appendChild(lamp);
+  let tx = innerWidth / 2, ty = innerHeight / 2, x = tx, y = ty, raf = 0;
+  const step = () => { x += (tx - x) * .12; y += (ty - y) * .12; lamp.style.transform = `translate(${x}px,${y}px)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .5 ? requestAnimationFrame(step) : 0; };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX; ty = e.clientY; lamp.style.opacity = 1; if (!raf) raf = requestAnimationFrame(step); }, {passive: true});
+  document.documentElement.addEventListener('pointerleave', () => lamp.style.opacity = 0);
+}
+// В.7: звук отправки заявки, по умолчанию выключен. Синтез в браузере (без файлов): «вжух» при отправке, двойной звон при прилёте.
+// Выбор запоминается в браузере посетителя. Сцена зовёт window.__sfx('send' | 'land').
+{
+  const btn = document.getElementById('sound'); let ctx = null, on = false;
+  try { on = localStorage.getItem('sound') === '1'; } catch (e) {}
+  const show = () => { btn.setAttribute('aria-pressed', on); btn.title = on ? 'Звук включён' : 'Звук выключен'; };
+  show();
+  btn.addEventListener('click', () => { on = !on; show(); try { localStorage.setItem('sound', on ? '1' : '0'); } catch (e) {}
+    if (on) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); window.__sfx('land'); } });
+  window.__sfx = kind => {
+    if (!on || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return; }
+    const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .5; out.connect(ctx.destination);
+    if (kind === 'send') {
+      const len = .55, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.4;
+      f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(2600, t + len);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .12); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      src.connect(f).connect(g).connect(out); src.start(t); src.stop(t + len);
+    } else {
+      [[880, 0], [1320, .11]].forEach(([hz, dt]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(.18, t + dt + .01); g.gain.exponentialRampToValueAtTime(.001, t + dt + .7);
+        o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + .75); });
+    }
+  };
+}
 // В.6: искра заявки висит над «Листайте вниз», по мере прокрутки летит дугой вниз и садится в гнездо «Форма заявки»
 // на плите «Сборки» (экранную точку гнезда отдаёт 3D-сцена: window.__slotScreen), гнездо вспыхивает (window.__sparkLand).
 // Только DOM-трансформации, кадры идут, пока первый экран в пределах прокрутки до «Сборки». При «уменьшить движение» искры нет.
@@ -545,11 +590,11 @@ function send(){
   if(flight||btn.disabled) return;
   makePaths();
   const lead=leads[count%leads.length];pressed=true;got=null;card.visible=false;redraws.forEach(m=>m.redraw());btn.disabled=true;statusEl.textContent='Заявка летит…';
-  emit(paths[0].getPoint(0),.06,lite?8:16);lap.pulse=.7;
+  emit(paths[0].getPoint(0),.06,lite?8:16);lap.pulse=.7;window.__sfx&&window.__sfx('send');
   flight={t0:performance.now(),dur:calm?400:1800,lead};
 }
 function land(){
-  got=flight.lead;inbox.unshift(got);flight=null;redraws.forEach(m=>m.redraw());
+  got=flight.lead;inbox.unshift(got);flight=null;window.__sfx&&window.__sfx('land');redraws.forEach(m=>m.redraw());
   paths.forEach((p,i)=>{const end=p.getPoint(1);flashes[i].t=1;flashes[i].f.position.copy(end);flashes[i].r.position.copy(end);emit(end,.09,lite?18:45);});
   phone.pulse=crm.pulse=1;shake=calm?0:1;drop=calm?1:0;card.visible=true;
   statusEl.textContent=`${got[0]}: заявка уже в Telegram и CRM`;
