@@ -1183,26 +1183,13 @@ if(ns){
   rimL=new THREE.DirectionalLight(0xffffff,.9*PI);rimL.position.set(-5,3,-4);sc.add(rimL);
   const fill=new THREE.DirectionalLight(raw(0xeceef3),.22*PI);fill.position.set(-4,1.5,5);sc.add(fill);fillL=fill;
 
-  // подиум: студийный постамент из графитовой матовой керамики со скруглённой кромкой. Без тонких линий и светящихся нитей:
-  // они рвались на лесенки. Цвет ниши даёт контровой свет и мягкое свечение фона (CSS за холстом, не обрезается краем блока)
+  // подиум убран (4 декабря 2026): твёрдый постамент читался как непонятная «шайба». Вместо него студийный пол:
+  // матовое графитовое пятно света под набором, края растворяются в фоне, предметы отбрасывают на него мягкие тени
   stageG=new THREE.Group();sc.add(stageG);
   ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false}); // не рисуется, оставлен для theme()
-  {const seg=nlite?96:160,R0=2.5,rr=.09,H0=.34,prof=[[0,TOP]];
-   for(let i=0;i<=8;i++){const a=i/8*PI/2;prof.push([R0-rr+Math.sin(a)*rr,TOP-rr+Math.cos(a)*rr]);}
-   for(let i=0;i<=8;i++){const a=PI/2+i/8*PI/2;prof.push([R0-rr+Math.sin(a)*rr,TOP-H0+rr+Math.cos(a)*rr]);}
-   prof.push([0,TOP-H0]);
-   const cer=P(0x7b7e87,{roughness:.7,metalness:0,envMapIntensity:.55}); // без бархата и лака: они светили дальнюю кромку, и верх казался чашей
-   put(stageG,lathe(prof,seg),cer);
-   // подиум шире наборов (R 2.5), чтобы предметы стояли на нём, а не свисали за край.
-   // Верх: светлое пятно в центре (как от софтбокса над сценой) и чуть светлее к передней кромке, передняя кромка ловит блик,
-   // дальняя приглушена (иначе верх читается как чаша), боковина уходит в тень к полу. Микрорельеф низкой частоты — не рябит
-   detail(cer,'plinth2'+(nlite?'L':''),`float side=smoothstep(${(TOP-H0).toFixed(3)},${(TOP-.01).toFixed(3)},vOP.y);
-     float pr=length(vOP.xz),lip=smoothstep(${(TOP-.1).toFixed(3)},${(TOP-.035).toFixed(3)},vOP.y)*(1.-smoothstep(${(TOP-.012).toFixed(3)},${TOP.toFixed(3)},vOP.y))*smoothstep(${R0-.15},${R0-.01},pr);
-     diffuseColor.rgb*=(.28+.72*side)*(1.02+.16*smoothstep(-1.6,1.9,vOP.z)-.08*smoothstep(${R0-.55},${R0},pr))*(.96+.06*vn(vOP*5.))*(1.+lip*.6*smoothstep(-.3,1.5,vOP.z))*(1.+step(${(TOP-.004).toFixed(3)},vOP.y)*(.3+.55*(1.-smoothstep(.2,${R0-.25},pr))))
-     *(1.-.55*smoothstep(${R0-.12},${R0-.02},pr)*smoothstep(${(TOP-.1).toFixed(3)},${(TOP-.02).toFixed(3)},vOP.y)*smoothstep(.2,-1.6,vOP.z));float H=vn(vOP*60.)*.0002;`);}
-  // мягкая тень постамента на невидимом полу
-  {const fs=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(.55,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
-   const floor=new THREE.Mesh(new THREE.PlaneGeometry(7.4,5.4),new THREE.MeshBasicMaterial({map:fs,transparent:true,depthWrite:false}));floor.rotation.x=-PI/2;floor.position.y=TOP-.34-.002;stageG.add(floor);}
+  {const fade=canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.38,'#d8d8d8');g.addColorStop(.7,'#4a4a4a');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,256,256);},false).tex;
+   const floor=new THREE.Mesh(new THREE.CircleGeometry(4.4,nlite?64:128),new THREE.MeshStandardMaterial({color:0x34363d,roughness:.78,metalness:0,envMapIntensity:.35,alphaMap:fade,transparent:true,depthWrite:false}));
+   floor.rotation.x=-PI/2;floor.position.y=TOP;floor.receiveShadow=!nlite;floor.renderOrder=-2;stageG.add(floor);}
   const shade=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,8,.8)');g.addColorStop(.6,'rgba(0,0,8,.35)');g.addColorStop(1,'rgba(0,0,8,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
   contact=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
   glowS=spriteOf(0xffffff); // свечение фона теперь CSS за холстом (#nview), спрайт в сцену не добавляется
@@ -1274,45 +1261,14 @@ if(ns){
   ecgT.tex.wrapS=THREE.RepeatWrapping;const ecg=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.34),new THREE.MeshBasicMaterial({map:ecgT.tex,transparent:true,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));ecg.position.set(0,.07,.01);card.add(ecg);
   med.userData.tick=s=>{ecgT.tex.offset.x=calm?0:s*.35;const th=Math.pow(Math.max(0,Math.sin(s*2.62)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.02);};
 
-  /* ресторан: керамическая чашка с латте-артом, круассан, ложка, зёрна и пар */
-  const food=new THREE.Group();
-  const speck=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#e6dccd';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=Math.random();x.fillStyle=v<.7?'rgba(70,52,40,.55)':'rgba(255,255,255,.4)';x.beginPath();x.arc(Math.random()*w,Math.random()*h,Math.random()*1.6+.3,0,7);x.fill();}});
-  speck.tex.wrapS=speck.tex.wrapT=THREE.RepeatWrapping;speck.tex.repeat.set(2,1);
-  const stoneware=P(0xffffff,{map:speck.tex,roughness:.58,clearcoat:.35,clearcoatRoughness:.35}),glaze=P(0xfbfaf6,{roughness:.08,clearcoat:1,clearcoatRoughness:.03,side:THREE.DoubleSide});
-  const set=new THREE.Group();set.position.set(.35,0,-.3);set.scale.setScalar(.92);food.add(set);
-  const SB=TOP/ .92;
-  put(set,lathe([[0,SB],[.95,SB],[1.5,SB+.15],[1.64,SB+.22],[1.66,SB+.26],[1.55,SB+.25],[1.02,SB+.13],[.64,SB+.13],[.6,SB+.11],[0,SB+.11]]),stoneware);
-  const yb=SB+.11;
-  put(set,lathe([[0,yb],[.5,yb],[.55,yb+.02],[.56,yb+.05],[.62,yb+.08],[.76,yb+.28],[.86,yb+.62],[.9,yb+1],[.915,yb+1.28]]),stoneware);
-  put(set,lathe([[.875,yb+1.28],[.855,yb+1],[.8,yb+.58],[.68,yb+.25],[.45,yb+.13],[0,yb+.11]]),glaze);
-  put(set,T(.895,.025,Math.PI*2,12,120),glaze,0,yb+1.28,0).rotation.x=Math.PI/2;
-  // латте-арт «розетта»: крема с тёмным кольцом у края, листья молока с протяжкой, сердце сверху, микропена
-  const latte=canvasTex(1024,1024,(x,w)=>{const c=w/2;let g=x.createRadialGradient(c,c,0,c,c,c);
-    g.addColorStop(0,'#c99062');g.addColorStop(.55,'#a86a38');g.addColorStop(.84,'#7a4119');g.addColorStop(.95,'#4e230b');g.addColorStop(1,'#2e1405');x.fillStyle=g;x.fillRect(0,0,w,w);
-    for(let i=0;i<240;i++){const a=Math.random()*6.28,r=Math.random()*c*.92,px=c+Math.cos(a)*r,py=c+Math.sin(a)*r,s=10+Math.random()*46,gg=x.createRadialGradient(px,py,0,px,py,s);
-      gg.addColorStop(0,`rgba(${Math.random()<.55?'70,32,10':'222,176,124'},.16)`);gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.fillRect(px-s,py-s,s*2,s*2);}
-    x.save();x.translate(c,c);x.rotate(-.18);x.lineCap='round';x.shadowColor='rgba(255,246,232,.85)';x.shadowBlur=16;x.strokeStyle=x.fillStyle='#fbf3e6';
-    for(let i=0;i<11;i++){const k=i/10,y=300-k*470,hw=300-k*200+Math.sin(i*2.1)*8,sag=46-k*18,lw=34-k*18;x.lineWidth=lw;x.beginPath();
-      x.moveTo(-hw,y-sag+Math.sin(i*1.7)*5);x.bezierCurveTo(-hw*.38,y+sag*.95,hw*.38,y+sag*.95+Math.cos(i*1.3)*4,hw,y-sag+Math.cos(i*2.3)*5);x.stroke();}
-    x.beginPath();x.moveTo(0,-205);x.bezierCurveTo(-95,-300,-120,-185,0,-120);x.bezierCurveTo(120,-185,95,-300,0,-205);x.fill();
-    x.lineWidth=8;x.beginPath();x.moveTo(0,-250);x.quadraticCurveTo(10,40,-2,350);x.stroke();x.restore();
-    for(let i=0;i<9000;i++){x.fillStyle=`rgba(255,250,240,${Math.random()*.07})`;x.fillRect(Math.random()*w,Math.random()*w,1.6,1.6);}});
-  const coffee=put(set,new THREE.CircleGeometry(.865,80),P(0xffffff,{map:latte.tex,roughness:.25,clearcoat:1,clearcoatRoughness:.08}),0,yb+1.1,0);coffee.rotation.x=-Math.PI/2;
-  put(set,T(.3,.075,Math.PI*1.18,16,64),stoneware,1.04,yb+.72,0).rotation.z=-Math.PI*.59;
-  const sp=new THREE.Shape();sp.absellipse(0,0,.17,.25,0,Math.PI*2,false,0);
-  const spH=new THREE.Shape();spH.moveTo(-.035,.22);spH.lineTo(-.05,.8);spH.quadraticCurveTo(-.06,.98,0,.99);spH.quadraticCurveTo(.06,.98,.05,.8);spH.lineTo(.035,.22);spH.lineTo(-.035,.22);
-  const spoon=new THREE.Group();[sp,spH].forEach(sh=>{const g=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3,curveSegments:24});const m=put(spoon,g,P(0xdadfe6,{metalness:1,roughness:.2}));m.rotation.x=-Math.PI/2;});
-  spoon.position.set(1.0,SB+.21,.55);spoon.rotation.set(0,-.75,0);spoon.scale.setScalar(1.25);set.add(spoon);
-  function croissant(){const U=nlite?70:120,VN=nlite?22:36,pos=[],col=[],idx=[],gold=L(0xc77a28),light=L(0xf0c07a),dark=L(0x8f4a17),c=new THREE.Color();
-    for(let i=0;i<=U;i++){const u=i/U,an=(u-.5)*2.5,R=.62,cx=Math.sin(an)*R,cz=-Math.cos(an)*R+R,nx=Math.sin(an),nz=-Math.cos(an),rid=Math.pow(Math.abs(Math.sin(u*Math.PI*7)),.6),r=.27*(.28+.72*Math.pow(Math.sin(Math.PI*u),.75))*(.9+.14*rid);
-      for(let j=0;j<=VN;j++){const v=j/VN*Math.PI*2;let px=Math.cos(v),py=Math.sin(v)*.82;if(py<-.38)py=-.38+(py+.38)*.15;pos.push(cx+nx*px*r,py*r,cz+nz*px*r);
-        c.copy(gold).lerp(light,(1-rid)*.6).lerp(dark,Math.max(0,Math.sin(v))*rid*.35);col.push(c.r,c.g,c.b);}}
-    for(let i=0;i<U;i++)for(let j=0;j<VN;j++){const a=i*(VN+1)+j,b=a+VN+1;idx.push(a,a+1,b,b,a+1,b+1);}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;}
-  const crois=put(food,croissant(),P(0xffffff,{vertexColors:true,roughness:.42,clearcoat:.55,clearcoatRoughness:.35,bumpMap:noise(256,100,255,3),bumpScale:.004}),-1.25,TOP+.27*.38*.9+.01,.85);crois.rotation.y=2.4;crois.scale.setScalar(1.15);
-  const beanG=S(.1,28,18);[[1.05,1.35,.3],[1.35,1.1,1.7],[.72,1.55,2.6],[-.2,1.62,.9],[1.5,.72,2.2],[.25,1.75,3.5]].forEach(([x,z,ry])=>{const b=new THREE.Group();put(b,beanG,P(0x4a2513,{roughness:.32,clearcoat:.8,clearcoatRoughness:.2})).scale.set(1,.6,.74);put(b,B(.17,.012,.016),P(0x1c0c05,{roughness:.6}),0,.058,0);b.position.set(x,TOP+.06,z);b.rotation.y=ry;food.add(b);});
-  const steam=Array.from({length:nlite?10:18},()=>{const s=spriteOf(0xffffff,false,puff);set.add(s);return s;});
-  food.userData.tick=s=>{coffee.rotation.z=calm?0:s*.05;steam.forEach((m,i)=>{const q=(s*.16+i/steam.length)%1,col_=(i%3-1);m.position.set(col_*.25+Math.sin(q*5+col_*2+s*.6)*.25*q,yb+1.2+q*2.1,Math.cos(i*1.7)*.15);m.scale.setScalar(.3+q*.8);m.material.rotation=i+q*1.5;m.material.opacity=calm?.08:Math.sin(q*Math.PI)*.13;});};
+  /* ресторан (fine dining): лаковая тарелка с золотым кантом, серебряный клош, вино, бокал. Запасная кодовая версия, основная из Blender */
+  const food=new THREE.Group(),silverM=P(0xe9ebef,{metalness:1,roughness:.07}),goldM=P(0xd4b06a,{metalness:1,roughness:.25});
+  put(food,lathe([[0,TOP],[.92,TOP],[.965,TOP+.03],[.93,TOP+.05],[0,TOP+.045]]),P(0x0c0c0f,{roughness:.14,clearcoat:1,clearcoatRoughness:.03}),-.3,0,.3);
+  put(food,lathe([[0,TOP+.045],[.45,TOP+.075],[.7,TOP+.13],[.62,TOP+.125],[.44,TOP+.09],[0,TOP+.085]]),P(0xf7f6f2,{roughness:.12,clearcoat:.8}),-.3,0,.3);
+  put(food,lathe([[.58,TOP+.12],[.56,TOP+.24],[.45,TOP+.47],[.22,TOP+.62],[0,TOP+.65]]),silverM,-.3,0,.3);
+  put(food,lathe([[0,TOP],[.265,TOP],[.265,TOP+1.05],[.125,TOP+1.52],[.105,TOP+1.95],[0,TOP+1.95]]),P(0x0b1510,{roughness:.05,clearcoat:1}),0.95,0,-.8);
+  put(food,lathe([[0,TOP],[.24,TOP],[.022,TOP+.06],[.022,TOP+.5],[.25,TOP+.72],[.29,TOP+.95],[.27,TOP+1.08]]),P(0xffffff,{roughness:.05,transparent:true,opacity:.25,depthWrite:false}),1.15,0,.45);
+  food.userData.tick=()=>{};
 
   /* услуги: архитектурный макет дома с подсветкой, бассейном и гаечным ключом */
   const home=new THREE.Group(),G0=TOP+.08;
@@ -1561,17 +1517,6 @@ if(ns){
         .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=perturbN(-vViewPosition,normal,H);')
         .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=perturbN(-vViewPosition,clearcoatNormal,H*.8);\n#endif');};
     m.customProgramCacheKey=()=>key;m.needsUpdate=true;}
-  // пар: струйки на шейдере (вихревой шум), всегда стоят вертикально к камере и клонятся от курсора
-  function steamPlume(seed){const g=new THREE.PlaneGeometry(.9,2.3,1,40);g.translate(0,1.15,0);
-    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},lean:{value:0},seed:{value:seed}},
-      vertexShader:`uniform float t,lean,seed;varying vec2 vUv;void main(){vUv=uv;vec3 p=position;float k=uv.y;p.x+=lean*k*k*.9+sin(k*5.+t*.9+seed)*.08*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader:`uniform float t,seed;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-        float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-        float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p*=2.02;a*=.5;}return s;}
-        void main(){vec2 q=vUv;float y=q.y;vec2 p=vec2(q.x*2.2,y*3.-t*.45)+seed;vec2 w=vec2(fb(p+t*.05),fb(p+3.1));float n=fb(p+w*1.6);
-          float wd=mix(.14,.42,y),edge=1.-smoothstep(wd*.35,wd,abs(q.x-.5+(w.x-.5)*.25*y));float env=smoothstep(0.,.16,y)*(1.-smoothstep(.45,1.,y));
-          gl_FragColor=vec4(vec3(.97,.95,.93),smoothstep(.42,.82,n)*edge*env*.34);}`});
-    const p=new THREE.Mesh(g,m);p.renderOrder=8;p.frustumCulled=false;return p;}
   // модели из Blender (media/niche-*.glb, исходник tools/blender/niches.py): мрамор, латунь, стекло, керамика, запечённые тени.
   // Грузятся, когда блок подходит к экрану: подиум, выбранная ниша, затем остальные. До загрузки работают кодовые модели выше.
   { const loader=new THREE.GLTFLoader(),groups=[sport,med,food,home],files=['sport','clinic','food','home'],done=new Set();
@@ -1624,32 +1569,45 @@ if(ns){
           phase+=calm?0:dt*.35*rate;ecgT.tex.offset.x=phase;
           const th=Math.pow(Math.max(0,Math.sin(phase*7.5)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.03);
           const bpm=Math.round(72*(1+energy*.9));if(bpm!==cardBpm&&s-painted>.25){cardBpm=bpm;cardBg.paint();painted=s;}};},
-      r=>{const lat=r.getObjectByName('food_latte');
-        // вау-детализация: глазурь с волной, цеком и вкраплениями, неглазурованная ножка, пена с пузырьками, слоистое тесто, пар на шейдере
-        const mats=n=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh)a.push(o.material);});return a;};
+      r=>{// fine dining: клош сам приподнимается раз в 8 с (и при наведении курсора) и показывает карточку брони; свеча мерцает
+        const K=1.25;r.scale.setScalar(K);r.position.y=TOP*(1-K);
+        const byObj=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
         if(!nlite){
-          mats('food_cup').forEach(m=>{const k=m.name.split('.')[0];
-            if(k==='glaze')detail(m,'glaze',`float spk=smoothstep(.93,.975,vn(vOP*55.))*.7;vec2 vr=vor(vOP*11.);float crack=1.-smoothstep(.0,.022,vr.y);
-              diffuseColor.rgb*=1.-spk*.5;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.84,.8,.74),crack*.55);
-              float H=fbm(vOP*3.5)*.006+vn(vOP*40.)*.0005-crack*.0009;`);
-            else if(k==='clay')detail(m,'clay',`float gr=vn(vOP*160.);diffuseColor.rgb*=.85+.3*gr;float H=gr*.0016;`);});
-          mats('food_croissant').forEach(m=>detail(m,'dough',`float lam=sin(vOP.x*80.+vOP.z*30.+fbm(vOP*5.)*7.)*.5+.5;float fl=vn(vOP*140.);float bl=fbm(vOP*14.);
-            diffuseColor.rgb*=.8+.32*mix(lam,bl,.5);diffuseColor.rgb+=vec3(.06,.035,.0)*smoothstep(.75,1.,fl);
-            float H=lam*.0045+bl*.004+fl*.0012;`));
-          mats('food_spoon').forEach(m=>{m.roughness=.14;});}
-        lat.traverse(o=>{if(!o.isMesh)return;
-          // латте-арт из кода: плоская развёртка по диску
-          const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)/1.62+.5;uv[i*2+1]=p.getZ(i)/1.62+.5;}
-          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:latte.tex,roughness:.3,clearcoat:.6,clearcoatRoughness:.15});
-          if(!nlite)detail(o.material,'foam',`vec2 b=vor(vOP*85.);float bub=smoothstep(.5,.05,b.x);diffuseColor.rgb*=.93+.1*bub;float H=bub*.0011+fbm(vOP*18.)*.0014;`);});
-        steam.forEach(s=>s.visible=false);
-        // герой крупнее: весь набор ×1.3 относительно центра подиума, низ остаётся на мраморе
-        const K=1.3;r.scale.setScalar(K);r.position.y=TOP*(1-K);
-        const plumes=[[-.16,0,1.3],[.05,.06,4.1],[.2,-.04,7.7]].map(([dx,dz,sd])=>{const p=steamPlume(sd);p.scale.setScalar(K);p.position.set((.35+dx)*K,TOP+1.2*K,(-.3+dz)*K);food.add(p);return p;});
-        const el=ns.r.domElement,cw=new THREE.Vector3(),pw=new THREE.Vector3();let px=0,over=false,lean=0;
-        el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();px=(e.clientX-b.left)/b.width*2-1;over=true;});el.addEventListener('pointerleave',()=>over=false);
-        return s=>{lat.rotation.y=calm?0:-s*.05;lean+=((over&&shownN===2?-px*.45:Math.sin(s*.3)*.08)-lean)*.05;ns.camera.getWorldPosition(cw);
-          plumes.forEach(p=>{p.getWorldPosition(pw);p.lookAt(cw.x,pw.y,cw.z);p.material.uniforms.t.value=calm?0:s;p.material.uniforms.lean.value=calm?0:lean;p.visible=!calm||true;});};},
+          // серебро и золото: полировка с микроцарапинами, лак подстановочной тарелки, хрусталь, рубиновое вино
+          byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;detail(o.material,'silver',`float scr=vn(vOP*vec3(600.,40.,600.));diffuseColor.rgb*=.97+.03*scr;float H=scr*.00008;`);});
+          byObj('food_table','lacquer').forEach(o=>{o.material.envMapIntensity=1.6;});
+          byObj('food_table','porcelain').forEach(o=>detail(o.material,'porc2',`float H=fbm(vOP*4.)*.003;`));
+          byObj('food_glass').forEach(o=>{const m=o.material;m.thickness=.05;m.roughness=.02;m.ior=1.5;m.envMapIntensity=1.8;});
+          byObj('food_wine').forEach(o=>{const m=o.material;m.color.set(0x5c0a18);m.roughness=.04;m.clearcoat=1;m.envMapIntensity=1.6;});
+          byObj('food_bottle','bottleglass').forEach(o=>{o.material.envMapIntensity=2.2;});}
+        if(nlite)byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;});
+        // этикетка вина: цилиндрическая развёртка лицом к камере
+        const lab=canvasTex(1024,256,(x,w,h)=>{x.fillStyle='#efe6d2';x.fillRect(0,0,w,h);const cx=w/2;x.fillStyle='#b8924a';x.fillRect(cx-150,26,300,3);x.fillRect(cx-150,h-30,300,3);
+          x.textAlign='center';x.fillStyle='#1a1410';x.font='600 34px Unbounded, Manrope, sans-serif';x.fillText('Стол у окна',cx,112);
+          x.fillStyle='#7a2230';x.font='700 22px Manrope, sans-serif';x.fillText('КРАСНОЕ СУХОЕ',cx,156);x.fillStyle='#8a7a5c';x.font='600 20px Manrope, sans-serif';x.fillText('Reserve',cx,196);});
+        byObj('food_bottle','label').forEach(o=>{const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);
+          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-.95,p.getZ(i)+.8)/(Math.PI*2)+.5;uv[i*2+1]=(p.getY(i)-(TOP+.33))/.52;}
+          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,roughness:.7,sheen:.3});});
+        // карточка брони под клошем: «домик» на тарелке, светится, когда клош поднят
+        const card=canvasTex(512,320,(x,w,h)=>{x.fillStyle='#0d0d10';x.fillRect(0,0,w,h);x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(14,14,w-28,h-28);
+          x.textAlign='center';x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('СТОЛ У ОКНА',w/2,78);
+          x.fillStyle='#fff';x.font='700 92px Unbounded, Manrope, sans-serif';x.fillText('19:30',w/2,190);x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('Бронь подтверждена',w/2,254);});
+        if(document.fonts)Promise.all(['600 34px Unbounded','700 92px Unbounded'].map(f=>document.fonts.load(f,'Стол 19:30'))).then(()=>{lab.paint();card.paint();},()=>{});
+        const tent=new THREE.Group();tent.position.set(-.3,TOP+.088,.3);r.add(tent);
+        const cardM=new THREE.MeshStandardMaterial({map:card.tex,emissiveMap:card.tex,emissive:0xffffff,emissiveIntensity:0,roughness:.45});
+        const front=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),cardM);front.geometry.translate(0,.195,0);front.position.z=.06;front.rotation.x=-.28;
+        const backC=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),new THREE.MeshStandardMaterial({color:0x0d0d10,roughness:.5}));backC.geometry.translate(0,.195,0);backC.position.z=-.06;backC.rotation.set(.28,PI,0);
+        front.castShadow=backC.castShadow=!nlite;tent.add(front,backC);
+        // пламя свечи: два спрайта (ореол и ядро) и тёплый свет на компьютере
+        const wick=new THREE.Vector3(-1.3,TOP+.862,-.75),halo=spriteOf(0xff9a3c),core=spriteOf(0xfff1c8);halo.position.copy(wick).y+=.06;core.position.copy(wick).y+=.05;r.add(halo,core);
+        const candleL=nlite?null:new THREE.PointLight(raw(0xffa04a),0,2.2,2);if(candleL){candleL.position.copy(wick).y+=.12;r.add(candleL);}
+        const clo=r.getObjectByName('food_cloche'),cy0=clo.position.y,cz0=clo.position.z,el=ns.r.domElement;let over=false,o=calm?1:0;
+        el.addEventListener('pointermove',()=>over=true);el.addEventListener('pointerleave',()=>over=false);
+        return s=>{const ph=(s%8)/8,auto=Math.min(1,Math.max(0,Math.min((ph-.38)*8,(.86-ph)*8))),want=calm||(over&&shownN===2)?1:auto;
+          o+=(want-o)*(calm?1:.05);const e=o*o*(3-2*o);
+          clo.position.y=cy0+e*.6;clo.position.z=cz0-e*.14;clo.rotation.x=-e*.34;cardM.emissiveIntensity=.08+e*.5;
+          const f=calm?1:.85+.1*Math.sin(s*13)+.06*Math.sin(s*29+1.3);halo.scale.set(.42*f,.6*f,1);core.scale.set(.08*f,.17*f,1);halo.material.opacity=.6*f;core.material.opacity=.95;
+          if(candleL)candleL.intensity=1.6*f;};},
       r=>{// вау-детализация услуг: материалы архитектурного макета и «солнечный анализ» от курсора
         const tr=[0,1,2].map(i=>r.getObjectByName('home_tree'+i)),warmM=[],byMat=k=>{const a=[];r.traverse(o=>{if(o.isMesh&&o.material.name.split('.')[0]===k)a.push(o.material);});return a;};
         r.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('warmlight'))warmM.push([o.material,o.material.emissiveIntensity]);});

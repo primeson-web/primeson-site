@@ -5,7 +5,7 @@
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/niches.py -- OUT
 
 Координаты в скрипте в системе Three.js (Y вверх, Z к зрителю) и в пространстве группы ниши на странице.
-Верх подиума Y = TOP. Узлы, которые страница анимирует: sport_racket, sport_ball, food_latte, home_tree0..2;
+Верх подиума Y = TOP. Узлы, которые страница анимирует: sport_racket, sport_ball, food_cloche, home_tree0..2;
 материал warmlight (окна дома) пульсирует. Происхождение (origin) анимируемых узлов стоит в точке вращения.
 """
 import math
@@ -557,11 +557,11 @@ def capsule(name, ca, cb, c, ry, rz=0.0):
 
 
 for i, (ca, cb, x, z, ry) in enumerate(((capg, capw, -0.1, 0.05, 0.4), (capc, capw, 0.12, -0.08, 1.9), (capg, capw, 0.02, 0.18, 2.8),
-                                        (capc, capw, -0.32, 1.05, 1.1), (capg, capw, 0.25, 1.3, 2.2))):
+                                        (capc, capw, -0.45, 1.5, 1.1), (capg, capw, 0.3, 1.55, 2.2))):
     yy = Y + 0.13 if z < 0.5 else Y + 0.062
     cx, cz = (DI[0] + x, DI[2] + z) if z < 0.5 else (x, z)
     pills.append(capsule('cap%d' % i, ca, cb, (cx, yy, cz), ry, 0.12 if z < 0.5 else 0))
-for x, z in ((-0.15, -0.15), (0.2, 0.15), (-0.5, 1.3)):
+for x, z in ((-0.15, -0.15), (0.2, 0.15), (-0.95, 1.45)):  # таблетки вне петли трубки, чтобы не лежали на ней
     yy = Y + 0.115 if abs(x) < 0.3 and z < 0.5 else Y + 0.02
     cx, cz = (DI[0] + x, DI[2] + z) if z < 0.5 else (x, z)
     t = lathe('tab', [(0, 0), (0.06, 0), (0.075, 0.008), (0.078, 0.02), (0.075, 0.032), (0.06, 0.04), (0, 0.04)], tablet, move(cx, yy - 0.02, cz), seg=32)
@@ -573,105 +573,70 @@ clinic_dish = join('clinic_dish', pills)
 niche('Clinic', [clinic_chest, tubing_ob, clinic_flask, clinic_dish], (10, 0, 0))
 
 # ======================================================================
-# РЕСТОРАН: доска из ореха, чашка капучино на блюдце, круассан, ложка, зёрна, молочник
+# РЕСТОРАН (fine dining): чёрная лаковая подстановочная тарелка с золотым кантом, фарфоровая тарелка под серебряным клошем,
+# приборы, бутылка вина с золотой фольгой, два хрустальных бокала (в одном вино), латунный подсвечник со свечой.
+# Клош отдельным узлом food_cloche (origin в центре его кромки): страница приподнимает его и показывает карточку брони.
 # ======================================================================
-walnut = proc_mat('walnut', 'walnut', rough=0.38, coat=0.5, coat_rough=0.2)
-glaze = mat('glaze', 0xf4efe4, rough=0.1, coat=0.8, coat_rough=0.04)
-clay = mat('clay', 0xb9a68e, rough=0.8)
-spoonm = mat('spoon', 0xd9dde4, metal=1.0, rough=0.16)
-bean = mat('bean', 0x3d1e0e, rough=0.3, coat=0.8, coat_rough=0.15)
-crois = mat('croissant', 0xffffff, rough=0.42, coat=0.5, coat_rough=0.3, vcol=True)
-lattem = mat('latte', 0xa26a3c, rough=0.25, coat=1.0)
-BOARD_T = TOP + 0.07
-board = prism('food_board', rr_loop(2.5, 1.55, 0.28, 10) + [], 'xz', TOP, BOARD_T, walnut, rot_y(0.22))
-bevel(board, 0.018, 3)
-# ручка доски с отверстием
-handle_b = prism('fb_handle', rr_loop(0.5, 0.36, 0.16, 8, 1.42, 0.0), 'xz', TOP, BOARD_T, walnut, rot_y(0.22))
-bevel(handle_b, 0.016, 3)
-board = join('food_board', [board, handle_b])
-C = (0.35, -0.3)
-Y0 = BOARD_T
-saucer = lathe('saucer', [(0, Y0), (0.5, Y0), (0.52, Y0 + 0.012), (0.55, Y0 + 0.02), (0.78, Y0 + 0.055), (0.95, Y0 + 0.1), (0.98, Y0 + 0.115),
-                          (0.96, Y0 + 0.125), (0.8, Y0 + 0.085), (0.6, Y0 + 0.055), (0, Y0 + 0.05)], glaze, move(C[0], 0, C[1]), seg=96)
-YC = Y0 + 0.05
-cup = lathe('cup', [(0, YC), (0.38, YC), (0.4, YC + 0.02), (0.42, YC + 0.04), (0.58, YC + 0.16), (0.74, YC + 0.42), (0.82, YC + 0.75), (0.85, YC + 1.02),
-                    (0.845, YC + 1.04), (0.83, YC + 1.045), (0.815, YC + 1.03), (0.79, YC + 0.75), (0.71, YC + 0.42), (0.52, YC + 0.18), (0, YC + 0.14)],
-            glaze, move(C[0], 0, C[1]), seg=96)
-foot = lathe('cupfoot', [(0.36, YC - 0.001), (0.41, YC - 0.001), (0.41, YC + 0.012), (0.36, YC + 0.012)], clay, move(C[0], 0, C[1]), seg=64)
-hnd = tube('cup_handle', [(C[0] + 0.78, YC + 0.82, C[1]), (C[0] + 1.08, YC + 0.88, C[1]), (C[0] + 1.2, YC + 0.6, C[1]), (C[0] + 1.04, YC + 0.32, C[1]),
-                          (C[0] + 0.7, YC + 0.3, C[1])], 0.055, glaze, res=24, bres=6, depth_scale=None)
-transform(hnd, chain(move(-C[0], 0, -C[1]), scl(1, 1, 1), move(C[0], 0, C[1])))
-spoon = join('spoon', [
-    sphere('sp_bowl', 0.12, (0, 0, 0), spoonm, 32, 16, (1.0, 0.18, 1.55)),
-    tube('sp_handle', [(0, 0.01, 0.17), (0, 0.03, 0.4), (0, 0.045, 0.65), (0, 0.05, 0.78)], 0.022, spoonm, res=12, depth_scale=None)])
-transform(spoon, chain(scl(1, 1, 1), rot_y(-0.9), move(C[0] + 0.62, Y0 + 0.095, C[1] + 0.52)))
-
-
-def croissant_ob():
-    U, V = 140, 40
-    bm = bmesh.new()
-    rows = []
-    for i in range(U + 1):
-        u = i / U
-        an = (u - 0.5) * 2.5
-        R = 0.62
-        cx, cz = math.sin(an) * R, -math.cos(an) * R + R
-        nx, nz = math.sin(an), -math.cos(an)
-        rid = abs(math.sin(u * math.pi * 7)) ** 0.6
-        r = 0.27 * (0.28 + 0.72 * math.sin(math.pi * u) ** 0.75) * (0.9 + 0.14 * rid)
-        row = []
-        for j in range(V):
-            v = j / V * math.pi * 2
-            px, py = math.cos(v), math.sin(v) * 0.82
-            if py < -0.38:
-                py = -0.38 + (py + 0.38) * 0.15
-            row.append(bm.verts.new(b(cx + nx * px * r, py * r, cz + nz * px * r)))
-        rows.append(row)
-    for i in range(U):
-        for j in range(V):
-            a, c = rows[i], rows[i + 1]
-            bm.faces.new((a[j], a[(j + 1) % V], c[(j + 1) % V], c[j]))
-    for row in (rows[0], rows[-1]):
-        bm.faces.new(row)
-    ob = from_bm('croissant', bm, crois)
-
-    def col(p):
-        u_rid = 0.5 + 0.5 * math.sin(math.atan2(p[0], 0.62 - p[2]) * 7 / 1.25 * math.pi / 1.0)
-        top = max(0.0, min(1.0, (p[1] + 0.05) / 0.25))
-        g = (0.78, 0.48, 0.16)
-        l = (0.94, 0.75, 0.45)
-        d = (0.56, 0.29, 0.09)
-        k1 = (1 - u_rid) * 0.55
-        k2 = top * u_rid * 0.45
-        srgb = [(g[i] * (1 - k1) + l[i] * k1) * (1 - k2) + d[i] * k2 for i in range(3)]
-        return tuple(c ** 2.2 for c in srgb) + (1.0,)  # цвет вершин хранится в линейном пространстве
-    vcolor(ob, col)
-    return ob
-
-
-cr = croissant_ob()
-miny = min(t3(v.co)[1] for v in cr.data.vertices)
-transform(cr, chain(scl(1.18, 1.18, 1.18), rot_y(2.35), move(-0.75, BOARD_T - miny * 1.18 + 0.002, 0.3)))
-cr['smooth'] = 80
-# вау-детализация: один герой (чашка), круассан вторым планом, три зерна; молочник убран.
-# Отдельные узлы, чтобы страница навесила на каждый свой шейдер микрорельефа (глазурь, пена, тесто).
-beans = []
-for i, (x, z, ry) in enumerate(((-0.15, 0.62, 0.3), (0.05, 0.45, 1.7), (-0.35, 0.72, 2.6))):
-    yb = BOARD_T + 0.058
-    bb = sphere('bean%d' % i, 0.1, (0, 0, 0), bean, 28, 16, (1.0, 0.6, 0.74))
-    crease = box('crease', 0.17, 0.012, 0.014, (0, 0.058, 0), blackr)
-    beans.append(transform(join('bean%d' % i, [bb, crease]), chain(rot_y(ry), move(x, yb, z))))
-food_cup = join('food_cup', [saucer, cup, foot, hnd])
-food_cup['smooth'] = 60
-food_spoon = join('food_spoon', [spoon])
-food_spoon['smooth'] = 60
-food_beans = join('food_beans', beans)
-food_beans['smooth'] = 60
-cr.name = 'food_croissant'
-latte = lathe('food_latte', [(0, 0), (0.8, 0), (0.81, -0.01), (0, -0.01)], lattem, seg=96)
-transform(latte, move(C[0], YC + 0.93, C[1]))
-origin_at(latte, (C[0], YC + 0.93, C[1]))
-niche('Food', [board, food_cup, food_spoon, cr, food_beans, latte], (20, 0, 0))
+lacquer = mat('lacquer', 0x0c0c0f, rough=0.14, coat=1.0, coat_rough=0.03)
+silver = mat('silver', 0xe9ebef, metal=1.0, rough=0.07)
+crystal = mat('crystal', 0xffffff, rough=0.02, trans=1.0, ior=1.5)
+wine = mat('wine', 0x4a0712, rough=0.06, coat=1.0, coat_rough=0.02)
+bottleg = mat('bottleglass', 0x0b1510, rough=0.05, coat=1.0, coat_rough=0.02)
+wax = mat('wax', 0xf2ece0, rough=0.5, sheen=0.4)
+CH = (-0.3, 0.3)
+Y = TOP
+charger = lathe('charger', [(0, 0), (0.92, 0), (0.95, 0.01), (0.965, 0.03), (0.96, 0.045), (0.93, 0.05), (0.86, 0.045), (0, 0.045)],
+                lacquer, move(CH[0], Y, CH[1]), seg=128)
+crim = lathe('charger_rim', [(0.875, 0.0462), (0.885, 0.0505), (0.905, 0.0522), (0.915, 0.0508), (0.925, 0.048)], gold, move(CH[0], Y, CH[1]), seg=128)
+PB = Y + 0.045
+plate = lathe('plate', [(0, 0), (0.4, 0), (0.42, 0.01), (0.45, 0.03), (0.66, 0.07), (0.7, 0.085), (0.695, 0.095), (0.62, 0.08), (0.44, 0.045), (0, 0.04)],
+              porcelain, move(CH[0], PB, CH[1]), seg=128)
+# приборы лежат по сторонам: нож справа, вилка слева
+knife = prism('knife_h', rr_loop(0.075, 0.46, 0.035, 6), 'xz', Y, Y + 0.022, silver, move(0.76, 0, 0.62))
+blade = prism('knife_b', rr_loop(0.06, 0.5, 0.028, 6, 0, -0.47), 'xz', Y, Y + 0.008, silver, move(0.76, 0, 0.62))
+bevel(knife, 0.008, 2)
+fork_parts = [prism('fork_h', rr_loop(0.075, 0.5, 0.035, 6), 'xz', Y, Y + 0.02, silver, move(-1.44, 0, 0.65))]
+bevel(fork_parts[0], 0.008, 2)
+fork_parts.append(prism('fork_n', rr_loop(0.13, 0.16, 0.04, 6, 0, -0.34), 'xz', Y, Y + 0.012, silver, move(-1.44, 0, 0.65)))
+for i in range(4):
+    fork_parts.append(prism('tine', rr_loop(0.02, 0.17, 0.009, 4, -0.045 + i * 0.03, -0.49), 'xz', Y, Y + 0.012, silver, move(-1.44, 0, 0.65)))
+food_table = join('food_table', [charger, crim, plate, knife, blade] + fork_parts)
+food_table['smooth'] = 40
+# клош: тонкая полированная полусфера с бортиком и золотой ручкой
+YC = PB + 0.073
+cl = lathe('cloche', [(0.58, 0), (0.59, 0.012), (0.586, 0.03), (0.56, 0.12), (0.52, 0.24), (0.45, 0.35), (0.35, 0.44), (0.22, 0.5), (0.1, 0.525), (0, 0.53),
+                      (0, 0.518), (0.1, 0.512), (0.215, 0.488), (0.34, 0.43), (0.44, 0.34), (0.508, 0.235), (0.548, 0.118), (0.57, 0.012), (0.58, 0)],
+           silver, move(CH[0], YC, CH[1]), seg=128)
+knob = lathe('knob', [(0, 0.52), (0.035, 0.52), (0.03, 0.56), (0.06, 0.59), (0.07, 0.62), (0.06, 0.65), (0.035, 0.665), (0, 0.67)], gold, move(CH[0], YC, CH[1]), seg=48)
+food_cloche = join('food_cloche', [cl, knob])
+food_cloche['smooth'] = 60
+origin_at(food_cloche, (CH[0], YC, CH[1]))
+# бутылка вина: тёмное стекло, этикетка (текст рисует страница), золотая фольга
+BT = (0.95, -0.8)
+bottle = lathe('bottle', [(0, 0), (0.24, 0), (0.26, 0.02), (0.265, 0.06), (0.265, 1.05), (0.25, 1.2), (0.18, 1.38), (0.125, 1.52), (0.105, 1.62),
+                          (0.105, 1.88), (0.115, 1.9), (0.115, 1.94), (0, 1.95)], bottleg, move(BT[0], Y, BT[1]), seg=96)
+blabel = lathe('b_label', [(0.266, 0.33), (0.269, 0.34), (0.269, 0.84), (0.266, 0.85)], label, move(BT[0], Y, BT[1]), seg=96)
+foil = lathe('b_foil', [(0.108, 1.6), (0.112, 1.61), (0.112, 1.88), (0.122, 1.9), (0.122, 1.95), (0.1, 1.965), (0, 1.966)], gold, move(BT[0], Y, BT[1]), seg=64)
+food_bottle = join('food_bottle', [bottle, blabel, foil])
+food_bottle['smooth'] = 50
+# бокалы: хрусталь с толщиной стенки, в первом красное вино
+GP = [(1.15, 0.45), (1.52, -0.18)]
+glass_prof = [(0, 0), (0.24, 0), (0.25, 0.006), (0.24, 0.014), (0.06, 0.03), (0.028, 0.06), (0.022, 0.12), (0.022, 0.5), (0.04, 0.56), (0.16, 0.62),
+              (0.25, 0.72), (0.29, 0.84), (0.29, 0.95), (0.27, 1.08), (0.262, 1.08), (0.28, 0.95), (0.28, 0.84), (0.24, 0.73), (0.15, 0.635), (0.04, 0.58), (0, 0.575)]
+glasses = [lathe('glass%d' % i, glass_prof, crystal, move(x, Y, z), seg=96) for i, (x, z) in enumerate(GP)]
+food_glass = join('food_glass', glasses)
+food_glass['smooth'] = 60
+food_wine = lathe('food_wine', [(0, 0.585), (0.04, 0.59), (0.148, 0.643), (0.232, 0.735), (0.262, 0.8), (0, 0.8)], wine, move(GP[0][0], Y, GP[0][1]), seg=96)
+food_wine['smooth'] = 60
+# латунный подсвечник со свечой (пламя и его свет рисует страница)
+CD = (-1.3, -0.75)
+holder = lathe('holder', [(0, 0), (0.2, 0), (0.21, 0.015), (0.2, 0.03), (0.1, 0.06), (0.05, 0.1), (0.04, 0.26), (0.06, 0.3), (0.085, 0.32), (0.085, 0.38),
+                          (0.075, 0.38), (0.075, 0.33), (0, 0.33)], brass, move(CD[0], Y, CD[1]), seg=64)
+candle = lathe('candle', [(0, 0.33), (0.06, 0.33), (0.06, 0.8), (0.052, 0.815), (0, 0.81)], wax, move(CD[0], Y, CD[1]), seg=48)
+wick = lathe('wick', [(0, 0.81), (0.007, 0.81), (0.006, 0.86), (0, 0.862)], blackr, move(CD[0], Y, CD[1]), seg=8)
+food_candle = join('food_candle', [holder, candle, wick])
+food_candle['smooth'] = 50
+niche('Food', [food_table, food_cloche, food_bottle, food_glass, food_wine, food_candle], (20, 0, 0))
 
 # ======================================================================
 # УСЛУГИ: архитектурный макет виллы на дубовой подложке, рулон чертежа, рулетка, карандаш
@@ -764,9 +729,9 @@ try:
 except AttributeError:
     ng.inputs.new('NodeSocketFloat', 'Occlusion')
 
-AO_RES = {'Podium': 1024, 'sport_static': 1024, 'sport_racket': 512, 'sport_ball': 256, 'clinic_chest': 1024, 'clinic_tubing': 512, 'clinic_flask': 512, 'clinic_dish': 1024, 'food_board': 1024,
-          'food_cup': 1024, 'food_croissant': 512, 'food_spoon': 256, 'food_beans': 256, 'food_latte': 128, 'home_static': 1024, 'home_tools': 512}
-COLOR_RES = {'Podium': 2048, 'food_board': 1024, 'home_static': 1024}
+AO_RES = {'Podium': 1024, 'sport_static': 1024, 'sport_racket': 512, 'sport_ball': 256, 'clinic_chest': 1024, 'clinic_tubing': 512, 'clinic_flask': 512, 'clinic_dish': 1024, 'food_table': 1024,
+          'food_cloche': 512, 'food_bottle': 512, 'food_glass': 256, 'food_wine': 128, 'food_candle': 256, 'home_static': 1024, 'home_tools': 512}
+COLOR_RES = {'Podium': 2048, 'home_static': 1024}
 
 
 def out_node(nt):
@@ -836,9 +801,13 @@ def finalize(ob):
         nt.links.new(sep.outputs[0], gn.inputs[0])
 
 
+cloche_ob = bpy.data.objects.get('food_cloche')
 for name, (emp, objs) in NICHES.items():
     for ob in objs:
+        # клош не затеняет тарелку при запекании AO: он поднимается, и под ним должна быть чистая тарелка
+        cloche_ob.hide_render = ob is not cloche_ob
         finalize(ob)
+cloche_ob.hide_render = False
 
 bpy.data.objects.remove(floor, do_unlink=True)
 FILES = {'Podium': 'niche-podium.glb', 'Sport': 'niche-sport.glb', 'Clinic': 'niche-clinic.glb', 'Food': 'niche-food.glb', 'Home': 'niche-home.glb'}
