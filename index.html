@@ -13,7 +13,6 @@
 body{background:radial-gradient(120% 80% at 50% 70%,var(--bg2),var(--bg) 70%);background-color:var(--bg);color:var(--ink);font-family:var(--body)}
 main{background:radial-gradient(90% 55% at 50% 72%,#17191f,#050608 75%) #050608;box-shadow:0 60px 60px -20px #050608;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-block:20px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
 header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
-.who{font-size:13px;color:var(--mute);font-weight:600}
 h1{font:800 clamp(24px,4.2vw,48px)/1.15 var(--display);margin:0;max-width:22ch;text-wrap:balance}
 h1 span{color:var(--spark)}
 p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:56ch}
@@ -27,8 +26,10 @@ button:disabled{opacity:.55;cursor:default}
 #stage{flex:1;min-height:380px;position:relative;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
-#status{font-weight:800;color:var(--ink)}
+footer{display:flex;justify-content:center}
+.down{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;padding:8px 12px}
+.down:hover{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:600px){#stage{min-height:460px}}
 #build{height:560vh;position:relative}
 .pin{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;height:100svh;display:flex;flex-direction:column;box-sizing:border-box;padding-block:24px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden}
@@ -62,9 +63,11 @@ legend{font-weight:800;font-size:15px;margin-bottom:10px;padding:0}
 .sum button{background:transparent;color:var(--ink);border-color:var(--line)}
 @media (max-width:820px){.maker{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "form" "sum"}#mstage{min-height:300px;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg)}}
 .show{max-width:1100px;margin:0 auto;padding-block:64px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.view{position:relative;width:100%;height:500px;touch-action:pan-y;cursor:grab;--nc:#cdf24a;background:radial-gradient(42% 46% at 50% 40%,color-mix(in srgb,var(--nc) 14%,transparent),transparent 100%)}
+.view{position:relative;isolation:isolate;width:100%;height:500px;touch-action:pan-y;cursor:grab;--nc:#cdf24a}
+/* свечение цвета ниши: слой выше и ниже блока, гаснет до края слоя, поэтому края не видно */
+.view::before{content:"";position:absolute;inset:-160px 0;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 15%,transparent),transparent)}
 @media (max-width:600px){.view{height:390px}}
-.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(75% 70% at 50% 50%,#000 70%,transparent);mask-image:radial-gradient(75% 70% at 50% 50%,#000 70%,transparent)}
+.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;--m:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
 .live3d{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(10,11,15,.7);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:8px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--line);font-size:14px;padding:10px 16px}
@@ -76,7 +79,6 @@ h3{font:600 20px var(--display);margin:0}
 </style>
 <main>
   <header>
-    <div class="who">Ярослав Семенов · сайты, CRM и автоматизация</div>
     <h1>3D-сайты, которые приводят заявки <span>прямо в Telegram и CRM</span></h1>
     <p>Нажмите кнопку и проследите путь заявки: от клиента на сайте до вашего телефона и таблицы продаж.</p>
     <div class="actions">
@@ -86,9 +88,8 @@ h3{font:600 20px var(--display);margin:0}
   </header>
   <div id="stage"></div>
   <footer>
-    <div id="status" aria-live="polite">Демо: ждём первую заявку</div>
-    <a class="skip" style="margin:0" href="#build">Листайте вниз: соберём сайт ↓</a>
-    <div>Имена и суммы в демо вымышлены · Telegram: @yaroslav_primeson</div>
+    <div id="status" class="sr" aria-live="polite">Демо: ждём первую заявку</div>
+    <a class="down" id="down" href="#build">Листайте вниз: соберём сайт</a>
   </footer>
 </main>
 <section id="build" aria-label="Как собирается ваш сайт">
@@ -168,6 +169,9 @@ window.autoQ = (name, apply, max, gl) => { const ext = gl && gl.getExtension('EX
   window.__quality[name] = q; return q; };
 // доля разрешения по ступеням качества
 window.DPR_STEPS = [1, .8, .65, .5];
+// «Листайте вниз»: плавный скролл к сборке сайта (при «уменьшить движение» сразу)
+document.getElementById('down').addEventListener('click', e => { e.preventDefault();
+  document.getElementById('build').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
 </script>
 <script type="module">
 // fromTap: живая сцена запущена кнопкой на телефоне, без пролёта камеры, заявка улетает сразу
@@ -217,8 +221,10 @@ const spark = new THREE.PointLight(raw(0xffa030), 0, 7, 1); world.add(spark);
 // решётку динамиков и фаски. Идёт за курсором, поэтому блик перетекает по металлу слева направо.
 const rim = new THREE.DirectionalLight(raw(0xdfe6ff), .8*PI); rim.position.set(1, .6, -9); scene.add(rim);
 
-const leads = [['Анна К.','Запись на тренировку','€40'],['Олег М.','Лендинг для клиники','€900'],['Марта Л.','Турнир, 2 участника','€80'],['Игорь П.','Расчёт стоимости','€350']];
-let count = 0, got = null, pressed = false, touched = false;
+const leads = [['Анна К.','Запись на тренировку','€40'],['Олег М.','Лендинг для клиники','€900'],['Марта Л.','Турнир, 2 участника','€80'],['Игорь П.','Расчёт стоимости','€350'],
+  ['Света Д.','Бронь стола на 4','€60'],['Максим Т.','Онлайн-запись','€120'],['Ирина В.','Банкет, 20 гостей','€700'],['Павел Н.','Выезд мастера','€90']];
+// inbox: все долетевшие заявки, новые сверху. «Отправить ещё одну» добавляет заявку, а не заменяет прежнюю
+let count = 0, got = null, pressed = false, touched = false; const inbox = [];
 
 function path2d(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function rr(c,x,y,w,h,r,fill){path2d(c,x,y,w,h,r);c.fillStyle=fill;c.fill();}
@@ -232,19 +238,24 @@ function drawSite(c){
   txt(c,'Ваш бизнес',60,200,62,'#0b1030',800,'Unbounded');
   txt(c,'Оставьте заявку, ответим сегодня',60,258,30,'#5a6399');
   const g=c.createLinearGradient(650,130,940,430);g.addColorStop(0,'#4d6bff');g.addColorStop(1,'#9b5cff');rr(c,660,130,280,300,140,g);
-  rr(c,60,310,500,70,14,'#fff'); txt(c,leads[count%4][0],85,355,28,'#0b1030');
-  rr(c,60,400,500,70,14,'#fff'); txt(c,leads[count%4][1],85,445,28,'#0b1030');
+  rr(c,60,310,500,70,14,'#fff'); txt(c,leads[count%leads.length][0],85,355,28,'#0b1030');
+  rr(c,60,400,500,70,14,'#fff'); txt(c,leads[count%leads.length][1],85,445,28,'#0b1030');
   rr(c,60,510,500,100,18,pressed?'#3ecf8e':'#ffb547'); c.textAlign='center'; txt(c,pressed?'Отправлено ✓':'Оставить заявку',310,572,36,'#0b1030',800); c.textAlign='left';
 }
 function drawPhone(c){
   const g=c.createLinearGradient(0,0,500,960);g.addColorStop(0,'#223483');g.addColorStop(1,'#0e1646');rr(c,0,0,500,960,62,g);
   rr(c,165,22,170,40,20,'#03050f');
   txt(c,'Telegram',40,140,48,'#fff',800); txt(c,'бот заявок',40,182,28,'#a7b0e0');
-  if(!got){rr(c,110,480,280,70,35,'rgba(255,255,255,.09)');c.textAlign='center';txt(c,'Пока тихо…',250,526,30,'#a7b0e0');c.textAlign='left';return;}
+  if(!inbox.length){rr(c,110,480,280,70,35,'rgba(255,255,255,.09)');c.textAlign='center';txt(c,'Пока тихо…',250,526,30,'#a7b0e0');c.textAlign='left';return;}
+  const top=inbox[0];
+  if(inbox.length>1){rr(c,330,112,130,48,24,'#ffb547');c.textAlign='center';txt(c,`${inbox.length} новых`,395,145,24,'#0b1030',800);c.textAlign='left';}
   rr(c,30,250,440,370,34,'#f2f4ff');
   txt(c,'🔥 Новая заявка',60,322,36,'#0b1030',800);
-  txt(c,got[0],60,400,40,'#0b1030',800); txt(c,got[1],60,458,30,'#5a6399'); txt(c,got[2],60,522,46,'#4d6bff',800);
+  txt(c,top[0],60,400,40,'#0b1030',800); txt(c,top[1],60,458,30,'#5a6399'); txt(c,top[2],60,522,46,'#4d6bff',800);
   rr(c,60,545,190,52,14,'#0b1030');txt(c,'Ответить',102,580,26,'#fff',800);txt(c,'только что',305,580,24,'#5a6399');
+  // прежние заявки ниже, компактными сообщениями
+  inbox.slice(1,4).forEach((l,i)=>{const y=645+i*96;rr(c,30,y,440,82,24,'rgba(242,244,255,'+(.9-i*.2)+')');
+    txt(c,short(l[0]+' · '+l[1],22),56,y+50,26,'#0b1030',800);c.textAlign='right';txt(c,l[2],446,y+50,26,'#4d6bff',800);c.textAlign='left';});
 }
 function drawCrm(c){
   const g=c.createLinearGradient(0,0,800,620);g.addColorStop(0,'rgba(90,112,230,.46)');g.addColorStop(1,'rgba(22,32,96,.72)');
@@ -254,6 +265,10 @@ function drawCrm(c){
   const card=(x,y,l,col)=>{rr(c,x,y,212,130,16,col);txt(c,l[0],x+16,y+40,26,'#0b1030',800);txt(c,short(l[1],17),x+16,y+76,20,'#38406e');txt(c,l[2],x+16,y+112,26,'#0b1030',800);};
   card(294,185,['Денис Р.','Сайт-визитка','€300'],'#c9d1ff'); card(546,185,['Ольга С.','Квиз','€250'],'#a9ecd0');
   if(!got){c.setLineDash([12,9]);path2d(c,42,185,212,130,16);c.strokeStyle='rgba(255,181,71,.7)';c.stroke();c.setLineDash([]);}
+  // в «Новых» копятся прежние заявки (верхнее место занимает только что прилетевшая карточка)
+  const older=got?inbox.slice(1):inbox;
+  older.slice(0,2).forEach((l,i)=>{const y=330+i*112;rr(c,42,y,212,100,16,'#ffd9a0');txt(c,l[0],58,y+38,24,'#0b1030',800);txt(c,l[2],58,y+78,24,'#0b1030',800);});
+  if(older.length>2){c.textAlign='center';txt(c,`+${older.length-2} ещё`,148,575,22,'#c6ceff',800);c.textAlign='left';}
 }
 function drawCard(c){if(!got)return;rr(c,0,0,424,260,32,'#ffb547');txt(c,got[0],32,80,52,'#0b1030',800);txt(c,short(got[1],19),32,152,34,'#0b1030');txt(c,got[2],32,224,52,'#0b1030',800);}
 const redraws=[];
@@ -476,12 +491,12 @@ let flight=null, shake=0, drop=1;
 function send(){
   if(flight||btn.disabled) return;
   makePaths();
-  const lead=leads[count%4];pressed=true;got=null;card.visible=false;redraws.forEach(m=>m.redraw());btn.disabled=true;statusEl.textContent='Заявка летит…';
+  const lead=leads[count%leads.length];pressed=true;got=null;card.visible=false;redraws.forEach(m=>m.redraw());btn.disabled=true;statusEl.textContent='Заявка летит…';
   emit(paths[0].getPoint(0),.06,lite?8:16);lap.pulse=.7;
   flight={t0:performance.now(),dur:calm?400:1800,lead};
 }
 function land(){
-  got=flight.lead;flight=null;redraws.forEach(m=>m.redraw());
+  got=flight.lead;inbox.unshift(got);flight=null;redraws.forEach(m=>m.redraw());
   paths.forEach((p,i)=>{const end=p.getPoint(1);flashes[i].t=1;flashes[i].f.position.copy(end);flashes[i].r.position.copy(end);emit(end,.09,lite?18:45);});
   phone.pulse=crm.pulse=1;shake=calm?0:1;drop=calm?1:0;card.visible=true;
   statusEl.textContent=`${got[0]}: заявка уже в Telegram и CRM`;
@@ -983,12 +998,12 @@ const TOP=-1.55;
 
 let stageG,ringMat,podGlow,glowS,rimL,bits=[],contact,keyL,keyHome,keyI;
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
-const ns=mini('nview',[5.6,4.8],(a,s)=>{
+const ns=mini('nview',[6.2,5.2],(a,s)=>{
   if(leaving){born-=calm?1:.09;if(born<=0){born=0;leaving=false;shownN=niche;boom=true;theme();}}else born=Math.min(1,born+(calm?1:.035));
   if(!drag&&!calm)rotY+=(Math.sin(s*.45)*.55-rotY)*.02;
   const e=leaving?born*born:back(born);
   models.forEach((g,i)=>{g.visible=i===shownN;if(g.visible){g.rotation.y=rotY+(1-born)*(leaving?-2.4:2.4);g.scale.setScalar(Math.max(.001,e));g.position.y=(leaving?0:(1-Math.min(1,born*1.6))*1.4);g.userData.tick?.(s);}});
-  contact.material.opacity=Math.min(1,born)*.85;
+  contact.material.opacity=Math.min(1,born)*.32;
   if(boom&&born>.55){boom=false;bits.forEach(b=>{const an=Math.random()*Math.PI*2,m=.03+Math.random()*.05;b.burst=1;b.s.position.set(Math.cos(an)*1.6,TOP+.05,Math.sin(an)*1.6);b.v.set(Math.cos(an)*m,.02+Math.random()*.05,Math.sin(an)*m);});}
   bits.forEach((b,i)=>{if(b.burst>0){b.burst-=.022;b.v.y-=.0014;b.s.position.add(b.v);b.s.scale.setScalar(.2*Math.max(.05,b.burst));b.s.material.opacity=Math.max(0,b.burst);}
     else{const q=(s*(.05+(i%5)*.01)+i*.137)%1,an=i*2.4+s*.1,rad=1.9+(i%7)*.25;b.s.position.set(Math.cos(an)*rad,TOP+q*3.4,Math.sin(an)*rad*.6-1);b.s.scale.setScalar(.07);b.s.material.opacity=calm?0:Math.sin(q*Math.PI)*.5;}});
@@ -997,7 +1012,7 @@ const ns=mini('nview',[5.6,4.8],(a,s)=>{
   tags.forEach(t=>{const on=t.n===shownN,q=on?Math.max(0,Math.min(1,(born-.5-t.i*.15)*3)):0;t.s.visible=q>.01;t.s.material.opacity=q;
     // видимая полуширина на глубине подписи: подпись целиком в кадре и на узком окне
     const hw=a.k?(a.dist-1.2)*a.k*a.camera.aspect:9,tw=.85*(narrow?1.3:1),side=t.i?1:-1,x=side*Math.min(narrow?1.25:2.45,hw-tw-.15),y=narrow?(t.i?-2.05:2.05):(t.i?-.4:1.05);t.s.position.set(x*(.7+.3*q),y+Math.sin(s*1.5+t.i*3)*.07,1.2);t.s.scale.set(1.7*(narrow?1.3:1),.5*(narrow?1.3:1),1);});
-  const d=a.dist*(narrow?1.04:.98);a.camera.position.set(0,Math.sin(.24+tilt)*d,Math.cos(.24+tilt)*d);a.camera.lookAt(0,-.62,0);
+  const d=a.dist*(narrow?1.04:.98);a.camera.position.set(0,Math.sin(.24+tilt)*d,Math.cos(.24+tilt)*d);a.camera.lookAt(0,-.74,0);
 });
 function theme(){if(!ringMat)return;if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);keyL.intensity=keyI;keyL.color.copy(raw(0xfff4e8));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimL.color.copy(raw(0xffffff)).lerp(raw(c),.35);
   nview.style.setProperty('--nc',c);bits.forEach(b=>b.s.material.color.set(c));}
@@ -1023,21 +1038,24 @@ if(ns){
   // они рвались на лесенки. Цвет ниши даёт контровой свет и мягкое свечение фона (CSS за холстом, не обрезается краем блока)
   stageG=new THREE.Group();sc.add(stageG);
   ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,toneMapped:false}); // не рисуется, оставлен для theme()
-  {const seg=nlite?96:160,R0=2.05,rr=.07,H0=.2,prof=[[0,TOP]];
+  {const seg=nlite?96:160,R0=2.5,rr=.09,H0=.34,prof=[[0,TOP]];
    for(let i=0;i<=8;i++){const a=i/8*PI/2;prof.push([R0-rr+Math.sin(a)*rr,TOP-rr+Math.cos(a)*rr]);}
    for(let i=0;i<=8;i++){const a=PI/2+i/8*PI/2;prof.push([R0-rr+Math.sin(a)*rr,TOP-H0+rr+Math.cos(a)*rr]);}
    prof.push([0,TOP-H0]);
-   const cer=P(0x676a73,{roughness:.62,metalness:0,clearcoat:.12,clearcoatRoughness:.4,envMapIntensity:.9,sheen:.4,sheenRoughness:.6,sheenColor:L(0x8a8d96)});
+   const cer=P(0x7b7e87,{roughness:.7,metalness:0,envMapIntensity:.55}); // без бархата и лака: они светили дальнюю кромку, и верх казался чашей
    put(stageG,lathe(prof,seg),cer);
-   // микрорельеф без линий: мягкие пятна шероховатости и едва заметное зерно, низкая частота — не рябит
-   // верх светлее к центру (как сцена под софтбоксом), боковина уходит в тень к полу — без серого пятна спереди
-   detail(cer,'plinth'+(nlite?'L':''),`float side=smoothstep(${(TOP-.2).toFixed(3)},${(TOP-.01).toFixed(3)},vOP.y);
-     diffuseColor.rgb*=(.32+.68*side)*(1.08-.22*smoothstep(.6,2.05,length(vOP.xz)))*(.96+.06*vn(vOP*5.));float H=vn(vOP*60.)*.0002;`);}
+   // подиум шире наборов (R 2.5), чтобы предметы стояли на нём, а не свисали за край.
+   // Верх: светлое пятно в центре (как от софтбокса над сценой) и чуть светлее к передней кромке, передняя кромка ловит блик,
+   // дальняя приглушена (иначе верх читается как чаша), боковина уходит в тень к полу. Микрорельеф низкой частоты — не рябит
+   detail(cer,'plinth2'+(nlite?'L':''),`float side=smoothstep(${(TOP-H0).toFixed(3)},${(TOP-.01).toFixed(3)},vOP.y);
+     float pr=length(vOP.xz),lip=smoothstep(${(TOP-.1).toFixed(3)},${(TOP-.035).toFixed(3)},vOP.y)*(1.-smoothstep(${(TOP-.012).toFixed(3)},${TOP.toFixed(3)},vOP.y))*smoothstep(${R0-.15},${R0-.01},pr);
+     diffuseColor.rgb*=(.28+.72*side)*(1.02+.16*smoothstep(-1.6,1.9,vOP.z)-.08*smoothstep(${R0-.55},${R0},pr))*(.96+.06*vn(vOP*5.))*(1.+lip*.6*smoothstep(-.3,1.5,vOP.z))*(1.+step(${(TOP-.004).toFixed(3)},vOP.y)*(.3+.55*(1.-smoothstep(.2,${R0-.25},pr))))
+     *(1.-.55*smoothstep(${R0-.12},${R0-.02},pr)*smoothstep(${(TOP-.1).toFixed(3)},${(TOP-.02).toFixed(3)},vOP.y)*smoothstep(.2,-1.6,vOP.z));float H=vn(vOP*60.)*.0002;`);}
   // мягкая тень постамента на невидимом полу
   {const fs=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(.55,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
-   const floor=new THREE.Mesh(new THREE.PlaneGeometry(6.2,4.6),new THREE.MeshBasicMaterial({map:fs,transparent:true,depthWrite:false}));floor.rotation.x=-PI/2;floor.position.y=TOP-.2-.002;stageG.add(floor);}
+   const floor=new THREE.Mesh(new THREE.PlaneGeometry(7.4,5.4),new THREE.MeshBasicMaterial({map:fs,transparent:true,depthWrite:false}));floor.rotation.x=-PI/2;floor.position.y=TOP-.34-.002;stageG.add(floor);}
   const shade=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,8,.8)');g.addColorStop(.6,'rgba(0,0,8,.35)');g.addColorStop(1,'rgba(0,0,8,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}).tex;
-  contact=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.2),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
+  contact=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=TOP+.003;stageG.add(contact);
   glowS=spriteOf(0xffffff); // свечение фона теперь CSS за холстом (#nview), спрайт в сцену не добавляется
   bits=Array.from({length:nlite?14:26},()=>{const s=spriteOf(0xffffff);sc.add(s);return {s,v:V(0,0),burst:0};});
   const chrome=P(0xdfe3ea,{metalness:1,roughness:.12}),rubber=c=>P(c,{roughness:.62,clearcoat:.25,clearcoatRoughness:.5});
@@ -1417,11 +1435,15 @@ if(ns){
         // пилот вау-детализации: мяч-герой крупно, за ним кодовая ракетка того же уровня; модели из Blender скрыты
         ['sport_static','sport_ball','sport_racket'].forEach(n=>{const o=r.getObjectByName(n);if(o)o.visible=false;});
         const hb=heroBall();sport.add(hb.ball);const hr=heroRacket();sport.add(hr.racket);
+        // мягкие тени-пятна на подиуме под мячом и ракеткой: без них парящие предметы кажутся стоящими рядом с подиумом, а не над ним
+        const blob=(w,d,op)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:op}));m.rotation.x=-PI/2;m.position.y=TOP+.005;sport.add(m);return m;};
+        const ballSh=blob(1.7,1.7,.6),rkSh=blob(2.6,1.3,.32);rkSh.position.x=.5;rkSh.position.z=-.75;rkSh.rotation.z=.5;
         const el=ns.r.domElement,ptr=new THREE.Vector2();let over=false,px=0,py=0;
         el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height*2-1));over=true;
           if(drag){hb.spin.y+=(e.clientX-px)*.02;hb.spin.x+=(e.clientY-py)*.02;hb.spin.clampLength(0,10);}px=e.clientX;py=e.clientY;});
         el.addEventListener('pointerleave',()=>over=false);
-        return s=>{const p=over&&shownN===0?ptr:null;hb.update(s,p);hr.update(s,p);};},
+        return s=>{const p=over&&shownN===0?ptr:null;hb.update(s,p);hr.update(s,p);
+          const h=hb.ball.position.y-TOP;ballSh.position.x=hb.ball.position.x;ballSh.position.z=hb.ball.position.z;ballSh.scale.setScalar(.75+h*.22);ballSh.material.opacity=Math.max(.2,.95-h*.4);};},
       r=>{// вау-детализация клиники: хром с токарными кольцами, матовая резина, толстое янтарное стекло, этикетка, фарфор, живой пульс
         const mats=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
         const K=1.15;r.scale.setScalar(K);r.position.y=TOP*(1-K);
