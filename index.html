@@ -127,6 +127,16 @@ body{overflow-x:clip}
 .info{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:130px}
 h3{font:600 20px var(--display);margin:0}
 #orb{width:100%;max-width:760px;height:340px;position:relative;touch-action:pan-y}
+/* сравнение «живая 3D / пререндер» (концепт, 4 декабря 2026) */
+.real{max-width:1180px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rgrid figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.rbox{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b0c0f}
+.rbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rbox .tag{position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(10,11,15,.72);color:var(--ink);border:1px solid var(--line)}
+.rgrid figcaption{font-size:14px;color:var(--mute);line-height:1.5}
+.rgrid figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+@media (max-width:700px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 16px 72px}
 </style>
 <main>
@@ -177,6 +187,15 @@ h3{font:600 20px var(--display);margin:0}
     <textarea id="msg" readonly aria-label="Текст заявки"></textarea>
     <div class="actions"><a class="cta" id="tg" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Отправить в Telegram</a><button type="button" id="copy">Скопировать текст</button></div>
     <p>Telegram: @yaroslav_primeson</p>
+  </div>
+</section>
+<section id="real" class="real" aria-label="Сравнение: живая 3D и пререндер">
+  <div class="mhead"><h2>Живая 3D или фотореализм</h2><p>Концепт для сравнения. Один и тот же ресторан: «Сейчас» — сцена, которая работает в браузере, «Концепт» — пререндер в Blender Cycles.</p></div>
+  <div class="rgrid">
+    <figure><div class="rbox"><video data-src="media/niche-2.mp4?v=20261204c" poster="media/niche-2.jpg?v=20261204c" muted loop playsinline preload="none" aria-label="Ресторан, живая 3D"></video><span class="tag">Сейчас</span></div>
+      <figcaption><b>Живая 3D в браузере</b>Крутится мышью и пальцем, реагирует на курсор. Свет и материалы упрощены, поэтому выглядит игрушечнее.</figcaption></figure>
+    <figure><div class="rbox"><video data-src="media/real-food.mp4" poster="media/real-food.jpg" muted loop playsinline preload="none" aria-label="Ресторан, пререндер"></video><span class="tag">Концепт</span></div>
+      <figcaption><b>Пререндер, Blender Cycles</b>Настоящий свет: преломление в бокалах, вино поглощает свет, отражения в серебре, глубина резкости. Это видео: крутить нельзя, файл тяжелее.</figcaption></figure>
   </div>
 </section>
 <section id="end" class="end">
@@ -1747,4 +1766,10 @@ if(os){
   ['pointerleave','pointercancel','pointerup'].forEach(n=>el.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse')ptr.set(9,9);}));
 }
 })();
+</script>
+<script>
+// сравнение «живая 3D / пререндер»: видео грузятся при подходе к блоку и играют, только пока видны; при «уменьшить движение» стоят на заглушке
+(()=>{const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#real video').forEach(v=>new IntersectionObserver(e=>{const on=e[0].isIntersecting;
+    if(on&&!v.src){v.src=v.dataset.src;v.preload='auto';}if(on&&!calm)v.play().catch(()=>{});else v.pause();},{rootMargin:'200px 0px'}).observe(v));})();
 </script>
