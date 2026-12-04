@@ -120,6 +120,12 @@ body{overflow-x:clip}
 #nview canvas{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 78%,transparent)} /* свет пола затухает к низу блока, без среза */
 @media (max-width:600px){.view{height:440px}}
 .view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;--m:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
+/* ресторан: пререндер 360° поверх сцены ниш, квадрат по высоте блока; на компьютере смещён вправо, как 3D-сцена */
+#nview .turn{position:absolute;top:-6%;height:112%;aspect-ratio:1;left:50%;transform:translateX(calc(-50% + var(--tsh,0px)));z-index:1;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;touch-action:pan-y;cursor:grab}
+#nview .turn.on{opacity:1;visibility:visible;transition:opacity .5s .25s}
+#nview .turn canvas{width:100%;height:100%;display:block;-webkit-mask-image:none;mask-image:none}
+@media (min-width:900px){#nview .turn{--tsh:min(90px,6vw)}}
+@media (max-width:700px){#nview .turn{top:12%;height:86%}} /* телефон: подиум целиком в ширине экрана и ниже уведомлений */
 .live3d{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(10,11,15,.7);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:8px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--line);font-size:14px;padding:10px 16px}
@@ -127,16 +133,6 @@ body{overflow-x:clip}
 .info{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:130px}
 h3{font:600 20px var(--display);margin:0}
 #orb{width:100%;max-width:760px;height:340px;position:relative;touch-action:pan-y}
-/* сравнение «живая 3D / пререндер» (концепт, 4 декабря 2026) */
-.real{max-width:1180px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:24px}
-.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.rgrid figure{margin:0;display:flex;flex-direction:column;gap:12px}
-.rbox{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b0c0f}
-.rbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.rbox .tag{position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(10,11,15,.72);color:var(--ink);border:1px solid var(--line)}
-.rgrid figcaption{font-size:14px;color:var(--mute);line-height:1.5}
-.rgrid figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-@media (max-width:700px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 16px 72px}
 </style>
 <main>
@@ -187,15 +183,6 @@ h3{font:600 20px var(--display);margin:0}
     <textarea id="msg" readonly aria-label="Текст заявки"></textarea>
     <div class="actions"><a class="cta" id="tg" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Отправить в Telegram</a><button type="button" id="copy">Скопировать текст</button></div>
     <p>Telegram: @yaroslav_primeson</p>
-  </div>
-</section>
-<section id="real" class="real" aria-label="Сравнение: живая 3D и пререндер">
-  <div class="mhead"><h2>Живая 3D или фотореализм</h2><p>Концепт для сравнения. Один и тот же ресторан: «Сейчас» — сцена, которая работает в браузере, «Концепт» — пререндер в Blender Cycles.</p></div>
-  <div class="rgrid">
-    <figure><div class="rbox"><video data-src="media/niche-2.mp4?v=20261204c" poster="media/niche-2.jpg?v=20261204c" muted loop playsinline preload="none" aria-label="Ресторан, живая 3D"></video><span class="tag">Сейчас</span></div>
-      <figcaption><b>Живая 3D в браузере</b>Крутится мышью и пальцем, реагирует на курсор. Свет и материалы упрощены, поэтому выглядит игрушечнее.</figcaption></figure>
-    <figure><div class="rbox"><video data-src="media/real-food.mp4" poster="media/real-food.jpg" muted loop playsinline preload="none" aria-label="Ресторан, пререндер"></video><span class="tag">Концепт</span></div>
-      <figcaption><b>Пререндер, Blender Cycles</b>Настоящий свет: преломление в бокалах, вино поглощает свет, отражения в серебре, глубина резкости. Это видео: крутить нельзя, файл тяжелее.</figcaption></figure>
   </div>
 </section>
 <section id="end" class="end">
@@ -1130,6 +1117,41 @@ const MOOD=[{exp:.86,key:0xf6f8ff,ki:1.35,fill:.26,rim:.5},{exp:.9,key:0xf2f6ff,
 let swing=0,swDir=1;
 let niche=0,shownN=0,born=0,leaving=false,rotY=.3,tilt=0,drag=null,boom=false;
 const nview=document.getElementById('nview');
+// ресторан: пререндер Blender Cycles (tools/realism/food_turntable.py), 72 угла × 3 положения клоша (закрыт, наполовину, открыт).
+// Перетаскивание крутит набор, без касания он покачивается; наведение (на телефоне тап) или сам раз в 8 с поднимает клош.
+// Кадры (~37 КБ на компьютере, ~25 КБ на телефоне) грузятся по частям, по 6 за раз: при подходе к блоку только углы
+// покачивания (±30°) закрытого клоша, когда выбран ресторан — они же открытого и наполовину, весь круг — с первого
+// перетаскивания. На телефоне кадры 720 px, на компьютере 960 px.
+const foodTurn=(()=>{const A=72,S=3,TAU=Math.PI*2,mob=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches,dir=`media/food360/${mob?'m':'d'}/`;
+  const wrap=document.createElement('div');wrap.className='turn';wrap.setAttribute('aria-hidden','true');const cv=document.createElement('canvas');wrap.append(cv);nview.append(wrap);
+  const x=cv.getContext('2d'),img=[],ok=new Uint8Array(A*S),queue=[];let active=0,on=false,vis=false,raf=0;
+  const pump=()=>{while(active<6&&queue.length){const k=queue.shift();if(img[k])continue;active++;const im=new Image();img[k]=im;im.decoding='async';
+    im.onload=()=>{ok[k]=1;active--;pump();};im.onerror=()=>{active--;pump();};im.src=dir+String(k).padStart(3,'0')+'.webp';}};
+  const want=(s,from,to,step=1)=>{for(let i=from;i<=to;i+=step)queue.push(s*A+((i%A)+A)%A);pump();};
+  const prefetch=()=>{want(0,-6,6,3);want(0,-6,6);},sway=()=>{want(2,-6,6,3);want(1,-6,6,3);want(2,-6,6);want(1,-6,6);};
+  let whole=false;const all=()=>{if(whole)return;whole=true;want(0,0,A-1,4);want(0,0,A-1);want(2,0,A-1,4);want(2,0,A-1);want(1,0,A-1);};
+  const near=(s,i)=>{for(let d=0;d<=A/2;d++){for(const j of d?[i+d,i-d]:[i]){const k=s*A+((j%A)+A)%A;if(ok[k])return img[k];}}return null;};
+  let ang=0,vel=0,drag=null,lastInt=-1e9,open=calm?1:0,hover=false,tapOpen=false,t0=performance.now();
+  cv.addEventListener('pointerdown',e=>{all();drag={x:e.clientX,moved:0};cv.setPointerCapture(e.pointerId);lastInt=performance.now();});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);vel=dx*.012;ang+=vel;lastInt=performance.now();});
+  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{if(drag&&drag.moved<6&&n==='pointerup'&&e.pointerType!=='mouse')tapOpen=!tapOpen;drag=null;lastInt=performance.now();}));
+  cv.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true;});cv.addEventListener('pointerleave',()=>hover=false);
+  const fit=()=>{const w=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2));if(w&&cv.width!==w){cv.width=cv.height=w;}};
+  const draw=(im,a)=>{if(!im)return;x.globalAlpha=a;x.drawImage(im,0,0,cv.width,cv.height);};
+  const loop=now=>{raf=0;if(!on||!vis){loop.l=0;return;}fit();const s=(now-t0)/1000,idle=now-lastInt;
+    if(!drag){if(idle<2500){ang+=vel;vel*=.93;}else if(!calm){let d=Math.sin(s*.45)*.55-ang;d-=Math.round(d/TAU)*TAU;ang+=d*.02;}}
+    const ph=(s%8)/8,auto=Math.min(1,Math.max(0,Math.min((ph-.38)*8,(.86-ph)*8))),goal=calm||hover||tapOpen?1:(idle<6000?0:auto);
+    // клош меняет положение быстро и равномерно (~0,45 с): кадры между положениями смешиваются, и чем короче переход, тем незаметнее двоение
+    const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;open=calm?goal:open+Math.sign(goal-open)*Math.min(Math.abs(goal-open),dt/.45);
+    const i=((Math.round(ang/TAU*A)%A)+A)%A,p=open*(S-1),s0=Math.min(S-2,Math.floor(p)),f=p-s0;
+    x.clearRect(0,0,cv.width,cv.height);const A0=near(s0,i)||near(0,i),A1=near(s0+1,i);
+    // на крайних положениях один кадр; между ними смешивание сложением (lighter): с прозрачным фоном это точная смесь двух кадров
+    if(f<.01||!A1)draw(A0,1);else if(f>.99)draw(A1,1);else{draw(A0,1-f);x.globalCompositeOperation='lighter';draw(A1,f);x.globalCompositeOperation='source-over';}x.globalAlpha=1;
+    raf=requestAnimationFrame(loop);};
+  const kick=()=>{if(on&&vis&&!raf)raf=requestAnimationFrame(loop);};
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick();}).observe(nview);
+  new IntersectionObserver(e=>{if(e[0].isIntersecting)prefetch();},{rootMargin:'800px 0px'}).observe(nview);
+  return {show(v){on=v;wrap.classList.toggle('on',v);if(v){prefetch();sway();ang=0;vel=0;tapOpen=false;}kick();}};})();
 // телефон: видео выбранной ниши в цикле (media/niche-N.mp4, сняты из этой же сцены), живая 3D по кнопке;
 // компьютер: 3D создаётся при подходе к блоку
 let nStarted=false,nVideo=null;const startNiches=()=>{if(nStarted)return;nStarted=true;initNiches();};
@@ -1137,8 +1159,8 @@ if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').mat
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   const b=document.createElement('button');b.type='button';b.className='live3d';b.textContent='Покрутить в 3D';
   nview.append(v,b);let near=false;
-  nVideo={set(){v.poster=`media/niche-${niche}.jpg?v=20261204c`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204c`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
-  window.near3D(nview,()=>{near=true;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
+  nVideo={set(){const r=niche===2;v.style.visibility=b.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204c`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204c`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  window.near3D(nview,()=>{near=true;if(niche===2)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   b.addEventListener('click',()=>{v.remove();b.remove();nVideo=null;startNiches();});
   nVideo.set();
 }else window.near3D(nview,startNiches);
@@ -1169,7 +1191,7 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   if(!drag&&!calm)rotY+=(Math.sin(s*.45)*.55-rotY)*.02;
   const e=leaving?born*born:back(born);
   models.forEach((g,i)=>{g.visible=i===shownN;if(g.visible){g.rotation.y=rotY+(1-born)*(leaving?-2.4:2.4);g.scale.setScalar(Math.max(.001,e));g.position.y=(leaving?0:(1-Math.min(1,born*1.6))*1.4);g.userData.tick?.(s);}});
-  contact.material.opacity=Math.min(1,born)*.32;
+  stageG.visible=shownN!==2;contact.material.opacity=Math.min(1,born)*.32;
   if(boom&&born>.55){boom=false;bits.forEach(b=>{const an=Math.random()*Math.PI*2,m=.03+Math.random()*.05;b.burst=1;b.s.position.set(Math.cos(an)*1.6,TOP+.05,Math.sin(an)*1.6);b.v.set(Math.cos(an)*m,.02+Math.random()*.05,Math.sin(an)*m);});}
   bits.forEach((b,i)=>{if(b.burst>0){b.burst-=.022;b.v.y-=.0014;b.s.position.add(b.v);b.s.scale.setScalar(.2*Math.max(.05,b.burst));b.s.material.opacity=Math.max(0,b.burst);}
     else{const q=(s*(.05+(i%5)*.01)+i*.137)%1,an=i*2.4+s*.1,rad=1.9+(i%7)*.25;b.s.position.set(Math.cos(an)*rad,TOP+q*3.4,Math.sin(an)*rad*.6-1);b.s.scale.setScalar(.07);b.s.material.opacity=calm?0:Math.sin(q*Math.PI)*.5;}});
@@ -1288,14 +1310,8 @@ if(ns){
   ecgT.tex.wrapS=THREE.RepeatWrapping;const ecg=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.34),new THREE.MeshBasicMaterial({map:ecgT.tex,transparent:true,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));ecg.position.set(0,.07,.01);card.add(ecg);
   med.userData.tick=s=>{ecgT.tex.offset.x=calm?0:s*.35;const th=Math.pow(Math.max(0,Math.sin(s*2.62)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.02);};
 
-  /* ресторан (fine dining): лаковая тарелка с золотым кантом, серебряный клош, вино, бокал. Запасная кодовая версия, основная из Blender */
-  const food=new THREE.Group(),silverM=P(0xe9ebef,{metalness:1,roughness:.07}),goldM=P(0xd4b06a,{metalness:1,roughness:.25});
-  put(food,lathe([[0,TOP],[.92,TOP],[.965,TOP+.03],[.93,TOP+.05],[0,TOP+.045]]),P(0x0c0c0f,{roughness:.14,clearcoat:1,clearcoatRoughness:.03}),-.3,0,.3);
-  put(food,lathe([[0,TOP+.045],[.45,TOP+.075],[.7,TOP+.13],[.62,TOP+.125],[.44,TOP+.09],[0,TOP+.085]]),P(0xf7f6f2,{roughness:.12,clearcoat:.8}),-.3,0,.3);
-  put(food,lathe([[.58,TOP+.12],[.56,TOP+.24],[.45,TOP+.47],[.22,TOP+.62],[0,TOP+.65]]),silverM,-.3,0,.3);
-  put(food,lathe([[0,TOP],[.265,TOP],[.265,TOP+1.05],[.125,TOP+1.52],[.105,TOP+1.95],[0,TOP+1.95]]),P(0x0b1510,{roughness:.05,clearcoat:1}),0.95,0,-.8);
-  put(food,lathe([[0,TOP],[.24,TOP],[.022,TOP+.06],[.022,TOP+.5],[.25,TOP+.72],[.29,TOP+.95],[.27,TOP+1.08]]),P(0xffffff,{roughness:.05,transparent:true,opacity:.25,depthWrite:false}),1.15,0,.45);
-  food.userData.tick=()=>{};
+  /* ресторан: показывает пререндер 360° (просмотрщик foodTurn ниже), в 3D-сцене группа пустая */
+  const food=new THREE.Group();food.userData.tick=()=>{};
 
   /* услуги: архитектурный макет дома с подсветкой, бассейном и гаечным ключом */
   const home=new THREE.Group(),G0=TOP+.08;
@@ -1596,59 +1612,7 @@ if(ns){
           phase+=calm?0:dt*.35*rate;ecgT.tex.offset.x=phase;
           const th=Math.pow(Math.max(0,Math.sin(phase*7.5)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.03);
           const bpm=Math.round(72*(1+energy*.9));if(bpm!==cardBpm&&s-painted>.25){cardBpm=bpm;cardBg.paint();painted=s;}};},
-      r=>{// fine dining: клош сам приподнимается раз в 8 с (и при наведении курсора) и показывает карточку брони; свеча мерцает
-        const K=1.25;r.scale.setScalar(K);r.position.y=TOP*(1-K);
-        const byObj=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
-        if(!nlite){
-          // серебро и золото: полировка с микроцарапинами, лак подстановочной тарелки, хрусталь, рубиновое вино
-          byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;detail(o.material,'silver',`float scr=vn(vOP*vec3(600.,40.,600.));diffuseColor.rgb*=.97+.03*scr;float H=scr*.00008;`);});
-          byObj('food_table','lacquer').forEach(o=>{o.material.envMapIntensity=1.6;});
-          byObj('food_table','porcelain').forEach(o=>detail(o.material,'porc2',`float H=fbm(vOP*4.)*.003;`));
-          // хрусталь: тонкая стенка, чистый блик по кромке
-          byObj('food_glass').forEach(o=>{const m=o.material;m.thickness=.015;m.roughness=0;m.ior=1.52;m.envMapIntensity=2.4;m.specularIntensity=1;m.attenuationColor.set(0xeef6ff);m.attenuationDistance=2;});
-          byObj('food_wine').forEach(o=>{const m=o.material;m.color.set(0x5c0a18);m.roughness=.03;m.clearcoat=1;m.envMapIntensity=1.8;});
-          // бутылка: толстое тёмно-зелёное стекло, на краях и плечах просвечивает зелёным
-          byObj('food_bottle','bottleglass').forEach(o=>{const m=o.material;m.color.set(0xd6e6cf);m.transmission=1;m.thickness=.6;m.attenuationColor.set(0x16320f);m.attenuationDistance=.14;m.ior=1.5;m.roughness=.03;m.envMapIntensity=2.4;});
-          byObj('food_bottle','gold').forEach(o=>{o.material.roughness=.2;o.material.envMapIntensity=2.6;});}
-        if(nlite)byObj('food_cloche','silver').concat(byObj('food_table','silver')).forEach(o=>{o.material.envMapIntensity=3.4;o.material.roughness=.16;});
-        // этикетка вина: бумага с волокнами, двойная золотая рамка и монограмма (золото металлическое через карту металличности).
-        // Развёртка цилиндра 1,72 × 0,5: этикетка занимает переднюю треть, остальное прозрачно (alphaTest)
-        const LW=2048,LH=512,SXl=1.165,lx0=LW/2-330*SXl,lw=660*SXl;
-        const labelArt=(x,gold)=>{x.save();x.translate(LW/2,0);x.scale(SXl,1);const G=gold?'#fff':'#c9a45c',ink=gold?'#000':'#1a1410';
-          const frame=(i,lw_)=>{x.strokeStyle=G;x.lineWidth=lw_;x.strokeRect(-330+i,i,660-2*i,LH-2*i);};frame(20,5);frame(32,1.5);
-          x.beginPath();x.arc(0,118,44,0,7);x.lineWidth=3;x.strokeStyle=G;x.stroke();x.beginPath();x.arc(0,118,36,0,7);x.lineWidth=1;x.stroke();
-          x.textAlign='center';x.fillStyle=G;x.font='700 34px Unbounded, Manrope, sans-serif';x.fillText('СУ',0,131);
-          x.fillStyle=gold?'#000':ink;x.font='600 40px Unbounded, Manrope, sans-serif';x.fillText('Стол у окна',0,244);
-          x.fillStyle=G;x.fillRect(-120,276,240,2);
-          x.fillStyle=gold?'#000':'#7a2230';x.font='700 26px Manrope, sans-serif';x.fillText('Г Р А Н   Р Е З Е Р В',0,330);
-          x.fillStyle=gold?'#000':'#5c5244';x.font='600 24px Manrope, sans-serif';x.fillText('Красное сухое',0,378);x.font='600 20px Manrope, sans-serif';x.fillText('750 мл',0,440);x.restore();};
-        const lab=canvasTex(LW,LH,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#efe6d2';x.fillRect(lx0,0,lw,h);
-          for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.5?'rgba(120,96,60,.06)':'rgba(255,255,255,.18)';x.fillRect(lx0+Math.random()*lw,Math.random()*h,1+Math.random()*7,1);}
-          labelArt(x,false);});
-        const labM=canvasTex(LW,LH,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);labelArt(x,true);},false);
-        byObj('food_bottle','label').forEach(o=>{const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);
-          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-.95,p.getZ(i)+.8)/(Math.PI*2)+.5;uv[i*2+1]=(p.getY(i)-(TOP+.3))/.5;}
-          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,metalnessMap:labM.tex,metalness:.55,roughness:.38,alphaTest:.5,envMapIntensity:1.6});});
-        // карточка брони под клошем: «домик» на тарелке, светится, когда клош поднят
-        const card=canvasTex(512,320,(x,w,h)=>{x.fillStyle='#0d0d10';x.fillRect(0,0,w,h);x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(14,14,w-28,h-28);
-          x.textAlign='center';x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('СТОЛ У ОКНА',w/2,78);
-          x.fillStyle='#fff';x.font='700 92px Unbounded, Manrope, sans-serif';x.fillText('19:30',w/2,190);x.fillStyle='#d9b46a';x.font='600 26px Manrope, sans-serif';x.fillText('Бронь подтверждена',w/2,254);});
-        if(document.fonts)Promise.all(['600 34px Unbounded','700 92px Unbounded'].map(f=>document.fonts.load(f,'Стол 19:30'))).then(()=>{lab.paint();labM.paint();card.paint();},()=>{});
-        const tent=new THREE.Group();tent.position.set(-.3,TOP+.088,.3);r.add(tent);
-        const cardM=new THREE.MeshStandardMaterial({map:card.tex,emissiveMap:card.tex,emissive:0xffffff,emissiveIntensity:0,roughness:.45});
-        const front=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),cardM);front.geometry.translate(0,.195,0);front.position.z=.06;front.rotation.x=-.28;
-        const backC=new THREE.Mesh(new THREE.PlaneGeometry(.62,.39),new THREE.MeshStandardMaterial({color:0x0d0d10,roughness:.5}));backC.geometry.translate(0,.195,0);backC.position.z=-.06;backC.rotation.set(.28,PI,0);
-        front.castShadow=backC.castShadow=!nlite;tent.add(front,backC);
-        // пламя свечи: два спрайта (ореол и ядро) и тёплый свет на компьютере
-        const wick=new THREE.Vector3(-1.3,TOP+.862,-.75),halo=spriteOf(0xff9a3c),core=spriteOf(0xfff1c8);halo.position.copy(wick).y+=.06;core.position.copy(wick).y+=.05;r.add(halo,core);
-        const candleL=nlite?null:new THREE.PointLight(raw(0xffa04a),0,2.2,2);if(candleL){candleL.position.copy(wick).y+=.12;r.add(candleL);}
-        const clo=r.getObjectByName('food_cloche'),cy0=clo.position.y,cz0=clo.position.z,el=ns.r.domElement;let over=false,o=calm?1:0;
-        el.addEventListener('pointermove',()=>over=true);el.addEventListener('pointerleave',()=>over=false);
-        return s=>{const ph=(s%8)/8,auto=Math.min(1,Math.max(0,Math.min((ph-.38)*8,(.86-ph)*8))),want=calm||(over&&shownN===2)?1:auto;
-          o+=(want-o)*(calm?1:.05);const e=o*o*(3-2*o);
-          clo.position.y=cy0+e*.6;clo.position.z=cz0-e*.14;clo.rotation.x=-e*.34;cardM.emissiveIntensity=.08+e*.5;
-          const f=calm?1:.85+.1*Math.sin(s*13)+.06*Math.sin(s*29+1.3);halo.scale.set(.42*f,.6*f,1);core.scale.set(.08*f,.17*f,1);halo.material.opacity=.6*f;core.material.opacity=.95;
-          if(candleL)candleL.intensity=1.6*f;};},
+      null, // ресторан: пререндер 360°, .glb не грузится
       r=>{// вау-детализация услуг: материалы архитектурного макета и «солнечный анализ» от курсора
         const tr=[0,1,2].map(i=>r.getObjectByName('home_tree'+i)),warmM=[],byMat=k=>{const a=[];r.traverse(o=>{if(o.isMesh&&o.material.name.split('.')[0]===k)a.push(o.material);});return a;};
         r.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('warmlight'))warmM.push([o.material,o.material.emissiveIntensity]);});
@@ -1682,7 +1646,7 @@ if(ns){
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
     const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204c',g=>ok(prep(g.scene)),undefined,no));
-    const loadNiche=k=>{if(done.has(k))return Promise.resolve();done.add(k);
+    const loadNiche=k=>{if(done.has(k)||k===2)return Promise.resolve();done.add(k);
       return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);});};
     // подиум теперь кодовый (алюминиевый диск выше), media/niche-podium.glb больше не грузится
     const start=async()=>{try{await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
@@ -1697,7 +1661,7 @@ if(ns){
   ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>drag=null));
 }
 }
-function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();swing=1;swDir=-swDir;notesFor(i);}press(document.getElementById('ntabs'),i);document.querySelector('.nstage').style.setProperty('--nc',NICHES[i][2]);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
+function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();foodTurn.show(i===2);swing=1;swDir=-swDir;notesFor(i);}press(document.getElementById('ntabs'),i);document.querySelector('.nstage').style.setProperty('--nc',NICHES[i][2]);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
 // уведомления-карточки: при выборе ниши прилетают две, потом раз в несколько секунд следующая; новые сверху, старые сдвигаются вниз,
 // больше трёх — нижняя уходит. Пока блок не на экране, новые не прилетают. При «уменьшить движение» две карточки без анимации.
 const notesEl=document.getElementById('notes');let noteK=0,noteN=-1,noteTimer=0,notesOn=false;
@@ -1766,10 +1730,4 @@ if(os){
   ['pointerleave','pointercancel','pointerup'].forEach(n=>el.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse')ptr.set(9,9);}));
 }
 })();
-</script>
-<script>
-// сравнение «живая 3D / пререндер»: видео грузятся при подходе к блоку и играют, только пока видны; при «уменьшить движение» стоят на заглушке
-(()=>{const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('#real video').forEach(v=>new IntersectionObserver(e=>{const on=e[0].isIntersecting;
-    if(on&&!v.src){v.src=v.dataset.src;v.preload='auto';}if(on&&!calm)v.play().catch(()=>{});else v.pause();},{rootMargin:'200px 0px'}).observe(v));})();
 </script>
