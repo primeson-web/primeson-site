@@ -1098,7 +1098,9 @@ function mini(id,fit,frame){
   let awake=true;
   const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||!awake)return;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     const k=Math.tan(camera.fov*Math.PI/360);api.k=k;api.dist=Math.max(fit[1]/2/k,fit[0]/2/(k*camera.aspect))+.6;};
-  new ResizeObserver(size).observe(el);
+  // размер сразу при создании: ResizeObserver срабатывает с задержкой, и первые кадры рисовались в холст по умолчанию (300×150),
+  // растянутый на блок, — модель казалась расплющенной и приближенной (так и попало в видео для телефонов)
+  size();new ResizeObserver(size).observe(el);
   window.near3D(el,()=>{if(awake)return;awake=true;size();},()=>{awake=false;r.setSize(1,1,false);});
   let vis=false,raf=0;
   // автокачество: разрешение по ступеням от того, что выставила сцена
@@ -1207,7 +1209,7 @@ if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').mat
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   const b=document.createElement('button');b.type='button';b.className='live3d';b.textContent='Покрутить в 3D';
   nview.append(v,b);let near=false;
-  nVideo={set(){const r=niche===2;v.style.visibility=b.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204c`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204c`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  nVideo={set(){const r=niche===2;v.style.visibility=b.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204d`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204d`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
   window.near3D(nview,()=>{near=true;if(niche===2)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   b.addEventListener('click',()=>{v.remove();b.remove();nVideo=null;startNiches();});
   nVideo.set();
@@ -1600,7 +1602,7 @@ if(ns){
           room.intensity=night*6;sc.environmentIntensity=.28+.72*d; // к вечеру студия темнеет
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
-    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204c',g=>ok(prep(g.scene)),undefined,no));
+    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204d',g=>ok(prep(g.scene)),undefined,no));
     const loadNiche=k=>{if(done.has(k)||k===0||k===2)return Promise.resolve();done.add(k);
       // модель появляется, когда загрузилась: если ниша уже на экране, она заново «вырастает» на подиуме
       return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);if(shownN===k&&!leaving){born=0;boom=true;}});};
