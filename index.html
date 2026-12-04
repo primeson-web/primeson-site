@@ -91,10 +91,33 @@ border:1px solid transparent;background:linear-gradient(#131419,#131419) padding
 .sum button{background:transparent;color:var(--ink);border-color:var(--line)}
 @media (max-width:820px){.maker{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "form" "sum";overflow-x:clip}#mstage{min-height:300px;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;margin-inline:calc(50% - 50vw);background:linear-gradient(#18191f 0 calc(100% - 32px),rgba(24,25,31,0))}}
 .show{max-width:1100px;margin:0 auto;padding-block:64px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.view{position:relative;isolation:isolate;width:100%;height:500px;touch-action:pan-y;cursor:grab;--nc:#cdf24a}
+/* В.2: сцена ниш на всю ширину окна, текст и уведомления встроены в композицию поверх неё */
+body{overflow-x:clip}
+.nstage{position:relative;width:100vw;margin-inline:calc(50% - 50vw);overflow-x:clip;--nc:#cdf24a}
+.ncopy{display:flex;flex-direction:column;align-items:center;gap:16px}
+.notes{position:absolute;z-index:1;pointer-events:none;display:flex;flex-direction:column;gap:10px;top:18px;right:max(16px,calc(50vw - 550px));width:300px}
+.note{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-align:left;color:var(--ink);font-size:13px;line-height:1.3;
+  background:rgba(26,28,35,.74);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);animation:noteIn .75s cubic-bezier(.2,1.35,.35,1) backwards;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.note i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--nc);display:grid;place-items:center}
+.note i svg{width:18px;height:18px}
+.note b{display:block;font-size:14px;font-weight:800}
+.note small{display:block;color:var(--mute);font-size:12px}
+.note em{margin-left:auto;align-self:flex-start;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}
+.note:nth-child(2){opacity:.82}.note:nth-child(3){opacity:.55}
+.note.out{animation:noteOut .4s ease forwards}
+@keyframes noteIn{from{opacity:0;transform:translateX(70px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes noteOut{to{opacity:0;transform:translateY(12px) scale(.94)}}
+@media (min-width:900px){.ncopy{position:absolute;z-index:1;left:max(24px,calc(50vw - 550px));top:50%;transform:translateY(-50%);width:290px;align-items:flex-start;text-align:left}
+  .ncopy .info{align-items:flex-start;min-height:0}.ncopy h3{font-size:26px;line-height:1.2}}
+@media (max-width:899px){.notes{top:8px;right:10px;width:min(215px,58vw);gap:6px}.note{padding:7px 10px;gap:8px;font-size:11px;border-radius:12px}.note i{width:26px;height:26px;border-radius:8px}.note i svg{width:14px;height:14px}.note b{font-size:12px}.note small:first-child,.note em{display:none}.note:nth-child(n+3){display:none}.ncopy{margin-top:16px}}
+@media (prefers-reduced-motion:reduce){.note,.note.out{animation:none;transition:none}}
+.view{position:relative;isolation:isolate;width:100%;height:500px;touch-action:pan-y;cursor:grab}
 /* свечение цвета ниши: слой выше и ниже блока, гаснет до края слоя, поэтому края не видно */
 .view::before{content:"";position:absolute;inset:-160px 0;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 15%,transparent),transparent)}
-@media (max-width:600px){.view{height:390px}}
+@media (min-width:900px){.view{height:580px}}
+.view canvas{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)} /* пар и ракетка растворяются у верхнего края, без среза */
+@media (max-width:600px){.view{height:440px}}
 .view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;--m:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
 .live3d{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(10,11,15,.7);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:8px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -133,9 +156,11 @@ h3{font:600 20px var(--display);margin:0}
   <h2>Узнайте свой бизнес</h2>
   <p>Выберите сферу. Модель можно крутить мышью или пальцем.</p>
   <div class="tabs" id="ntabs"><button type="button" aria-pressed="true">Спорт</button><button type="button" aria-pressed="false">Клиника</button><button type="button" aria-pressed="false">Ресторан</button><button type="button" aria-pressed="false">Услуги</button></div>
-  <div id="nview" class="view" role="img" aria-label="3D-модель выбранной сферы"></div>
-  <div class="info" aria-live="polite"><h3 id="ntitle"></h3><p id="ntext"></p></div>
-  <button type="button" id="ngo">Собрать такой сайт</button>
+  <div class="nstage">
+    <div id="nview" class="view" role="img" aria-label="3D-модель выбранной сферы"></div>
+    <div class="notes" id="notes" aria-hidden="true"></div>
+    <div class="ncopy"><div class="info" aria-live="polite"><h3 id="ntitle"></h3><p id="ntext"></p></div><button type="button" id="ngo">Собрать такой сайт</button></div>
+  </div>
 </section>
 <section id="maker" class="maker" aria-label="Конструктор сайта">
   <div class="mhead"><h2>Соберите свой сайт</h2><p>Ответьте на три вопроса. Макет и ориентировочная цена меняются сразу.</p></div>
@@ -1074,10 +1099,15 @@ const press=(wrap,i)=>[...wrap.children].forEach((b,j)=>b.setAttribute('aria-pre
 
 /* ---------- Демо по нишам ---------- */
 const NICHES=[
-['Сайт для спортклуба','Расписание, запись на тренировку и регистрация на турниры с заявкой в Telegram.','#cdf24a',['Запись на 18:00','Турнир в субботу']],
-['Сайт для клиники','Услуги и врачи, выбор времени приёма и заявки сразу в CRM.','#3ecf8e',['Приём в 10:30','Новый пациент']],
-['Сайт для ресторана','Меню, бронь стола и банкетные заявки без звонков.','#ffb547',['Стол на двоих','Банкет, 20 гостей']],
-['Сайт для компании услуг','Примеры работ, расчёт стоимости и карточка клиента в CRM.','#7f93ff',['Расчёт готов','Выезд мастера']]];
+['Сайт для спортклуба','Расписание, запись на тренировку и регистрация на турниры с заявкой в Telegram.','#cdf24a',[['Запись на 18:00','Анна, групповая тренировка'],['Турнир в субботу','+2 участника'],['Абонемент на месяц','Олег, €60'],['Пробное занятие','Марта, завтра в 10:00']]],
+['Сайт для клиники','Услуги и врачи, выбор времени приёма и заявки сразу в CRM.','#3ecf8e',[['Приём в 10:30','Терапевт, Игорь П.'],['Новый пациент','Карточка создана в CRM'],['Перенос записи','Пт 14:00 → 16:00'],['Онлайн-консультация','Ольга, сегодня']]],
+['Сайт для ресторана','Меню, бронь стола и банкетные заявки без звонков.','#ffb547',[['Стол на двоих','Сегодня в 19:30'],['Банкет, 20 гостей','Суббота, предоплата'],['Доставка','2 позиции, €34'],['Бронь на завтра','Терраса, 4 гостя']]],
+['Сайт для компании услуг','Примеры работ, расчёт стоимости и карточка клиента в CRM.','#7f93ff',[['Расчёт готов','Ремонт кухни, €2 400'],['Выезд мастера','Четверг, 12:00'],['Новая заявка','С сайта в Telegram'],['Оплата получена','Счёт №112']]]];
+// настроение света у каждой ниши: экспозиция, ключевой свет (цвет и сила), заливка, доля цвета ниши в контровом.
+// Спорт: бодрый дневной; клиника: чистый мягкий; ресторан: тёплый вечерний; услуги: ключ ведёт «солнечный анализ» макета
+const MOOD=[{exp:.86,key:0xf6f8ff,ki:1.35,fill:.26,rim:.5},{exp:.9,key:0xf2f6ff,ki:1.12,fill:.36,rim:.3},{exp:.78,key:0xffd2a6,ki:1.28,fill:.13,rim:.55},{exp:.84,key:null,ki:1,fill:.22,rim:.35}];
+// проход камеры при смене ниши: облёт в сторону и обратно (направление чередуется)
+let swing=0,swDir=1;
 let niche=0,shownN=0,born=0,leaving=false,rotY=.3,tilt=0,drag=null,boom=false;
 const nview=document.getElementById('nview');
 // телефон: видео выбранной ниши в цикле (media/niche-N.mp4, сняты из этой же сцены), живая 3D по кнопке;
@@ -1093,7 +1123,7 @@ if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').mat
   nVideo.set();
 }else window.near3D(nview,startNiches);
 function initNiches(){
-const models=[],tags=[];
+const models=[];
 const nlite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
 const L=h=>new THREE.Color(h);const PI=Math.PI;
 const raw=h=>new THREE.Color().setHex(typeof h==='string'?parseInt(h.slice(1),16):h,THREE.LinearSRGBColorSpace);
@@ -1112,7 +1142,7 @@ const puff=canvasTex(128,128,x=>{for(let i=0;i<14;i++){const px=40+Math.random()
 const spriteOf=(color,add_=true,map=dot)=>new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,depthWrite:false,toneMapped:false,blending:add_?THREE.AdditiveBlending:THREE.NormalBlending}));
 const TOP=-1.55;
 
-let stageG,ringMat,podGlow,glowS,rimL,bits=[],contact,keyL,keyHome,keyI;
+let stageG,ringMat,podGlow,glowS,rimL,fillL,bits=[],contact,keyL,keyHome,keyI;const rimT=new THREE.Color(),keyT=new THREE.Color();
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
 const ns=mini('nview',[6.2,5.2],(a,s)=>{
   if(leaving){born-=calm?1:.09;if(born<=0){born=0;leaving=false;shownN=niche;boom=true;theme();}}else born=Math.min(1,born+(calm?1:.035));
@@ -1124,14 +1154,17 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   bits.forEach((b,i)=>{if(b.burst>0){b.burst-=.022;b.v.y-=.0014;b.s.position.add(b.v);b.s.scale.setScalar(.2*Math.max(.05,b.burst));b.s.material.opacity=Math.max(0,b.burst);}
     else{const q=(s*(.05+(i%5)*.01)+i*.137)%1,an=i*2.4+s*.1,rad=1.9+(i%7)*.25;b.s.position.set(Math.cos(an)*rad,TOP+q*3.4,Math.sin(an)*rad*.6-1);b.s.scale.setScalar(.07);b.s.material.opacity=calm?0:Math.sin(q*Math.PI)*.5;}});
   ringMat.opacity=.8+Math.sin(s*2.2)*.15;glowS.material.opacity=.16+(leaving?0:Math.max(0,1-born))*.3;
-  const narrow=a.camera.aspect<1.15;
-  tags.forEach(t=>{const on=t.n===shownN,q=on?Math.max(0,Math.min(1,(born-.5-t.i*.15)*3)):0;t.s.visible=q>.01;t.s.material.opacity=q;
-    // видимая полуширина на глубине подписи: подпись целиком в кадре и на узком окне
-    const hw=a.k?(a.dist-1.2)*a.k*a.camera.aspect:9,tw=.85*(narrow?1.3:1),side=t.i?1:-1,x=side*Math.min(narrow?1.25:2.45,hw-tw-.15),y=narrow?(t.i?-2.05:2.05):(t.i?-.4:1.05);t.s.position.set(x*(.7+.3*q),y+Math.sin(s*1.5+t.i*3)*.07,1.2);t.s.scale.set(1.7*(narrow?1.3:1),.5*(narrow?1.3:1),1);});
-  const d=a.dist*(narrow?1.04:.98);a.camera.position.set(0,Math.sin(.24+tilt)*d,Math.cos(.24+tilt)*d);a.camera.lookAt(0,-.74,0);
+  const narrow=a.camera.aspect<1.15,m=MOOD[shownN];
+  // свет плавно перетекает к настроению показанной ниши
+  if(keyL){const q=calm?1:.04;a.r.toneMappingExposure+=(m.exp-a.r.toneMappingExposure)*q;fillL.intensity+=(m.fill*PI-fillL.intensity)*q;rimL.color.lerp(rimT,q);
+    if(m.key!==null){keyL.intensity+=(keyI*m.ki/1.3-keyL.intensity)*q;keyL.color.lerp(keyT,q);}}
+  // облёт камеры при смене ниши; на широком экране сцена смещена вправо, слева текст
+  if(swing>0)swing=Math.max(0,swing-(calm?1:.014));const sw=calm?0:Math.sin(swing*Math.PI),az=swDir*.6*sw;
+  const d=a.dist*(narrow?1.04:.98)*(1+.12*sw),el=.24+tilt+.08*sw;a.camera.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);a.camera.lookAt(0,-.74,0);
+  const W=a.el.clientWidth,H=a.el.clientHeight,sh=W>=900?Math.min(90,W*.06):0;if(sh)a.camera.setViewOffset(W,H,-sh,0,W,H);else if(a.camera.view)a.camera.clearViewOffset();
 });
-function theme(){if(!ringMat)return;if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);keyL.intensity=keyI;keyL.color.copy(raw(0xfff4e8));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimL.color.copy(raw(0xffffff)).lerp(raw(c),.35);
-  nview.style.setProperty('--nc',c);bits.forEach(b=>b.s.material.color.set(c));}
+function theme(){if(!ringMat)return;const m=MOOD[shownN];if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);if(m.key!==null)keyT.copy(raw(m.key));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimT.copy(raw(0xffffff)).lerp(raw(c),m.rim);
+  nview.parentElement.style.setProperty('--nc',c);bits.forEach(b=>b.s.material.color.set(c));}
 if(ns){
   const R=ns.r,sc=ns.scene;
   R.setPixelRatio(Math.min(devicePixelRatio||1,nlite?1.5:2));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.82;
@@ -1148,7 +1181,7 @@ if(ns){
   const key=new THREE.DirectionalLight(raw(0xfff4e8),1.3*PI);key.position.set(3,6.5,4.5);sc.add(key);keyL=key;keyHome=key.position.clone();keyI=key.intensity;
   if(!nlite){key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=10;key.shadow.blurSamples=16;key.shadow.bias=-.0006;key.shadow.normalBias=.02;const c=key.shadow.camera;c.left=-3;c.right=3;c.top=3;c.bottom=-3;c.near=1;c.far=16;}
   rimL=new THREE.DirectionalLight(0xffffff,.9*PI);rimL.position.set(-5,3,-4);sc.add(rimL);
-  const fill=new THREE.DirectionalLight(raw(0xeceef3),.22*PI);fill.position.set(-4,1.5,5);sc.add(fill);
+  const fill=new THREE.DirectionalLight(raw(0xeceef3),.22*PI);fill.position.set(-4,1.5,5);sc.add(fill);fillL=fill;
 
   // подиум: студийный постамент из графитовой матовой керамики со скруглённой кромкой. Без тонких линий и светящихся нитей:
   // они рвались на лесенки. Цвет ниши даёт контровой свет и мягкое свечение фона (CSS за холстом, не обрезается краем блока)
@@ -1657,18 +1690,31 @@ if(ns){
       catch(e){console.warn('Модели ниш .glb не загрузились, остаются кодовые:',e);}};
     const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);
   }
-  // подписи-уведомления вокруг модели
-  NICHES.forEach((n,k)=>n[3].forEach((label,i)=>{const c=canvasTex(512,150,x=>{pill(x,4,4,504,142,40,'#ffffff');x.beginPath();x.arc(62,75,22,0,7);x.fillStyle=n[2];x.fill();x.font='800 36px Manrope, sans-serif';x.fillStyle='#0b1030';x.fillText(label,108,88);});
-    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:c.tex,transparent:true,depthTest:false,toneMapped:false}));s.renderOrder=5;sc.add(s);tags.push({s,n:k,i,paint:c.paint});}));
-  if(document.fonts)Promise.all(['800 36px Manrope','800 64px Unbounded'].map(f=>document.fonts.load(f,'Заявка 72'))).then(()=>{tags.forEach(t=>t.paint());cardBg.paint();label.paint();},()=>{});
-  theme();
+  if(document.fonts)Promise.all(['800 36px Manrope','800 64px Unbounded'].map(f=>document.fonts.load(f,'Заявка 72'))).then(()=>{cardBg.paint();label.paint();},()=>{});
+  theme();rimL.color.copy(rimT);keyL.color.copy(raw(0xfff4e8));
   const el=ns.r.domElement;
   el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
   el.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-drag.x)*.01;tilt=Math.max(-.15,Math.min(.45,tilt+(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY};});
   ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>drag=null));
 }
 }
-function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();}press(document.getElementById('ntabs'),i);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
+function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();swing=1;swDir=-swDir;notesFor(i);}press(document.getElementById('ntabs'),i);document.querySelector('.nstage').style.setProperty('--nc',NICHES[i][2]);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
+// уведомления-карточки: при выборе ниши прилетают две, потом раз в несколько секунд следующая; новые сверху, старые сдвигаются вниз,
+// больше трёх — нижняя уходит. Пока блок не на экране, новые не прилетают. При «уменьшить движение» две карточки без анимации.
+const notesEl=document.getElementById('notes');let noteK=0,noteN=-1,noteTimer=0,notesOn=false;
+const PLANE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 4l-4.5 16-5-5.2L8 18l-.2-5z" fill="#0b1030"/><path d="M11.5 14.8 21 4l-13.2 9" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/></svg>';
+function addNote(){const list=NICHES[noteN][3],[t,sub]=list[noteK%list.length],app=noteK%2?'CRM':'Telegram';noteK++;
+  const before=new Map([...notesEl.children].map(c=>[c,c.getBoundingClientRect().top]));
+  const n=document.createElement('div');n.className='note';n.innerHTML=`<i>${PLANE}</i><div><small>${app} · бот заявок</small><b></b><small></small></div><em>сейчас</em>`;
+  n.querySelector('b').textContent=t;n.querySelectorAll('small')[1].textContent=sub;notesEl.prepend(n);
+  // прежние карточки плавно съезжают вниз (FLIP)
+  before.forEach((y0,c)=>{const dy=y0-c.getBoundingClientRect().top;if(!dy||calm)return;c.style.transition='none';c.style.transform=`translateY(${dy}px)`;c.offsetHeight;c.style.transition='';c.style.transform='';});
+  [...notesEl.children].slice(3).forEach(c=>{if(calm){c.remove();return;}c.classList.add('out');setTimeout(()=>c.remove(),420);});
+  const em=[...notesEl.querySelectorAll('em')];em.slice(1).forEach((e,k)=>e.textContent=(k+1)*4+' с назад');}
+function loopNotes(){clearTimeout(noteTimer);if(!notesOn||calm)return;noteTimer=setTimeout(()=>{addNote();loopNotes();},4500);}
+function notesFor(k){noteN=k;noteK=0;clearTimeout(noteTimer);[...notesEl.children].forEach(c=>{if(calm)c.remove();else{c.classList.add('out');setTimeout(()=>c.remove(),420);}});
+  if(calm){addNote();addNote();return;}noteTimer=setTimeout(()=>{addNote();noteTimer=setTimeout(()=>{addNote();loopNotes();},1100);},900);}
+new IntersectionObserver(e=>{notesOn=e[0].isIntersecting;if(notesOn&&noteN<0)notesFor(niche);else if(notesOn)loopNotes();else clearTimeout(noteTimer);},{threshold:.3}).observe(nview);
 [...document.getElementById('ntabs').children].forEach((b,i)=>b.addEventListener('click',()=>pickNiche(i)));pickNiche(0);
 document.getElementById('ngo').addEventListener('click',()=>{document.getElementById('niche'+niche).click();document.getElementById('maker').scrollIntoView({behavior:calm?'auto':'smooth'});});
 

@@ -21,7 +21,7 @@ Object.defineProperty(window,'devicePixelRatio',{get:()=>2});
 window.__step=dt=>{T+=dt;const due=timers.filter(x=>x.t<=T);timers=timers.filter(x=>x.t>T);due.forEach(x=>x.f());const c=q;q=[];c.forEach(f=>f(T));};
 window.__now=()=>T;})();
 </script>
-<style>#nview{width:327px!important;height:390px!important;margin-inline:auto}</style>
+<style>#nview{width:375px!important;height:440px!important;margin-inline:auto}</style>
 """
 rep('<title>', clock + '<title>')
 # первый экран не нужен: он только тратит время съёмки

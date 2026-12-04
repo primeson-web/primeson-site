@@ -5,9 +5,9 @@ await document.fonts.ready;
 document.getElementById('nview').scrollIntoView({block: 'center'});
 for (let i = 0; i < 600 && !window.__nichesReady; i++) { __step(16); await new Promise(r => requestIdleCallback(r, {timeout: 30})); }
 if (!window.__nichesReady) throw new Error('модели ниш не загрузились');
-const W = 654, H = 780, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-// фон body на телефоне 375×8405: radial-gradient(120% 80% at 50% 70%, #1b1d24, #0a0b0f 70%), блок ниш в (24, 5679.5)
-const BW = 375, BH = 8405, SX = 24, SY = 5679.5;
+const W = 750, H = 880, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+// фон body на телефоне 375×8453: radial-gradient(120% 80% at 50% 70%, #1b1d24, #0a0b0f 70%), блок ниш на всю ширину в (0, 5679.5)
+const BW = 375, BH = 8453, SX = 0, SY = 5679.5;
 const shot = async (i, name) => {
   x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0a0b0f'; x.fillRect(0, 0, W, H);
   x.setTransform(2 * 1.2 * BW, 0, 0, 2 * .8 * BH, 2 * (.5 * BW - SX), 2 * (.7 * BH - SY));
