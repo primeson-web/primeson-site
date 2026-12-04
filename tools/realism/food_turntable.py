@@ -1,14 +1,15 @@
 """Ресторан для блока ниш: поворотный стол 360° в Blender Cycles (кадры для просмотрщика на странице).
-Набор вращается на подиуме (свет стоит, блики бегут по серебру и стеклу), 72 угла по 5° × 3 положения клоша
-(закрыт, наполовину, открыт) = 216 кадров. Фон прозрачный, тень подиума ловит shadow catcher.
+Набор вращается на подиуме (свет стоит, блики бегут по серебру и стеклу), 144 угла по 2,5° для закрытого и открытого клоша
+и 72 угла (через один) для промежуточного положения = 360 кадров. Фон прозрачный, тень подиума ловит shadow catcher.
 Материалы и этикетка те же, что в food_cycles.py (пилот сравнения).
 Честные материалы (стекло и вино с поглощением света, воск с подповерхностным рассеянием, полированное серебро),
 студийные софтбоксы, свеча как источник света, глубина резкости, AgX.
 
 Запуск из папки проекта:
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/realism/food_turntable.py -- OUT still 960  # проба
-  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/realism/food_turntable.py -- OUT turn 960   # 216 кадров
-Кадр f_NNNN: NNNN-1 = положение клоша * 72 + угол. Сжатие в webp: tools/realism/pack_turntable.sh
+  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/realism/food_turntable.py -- OUT turn 960 [all|rest]
+  all — все 360 кадров; rest — без закрытых кадров с чётным углом (они уже есть). Кадр f_NNNN описан в OUT/jobs.txt
+  строкой «NNNN положение угол»; tools/realism/pack_turntable.sh раскладывает их в media/food360/{d,m}/П_УУУ.webp
 """
 import math
 import os
@@ -25,8 +26,8 @@ os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 TOP = -1.55
-A = 72  # углов поворотного стола
-S = 3   # положений клоша
+A = 144  # углов поворотного стола (шаг 2,5°)
+S = 3    # положений клоша
 
 
 def b(x, y, z):  # координаты Three.js -> Blender
@@ -176,11 +177,11 @@ m, nt, bs = new_mat('card')
 cc, cg = img(nt, 'card.png'), img(nt, 'card_gold.png', True)
 nt.links.new(mix_rgb(nt, cg.outputs['Color'], cc.outputs['Color'], hexc(0xd4ad62)), bs.inputs['Base Color'])
 nt.links.new(cg.outputs['Color'], bs.inputs['Metallic'])
-setp(bs, rough=0.35)
+setp(bs, rough=0.8, spec=0.3)
 cardM = m
 m, nt, bs = new_mat('cardback'); setp(bs, color=0x0d0d10, rough=0.5); backM = m
 cx, cy, cz, W2, H, a = -0.3, TOP + 0.088, 0.3, 0.31, 0.39, 0.28
-fz, bz_ = cz + 0.06, cz - 0.06
+fz, bz_ = cz + H * math.sin(a) + 0.004, cz - H * math.sin(a) - 0.004  # верхи сходятся над центром
 top_f = (cy + H * math.cos(a), fz - H * math.sin(a))
 top_b = (cy + H * math.cos(a), bz_ + H * math.sin(a))
 plane3('card_front', [(cx - W2, cy, fz), (cx + W2, cy, fz), (cx + W2, top_f[0], top_f[1]), (cx - W2, top_f[0], top_f[1])], cardM)
@@ -273,10 +274,15 @@ c0_loc, c0_rot = cloche.location.copy(), cloche.rotation_euler.copy()
 STATES = (0.0, 0.5, 1.0)
 
 
+WHICH = args[3] if len(args) > 3 and args[3] in ('all', 'rest') else 'all'
+JOBS = ([(0, i) for i in range(A)] if WHICH == 'all' else [(0, i) for i in range(1, A, 2)]) + [(2, i) for i in range(A)] + [(1, i) for i in range(0, A, 2)]
+with open(os.path.join(OUT, 'jobs.txt'), 'w') as fh:
+    fh.write(''.join('%04d %d %d\n' % (n + 1, s, i) for n, (s, i) in enumerate(JOBS)))
+
+
 def pose(f):
-    k = f - 1
-    s, i = divmod(k, A)
-    e = STATES[min(s, S - 1)]
+    s, i = JOBS[max(0, min(len(JOBS), f) - 1)]
+    e = STATES[s]
     turn.rotation_euler = (0, 0, 2 * math.pi * i / A)
     cloche.location = c0_loc + Vector((0, 0.112 * e, 0.48 * e))
     cloche.rotation_euler = (c0_rot.x - 0.34 * e, c0_rot.y, c0_rot.z)
@@ -316,9 +322,9 @@ except Exception:
 sc.view_settings.exposure = 0.3
 sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_mode = 'RGBA'
-sc.frame_start, sc.frame_end = 1, A * S
+sc.frame_start, sc.frame_end = 1, len(JOBS)
 if MODE == 'still':
-    for f in (int(sys.argv[-1]) if sys.argv[-1].isdigit() and len(args) > 3 else 1 + 2 * A + 8,):
+    for f in (1 + [n for n, j in enumerate(JOBS) if j == (2, 16)][0],):
         sc.frame_set(f); pose(f)
         sc.render.filepath = os.path.join(OUT, 'still.png')
         bpy.ops.render.render(write_still=True)
