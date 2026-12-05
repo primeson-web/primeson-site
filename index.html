@@ -154,6 +154,39 @@ body{overflow-x:clip}
 h3{font:600 20px var(--display);margin:0}
 #orb{width:100%;max-width:760px;height:340px;position:relative;touch-action:pan-y}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 16px 72px}
+/* Сравнение «обычный шаблон / ваш сайт»: шторка с ползунком, правая сторона повторяет выбор в конструкторе */
+.cmp{max-width:1040px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:22px}
+.cview{position:relative;aspect-ratio:16/9.4;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111;user-select:none;touch-action:pan-y}
+.cside{position:absolute;inset:0;display:flex;flex-direction:column}
+.cgood{clip-path:inset(0 0 0 var(--x));background:radial-gradient(70% 90% at 78% 30%,color-mix(in srgb,var(--c1,#4d6bff) 38%,transparent),transparent 70%),#0d0f16;color:#f3f4f7;font-family:var(--body)}
+.cbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(0,0,0,.25);font:600 11px var(--body);color:#8a8f9c}.cbar i{width:9px;height:9px;border-radius:50%;background:#555}.cbar span{margin-left:10px}
+.cbad .cbar{background:#d9d9d9;color:#666}.cbad .cbar i{background:#aaa}
+.cbad{background:#f1f1ee;color:#333;font-family:Georgia,"Times New Roman",serif}
+.cb-body{padding:3% 4%;display:flex;flex-direction:column;gap:4%;flex:1;font-size:clamp(9px,1.2vw,13px)}
+.cb-top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #ccc;padding-bottom:8px}.cb-top b{font-size:1.4em;letter-spacing:.04em;margin-right:auto}.cb-top u{color:#2a4fbf}
+.cb-hero{display:grid;grid-template-columns:38% 1fr;gap:4%}.cb-img{background:#cfcfcb;display:grid;place-items:center;color:#888;aspect-ratio:4/3}
+.cb-hero h4{margin:0 0 .5em;font-size:1.35em;font-weight:400}.cb-hero p{margin:0 0 .6em;line-height:1.45}.cb-mail{color:#a33}
+.cb-form{display:flex;gap:2%;flex-wrap:wrap}.cb-form span{flex:1;min-width:20%;border:1px solid #bbb;background:#fff;padding:.5em;color:#999}.cb-form em{font-style:normal;background:#ddd;border:1px solid #999;padding:.5em 1em}
+.cg-body{position:relative;padding:3% 4%;flex:1;display:flex;flex-direction:column;gap:5%}
+.cg-top{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;font:800 clamp(11px,1.4vw,15px) var(--display)}.cg-pill{margin-right:auto;font:600 11px var(--body);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#9ff0c4}
+.cg-hero{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:4%;text-align:right}.cg-hero>div:first-child{order:2}
+.cg-hero h4{margin:0 0 .4em;font:800 clamp(18px,3.1vw,36px)/1.08 var(--display)}.cg-hero p{margin:0 0 1em;color:#aab0c0;font-size:clamp(10px,1.3vw,14px)}
+.cg-hero em{font:800 clamp(10px,1.3vw,14px) var(--body);font-style:normal;display:inline-block;padding:.75em 1.4em;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff))}
+.cg-orb{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 4%,var(--c2,#9b5cff) 30%,var(--c1,#4d6bff) 62%,#0b0d14 100%);box-shadow:0 18px 40px -10px var(--c1,#4d6bff);animation:corb 6s ease-in-out infinite}
+@keyframes corb{50%{transform:translateY(-6%) rotate(8deg)}}
+.cg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-right:52%}.cg-cards span{padding:.8em;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font:600 clamp(9px,1.2vw,13px) var(--body)}
+.cg-toast{position:absolute;right:4%;bottom:7%;display:flex;flex-direction:column;gap:2px;padding:.7em 1em;border-radius:12px;background:#1d2130;border:1px solid rgba(255,255,255,.1);font-size:clamp(9px,1.1vw,12px);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:ctoast 5s ease-in-out infinite}.cg-toast b{color:#5fb8ff}
+.cg-crm{position:absolute;right:30%;bottom:9%;padding:.6em .9em;border-radius:10px;background:var(--spark);color:#1d1300;font:800 clamp(9px,1.1vw,12px) var(--body)}
+@keyframes ctoast{0%,4%{opacity:0;transform:translateY(10px)}12%,100%{opacity:1;transform:none}}
+.cline{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--spark);pointer-events:none;z-index:3}
+.cline span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--spark);color:#1d1300;display:grid;place-items:center;font:800 18px var(--body);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.ctag{position:absolute;bottom:12px;z-index:3;font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:rgba(10,11,15,.75);color:var(--ink);pointer-events:none}.ctl{left:12px}.ctr{right:12px}
+#crange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:4}
+#crange:focus-visible~.cline span,.cview:has(#crange:focus-visible) .cline span{outline:3px solid #fff;outline-offset:2px}
+.clists{display:grid;grid-template-columns:1fr 1fr;gap:16px}.clists ul{margin:0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.clists li{font-size:15px;color:inherit;border:0;padding:0;text-align:left}.cl-bad li::before{content:"✕  ";color:#e0675f}.cl-good{border-color:color-mix(in srgb,var(--spark) 40%,var(--line))!important}.cl-good li::before{content:"✓  ";color:var(--spark)}.cl-bad{color:var(--mute)}
+@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cb-hero,.cg-hero{grid-template-columns:1fr}.cb-img{aspect-ratio:16/7}.cg-orb{display:none}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cg-orb,.cg-toast{animation:none}}
 </style>
 <main>
   <header>
@@ -203,6 +236,36 @@ h3{font:600 20px var(--display);margin:0}
     <textarea id="msg" readonly aria-label="Текст заявки"></textarea>
     <div class="actions"><a class="cta" id="tg" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Отправить в Telegram</a><button type="button" id="copy">Скопировать текст</button></div>
     <p>Telegram: @yaroslav_primeson</p>
+  </div>
+</section>
+<section id="compare" class="cmp" aria-label="Сравнение: обычный сайт и сайт с заявками">
+  <div class="mhead"><h2>Обычный сайт и сайт, который приводит заявки</h2><p>Двигайте ползунок. Справа ваш вариант из конструктора, слева типичный шаблон (пример).</p></div>
+  <div class="cview" id="cview" style="--x:50%">
+    <div class="cside cbad" aria-hidden="true">
+      <div class="cbar"><i></i><i></i><i></i><span>site-template.com</span></div>
+      <div class="cb-body">
+        <div class="cb-top"><b id="cbBrand">МАСТЕР ДОМ</b><u>Главная</u> <u>О нас</u> <u>Услуги</u> <u>Контакты</u></div>
+        <div class="cb-hero"><div class="cb-img">фото</div><div><h4 id="cbH">Добро пожаловать на наш сайт!</h4><p>Мы работаем на рынке много лет и предлагаем широкий спектр услуг. Для получения подробной информации свяжитесь с нами.</p><p class="cb-mail">Пишите на почту, ответим в течение 2–3 дней.</p></div></div>
+        <div class="cb-form"><span>Имя</span><span>Телефон</span><span>Сообщение</span><em>Отправить</em></div>
+      </div>
+    </div>
+    <div class="cside cgood" aria-hidden="true">
+      <div class="cbar"><i></i><i></i><i></i><span id="cgUrl">your-brand.com</span></div>
+      <div class="cg-body">
+        <div class="cg-top"><b id="cgBrand">Мастер Дом</b><span class="cg-pill">Онлайн</span></div>
+        <div class="cg-hero"><div><h4 id="cgH">Ремонт точно<br>в срок</h4><p>Одна кнопка, ответ за минуту.</p><em id="cgBtn">Рассчитать</em></div><div class="cg-orb"></div></div>
+        <div class="cg-cards" id="cgCards"></div>
+        <div class="cg-toast"><b>Telegram</b><span id="cgToast">Новая заявка: Анна, сегодня 18:00</span></div>
+        <div class="cg-crm">CRM: карточка клиента создана</div>
+      </div>
+    </div>
+    <div class="cline" aria-hidden="true"><span>⟷</span></div>
+    <div class="ctag ctl" aria-hidden="true">Обычный шаблон</div><div class="ctag ctr" aria-hidden="true">Ваш сайт</div>
+    <input type="range" id="crange" min="0" max="100" value="50" aria-label="Сравнение: сдвиньте, чтобы увидеть обычный сайт или ваш">
+  </div>
+  <div class="clists">
+    <ul class="cl-bad"><li>Заявка уходит на почту и теряется</li><li>Шаблон, как у десятка конкурентов</li><li>На телефоне всё мелкое</li><li>Непонятно, что нажать дальше</li></ul>
+    <ul class="cl-good"><li>Заявка приходит в Telegram сразу</li><li>Дизайн под ваш бренд и цвет</li><li>3D-сцена, которую запоминают</li><li>Одна понятная кнопка на экране</li><li>Карточка клиента сама попадает в CRM</li></ul>
   </div>
 </section>
 <section id="end" class="end">
@@ -998,6 +1061,7 @@ function update(){
   const from=+priceEl.dataset.v||sum;priceEl.dataset.v=sum;if(calm||from===sum)priceEl.textContent='от €'+sum;else{const t0=performance.now(),run=now=>{const q=Math.min(1,(now-t0)/450),e=1-Math.pow(1-q,3);priceEl.textContent='от €'+Math.round(from+(sum-from)*e);if(q<1)requestAnimationFrame(run);};requestAnimationFrame(run);}
   msg.value=`Здравствуйте! Хочу сайт.\nСфера: ${NICHES[st.niche].n}\nЦвет: ${COLORS[st.color][0]}\nФункции: ${chosen.map(f=>f[0]).join(', ')||'только страница'}\nОриентир на сайте: от €${sum}`;
   tg.href='https://t.me/yaroslav_primeson?text='+encodeURIComponent(msg.value);
+  window.__maker={N:NICHES[st.niche],C:COLORS[st.color],feat:st.feat};window.dispatchEvent(new Event('maker')); // блок сравнения повторяет выбор
   copy.textContent='Скопировать текст';redraw();
 }
 form.addEventListener('change',update);
@@ -1310,7 +1374,7 @@ let nStarted=false,nVideo=null;const startNiches=()=>{if(nStarted)return;nStarte
 if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches){
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   nview.append(v);let near=false;
-  nVideo={set(){const r=niche===2||niche===1;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204d`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204d`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  nVideo={set(){const r=niche===2||niche===1;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261205`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261205`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
   window.near3D(nview,()=>{near=true;if(niche===2||niche===1)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   nVideo.set();
 }else window.near3D(nview,startNiches);
@@ -1459,9 +1523,9 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   // свет плавно перетекает к настроению показанной ниши
   if(keyL){const q=calm?1:.04;a.r.toneMappingExposure+=(m.exp-a.r.toneMappingExposure)*q;fillL.intensity+=(m.fill*PI-fillL.intensity)*q;rimL.color.lerp(rimT,q);
     if(m.key!==null){keyL.intensity+=(keyI*m.ki/1.3-keyL.intensity)*q;keyL.color.lerp(keyT,q);}}
-  // облёт камеры при смене ниши; на широком экране сцена смещена вправо, слева текст
+  // облёт камеры при смене ниши; ×1.18 — тот же отъезд, что у пререндеров клиники и ресторана (все ниши одного размера); на широком экране сцена смещена вправо, слева текст
   if(swing>0)swing=Math.max(0,swing-(calm?1:.014));const sw=calm?0:Math.sin(swing*Math.PI),az=swDir*.6*sw;
-  const d=a.dist*(narrow?1.04:.98)*(1+.12*sw),el=.24+tilt+.08*sw;a.camera.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);a.camera.lookAt(0,-.74,0);
+  const d=a.dist*(narrow?1.04:.98)*1.18*(1+.12*sw),el=.24+tilt+.08*sw;a.camera.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);a.camera.lookAt(0,-.74,0);
   const W=a.el.clientWidth,H=a.el.clientHeight,sh=W>=900?Math.min(90,W*.06):0;if(sh)a.camera.setViewOffset(W,H,-sh,0,W,H);else if(a.camera.view)a.camera.clearViewOffset();
 });
 if(ns)ns.idle=()=>niche===shownN&&(niche===2&&foodTurn.on||niche===1&&clinicTurn.on)&&!leaving&&born>=1&&!bits.some(b=>b.burst>0); // ресторан и клиника: пререндер поверх, 3D-сцена стоит (искры сначала догорают)
@@ -1748,4 +1812,23 @@ if(os){
   ['pointerleave','pointercancel','pointerup'].forEach(n=>el.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse')ptr.set(9,9);}));
 }
 })();
+</script>
+<script>
+// Сравнение: ползунок двигает шторку; правая сторона берёт сферу, цвет и функции из конструктора
+(()=>{const v=document.getElementById('cview'),r=document.getElementById('crange');if(!v)return;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=id=>document.getElementById(id);
+const set=x=>{v.style.setProperty('--x',x+'%');r.value=x;};r.addEventListener('input',()=>{v.style.setProperty('--x',r.value+'%');sweep=null;});
+const BAD={'Спорт':'Спортивный клуб','Клиника':'Медицинский центр','Ресторан':'Ресторан','Услуги':'Ремонтная компания','Продажа авто':'Автосалон'};
+const TOAST={'Спорт':'Новая запись: Анна, вторник 19:00','Клиника':'Новый пациент: приём в 10:30','Ресторан':'Бронь: стол на двоих, 20:00','Услуги':'Расчёт: квартира 54 м²','Продажа авто':'Заявка: тест-драйв в субботу'};
+const fill=()=>{const m=window.__maker;if(!m)return;const{N,C,feat}=m;
+  v.style.setProperty('--c1',C[1]);v.style.setProperty('--c2',C[2]);
+  $('cbBrand').textContent=BAD[N.n].toUpperCase();$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=N.b;
+  $('cgUrl').textContent=N.brand.toLowerCase().replace(/\s+/g,'-').replace(/[^a-zа-яё0-9-]/g,'')+'.com';$('cgToast').textContent=TOAST[N.n];
+  $('cgCards').innerHTML=N.cards.map(c=>'<span>'+c+'</span>').join('');
+  v.querySelector('.cg-toast').style.display=feat[0]?'':'none';v.querySelector('.cg-crm').style.display=feat[1]?'':'none';v.querySelector('.cg-orb').style.visibility=feat[3]?'':'hidden';};
+addEventListener('maker',fill);fill();
+// один раз показываем, что шторка двигается
+let sweep=true;if(!calm)new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();const t0=performance.now(),K=[[0,50],[.3,18],[.7,82],[1,50]],ease=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+  const run=now=>{if(!sweep)return;const q=Math.min(1,(now-t0)/2600);let i=0;while(q>K[i+1][0])i++;const a=K[i],b=K[i+1],u=ease((q-a[0])/(b[0]-a[0]));set(Math.round(a[1]+(b[1]-a[1])*u));if(q<1)requestAnimationFrame(run);};
+  setTimeout(()=>requestAnimationFrame(run),400);},{threshold:.5}).observe(v);})();
 </script>
