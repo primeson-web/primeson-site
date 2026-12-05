@@ -5,7 +5,7 @@
 # Запуск: zsh tools/realism/pack_turntable.sh ПАПКА [ПАПКА…]. В папке либо кадры рендера f_NNNN.png и jobs.txt
 # (строки «NNNN положение угол», пишет food_turntable.py), либо уже названные П_УУУ.png.
 set -e
-OUT=media/food360
+OUT=${OUT:-media/food360}  # клиника: OUT=media/clinic360
 mkdir -p $OUT/d $OUT/m
 pack() {  # $1 — png, $2 — имя без расширения
   cwebp -quiet -q 70 -alpha_q 70 -alpha_filter best -m 6 -resize 960 960 $1 -o $OUT/d/$2.webp

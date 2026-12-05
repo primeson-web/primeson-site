@@ -1165,7 +1165,8 @@ const MOOD=[{exp:.86,key:0xf6f8ff,ki:1.35,fill:.26,rim:.5},{exp:.9,key:0xf2f6ff,
 let swing=0,swDir=1;
 let niche=0,shownN=0,born=0,leaving=false,rotY=.3,tilt=0,drag=null,boom=false;
 const nview=document.getElementById('nview');
-// ресторан: пререндер Blender Cycles (tools/realism/food_turntable.py, сжатие pack_turntable.sh): 144 угла по 2,5° для закрытого
+// ресторан и клиника: пререндер Blender Cycles (tools/realism/food_turntable.py и clinic_turntable.py, сжатие pack_turntable.sh).
+// Ресторан: 144 угла по 2,5° для закрытого
 // и открытого клоша, 72 (через один) для промежуточного положения.
 // Правило: медленного вращения не бывает. В покое всегда ровно один отрендеренный кадр (максимальная чёткость); движение только
 // быстрое — бросок с инерцией и «витринные» повороты раз в ~6 с, — и в конце набор докручивается до точного угла за доли секунды.
@@ -1174,19 +1175,20 @@ const nview=document.getElementById('nview');
 // Наведение (на телефоне тап) или сам раз в 8 с поднимает клош.
 // Загрузка (~36 КБ кадр на компьютере, ~24 КБ на телефоне, по 6 за раз): при подходе к блоку углы ±30° закрытого клоша,
 // с выбором ресторана — весь круг, ближние к текущему углу первыми. Кадры рядом с углом заранее распаковываются (decode).
-const foodTurn=(()=>{const A=144,S=3,TAU=Math.PI*2,STEP=TAU/A,mob=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches,dir=`media/food360/${mob?'m':'d'}/`;
+// Общий просмотрщик: name — папка media/<name>360, S — положений (у клиники одно), extra — свой рисунок поверх кадра.
+const turnViewer=(name,S,extra)=>{const A=144,TAU=Math.PI*2,STEP=TAU/A,mob=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches,dir=`media/${name}360/${mob?'m':'d'}/`;
   const wrap=document.createElement('div');wrap.className='turn';wrap.setAttribute('aria-hidden','true');const cv=document.createElement('canvas');wrap.append(cv);nview.append(wrap);
   const x=cv.getContext('2d'),img=[],ok=new Uint8Array(A*S),warm=new Uint8Array(A*S),queue=[];let active=0,on=false,vis=false,raf=0;
   const has=(s,i)=>s!==1||i%2===0,key=(s,i)=>s*A+((i%A)+A)%A;
   const pump=()=>{while(active<6&&queue.length){const k=queue.shift();if(img[k])continue;active++;const im=new Image();img[k]=im;im.decoding='async';
     im.onload=()=>{ok[k]=1;active--;pump();};im.onerror=()=>{active--;pump();};im.src=dir+Math.floor(k/A)+'_'+String(k%A).padStart(3,'0')+'.webp';}};
   // очередь: углы от центра (текущего угла) наружу, шаг step
-  const want=(s,c,r,step=1)=>{for(let d=0;d<=r;d+=step)for(const i of d?[c+d,c-d]:[c]){const j=((i%A)+A)%A;if(has(s,j))queue.push(key(s,j));}pump();};
-  let ang=0,prevAng=0,speed=0,vel=0,mode='rest',tw=null,drag=null,lastMove=performance.now(),lastInt=-1e9,open=calm?1:0,hover=false,tapOpen=false,t0=performance.now(),whole=false,showDir=1;
+  const want=(s,c,r,step=1)=>{for(let d=0;d<=r;d+=step)for(const i of d?[c+d,c-d]:[c]){const j=((i%A)+A)%A;if(s<S&&has(s,j))queue.push(key(s,j));}pump();};
+  let ang=0,prevAng=0,speed=0,vel=0,mode='rest',tw=null,drag=null,lastMove=performance.now(),lastInt=-1e9,open=calm&&S>1?1:0,hover=false,tapOpen=false,t0=performance.now(),whole=false,showDir=1;
   const idx=a=>((Math.round(a/STEP)%A)+A)%A;
   const prefetch=()=>{want(0,0,12,4);want(0,0,12,2);want(0,0,12);};
   const all=()=>{if(whole)return;whole=true;const c=idx(ang);want(0,c,72,4);want(2,c,12,2);want(0,c,72);want(2,c,72,4);want(2,c,72);want(1,c,72,2);};
-  const warmUp=i=>{for(let d=-4;d<=4;d++)for(const s of [0,2,1]){const k=key(s,i+d);if(ok[k]&&!warm[k]){warm[k]=1;img[k].decode?.().catch(()=>{});}}};
+  const warmUp=i=>{for(let d=-4;d<=4;d++)for(const s of [0,2,1].filter(s=>s<S)){const k=key(s,i+d);if(ok[k]&&!warm[k]){warm[k]=1;img[k].decode?.().catch(()=>{});}}};
   const near=(s,i)=>{for(let d=0;d<=A/2;d++){for(const j of d?[i+d,i-d]:[i]){const k=key(s,j);if(ok[k])return img[k];}}return null;};
   const easeOut=q=>1-Math.pow(1-q,3),easeInOut=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
   const tween=(to,dur,ease)=>{mode='tween';tw={a0:ang,a1:to,t0:performance.now(),dur:dur*1000,ease};};
@@ -1219,17 +1221,18 @@ const foodTurn=(()=>{const A=144,S=3,TAU=Math.PI*2,STEP=TAU/A,mob=matchMedia('(m
     if(mode==='tween'){const q=Math.min(1,(now-tw.t0)/tw.dur);ang=tw.a0+(tw.a1-tw.a0)*tw.ease(q);if(q>=1){ang=tw.a1;mode='rest';lastMove=now;}}
     if(mode==='drag'||mode==='fling')lastMove=now;
     // витринный поворот: быстро, 30–45°, туда-обратно вокруг лицевой стороны, и снова точный кадр
-    if(mode==='rest'&&!calm&&!hover&&now-lastMove>6000&&now-lastInt>6000){const wr=((ang+Math.PI)%TAU+TAU)%TAU-Math.PI;showDir=wr>.35?-1:wr<-.35?1:-showDir;
+    if(mode==='rest'&&!calm&&!(hover&&S>1)&&now-lastMove>6000&&now-lastInt>6000){const wr=((ang+Math.PI)%TAU+TAU)%TAU-Math.PI;showDir=wr>.35?-1:wr<-.35?1:-showDir;
       tween(Math.round((ang+showDir*(12+Math.round(Math.random()*6))*STEP)/STEP)*STEP,1,easeInOut);}
     speed=speed*.6+Math.abs(ang-prevAng)/Math.max(dt,.001)*.4;prevAng=ang;const blend=speed>.5&&mode!=='rest';
     const ph=(s%8)/8,auto=Math.min(1,Math.max(0,Math.min((ph-.38)*8,(.86-ph)*8))),goal=calm||hover||tapOpen?1:(now-lastInt<6000?0:auto);
     // клош меняет положение быстро и равномерно (~0,45 с): между положениями кадры смешиваются, короткий переход прячет двоение
-    open=calm?goal:open+Math.sign(goal-open)*Math.min(Math.abs(goal-open),dt/.45);
+    open=S<2?0:calm?goal:open+Math.sign(goal-open)*Math.min(Math.abs(goal-open),dt/.45);
     if(!calm){bz=1.008+.008*Math.sin(s*.31);bx=.005*Math.sin(s*.19);by=.003*Math.sin(s*.23+1);}
     const u=(((ang/STEP)%A)+A)%A,p=open*(S-1),s0=Math.min(S-2,Math.floor(p)),f=p-s0;warmUp(Math.round(u));
     x.clearRect(0,0,cv.width,cv.height);
-    if(f<.01||!near(s0+1,0))frame(s0,u,1,true,blend)||frame(0,u,1,true,blend);else if(f>.99)frame(s0+1,u,1,true,blend);else{frame(s0,u,1-f,true,blend)||frame(0,u,1-f,true,blend);frame(s0+1,u,f,false,blend);}
-    if(!calm){const fl=flame(ang,open),W=cv.width,k=.72+.16*Math.sin(s*11)+.12*Math.sin(s*23.7+1.3),vis_=fl.vis;
+    if(S<2)frame(0,u,1,true,blend);else if(f<.01||!near(s0+1,0))frame(s0,u,1,true,blend)||frame(0,u,1,true,blend);else if(f>.99)frame(s0+1,u,1,true,blend);else{frame(s0,u,1-f,true,blend)||frame(0,u,1-f,true,blend);frame(s0+1,u,f,false,blend);}
+    if(extra)extra(x,cv.width,{ang,s,bz,bx,by,proj});
+    if(name==='food'&&!calm){const fl=flame(ang,open),W=cv.width,k=.72+.16*Math.sin(s*11)+.12*Math.sin(s*23.7+1.3),vis_=fl.vis;
       if(vis_>0){const cx=((fl.x-.5)*bz+.5+bx)*W,cy=((fl.y-.5)*bz+.5+by)*W,r=W*.045*(.9+.1*k),g=x.createRadialGradient(cx,cy,0,cx,cy,r);
         g.addColorStop(0,`rgba(255,190,110,${.32*k*vis_})`);g.addColorStop(.35,`rgba(255,140,60,${.12*k*vis_})`);g.addColorStop(1,'rgba(255,120,40,0)');
         x.globalAlpha=1;x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);}}
@@ -1237,16 +1240,34 @@ const foodTurn=(()=>{const A=144,S=3,TAU=Math.PI*2,STEP=TAU/A,mob=matchMedia('(m
   const kick=()=>{if(on&&vis&&!raf)raf=requestAnimationFrame(loop);};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick();}).observe(nview);
   new IntersectionObserver(e=>{if(e[0].isIntersecting)prefetch();},{rootMargin:'800px 0px'}).observe(nview);
-  return {show(v){on=v;wrap.classList.toggle('on',v);if(v){ang=prevAng=0;vel=0;mode='rest';lastMove=performance.now();tapOpen=false;prefetch();all();}kick();},get on(){return on;},debug:()=>({ang,mode,flame:flame(ang,open)})};})();
-window.__foodTurn=foodTurn; // для проверки состояния просмотрщика из консоли
+  return {show(v){on=v;wrap.classList.toggle('on',v);if(v){ang=prevAng=0;vel=0;mode='rest';lastMove=performance.now();tapOpen=false;prefetch();all();}kick();},get on(){return on;},debug:()=>({ang,mode,flame:flame(ang,open)})};};
+// клиника: живая карточка пульса над пререндером (tools/realism/clinic_turntable.py). Точку карточки над набором
+// проецирует та же камера, что снимала кадры, поэтому при поворотах карточка плывёт вместе с набором; ЭКГ бежит, сердце бьётся.
+const pulseCard=(()=>{const E=[[0,.5],[.29,.5],[.34,.41],[.39,.5],[.45,.5],[.48,.64],[.52,.08],[.57,.84],[.61,.5],[.7,.5],[.76,.38],[.81,.5],[1,.5]];
+  const rr=(x,X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();};
+  return (x,W,o)=>{const ph=calm?0:o.s*.35,th=calm?0:Math.pow(Math.max(0,Math.sin(ph*7.5)),12);
+    const p=o.proj(-1.05,.3+(calm?0:Math.sin(o.s*1.2)*.05),-.55,o.ang),u=W*.5/(p.z*(18/55))*(1+th*.03);
+    const cw=1.5*u,ch=.94*u,X=((p.x-.5)*o.bz+.5+o.bx)*W-cw/2,Y=((p.y-.5)*o.bz+.5+o.by)*W-ch/2,k=cw/512;
+    x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';x.translate(X,Y);x.scale(k,k);
+    rr(x,0,0,512,320,34);x.fillStyle='rgba(10,22,34,.78)';x.fill();x.strokeStyle='rgba(160,255,210,.5)';x.lineWidth=3;x.stroke();
+    x.fillStyle='#a8ffd8';x.font='700 26px Manrope, sans-serif';x.fillText('Пульс',36,56);
+    x.fillStyle='#3ecf8e';x.globalAlpha=.6+.4*th;x.beginPath();x.arc(512-50,48,10+th*4,0,7);x.fill();x.globalAlpha=1;
+    x.font='800 64px Unbounded, Manrope, sans-serif';x.fillStyle='#fff';x.fillText('72',36,276);const bw=x.measureText('72').width;
+    x.font='600 24px Manrope, sans-serif';x.fillStyle='#a8ffd8';x.fillText('уд/мин',36+bw+12,272);
+    // лента ЭКГ шириной 464 px, бесшовно сдвигается влево
+    x.save();x.beginPath();x.rect(24,96,464,108);x.clip();x.strokeStyle='#5dffb0';x.lineWidth=5;x.lineJoin='round';x.shadowColor='#3ecf8e';x.shadowBlur=12;
+    const off=(ph%1)*464;x.beginPath();for(const t0 of [0,464])E.forEach(([a,b],i)=>{const X2=24+t0-off+a*464,Y2=104+b*92;i?x.lineTo(X2,Y2):x.moveTo(X2,Y2);});x.stroke();x.restore();
+    x.restore();};})();
+const foodTurn=turnViewer('food',3),clinicTurn=turnViewer('clinic',1,pulseCard);
+window.__foodTurn=foodTurn;window.__clinicTurn=clinicTurn; // для проверки состояния просмотрщиков из консоли
 // телефон: видео выбранной ниши в цикле (media/niche-N.mp4, сняты из этой же сцены), крутить нельзя, живой 3D нет;
 // компьютер: 3D создаётся при подходе к блоку
 let nStarted=false,nVideo=null;const startNiches=()=>{if(nStarted)return;nStarted=true;initNiches();};
 if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches){
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   nview.append(v);let near=false;
-  nVideo={set(){const r=niche===2;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204d`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204d`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
-  window.near3D(nview,()=>{near=true;if(niche===2)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
+  nVideo={set(){const r=niche===2||niche===1;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261204d`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261204d`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  window.near3D(nview,()=>{near=true;if(niche===2||niche===1)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   nVideo.set();
 }else window.near3D(nview,startNiches);
 function initNiches(){
@@ -1276,7 +1297,7 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   if(!drag&&!calm)rotY+=(Math.sin(s*.45)*.55-rotY)*.02;
   const e=leaving?born*born:back(born);
   models.forEach((g,i)=>{g.visible=i===shownN;if(g.visible){g.rotation.y=rotY+(1-born)*(leaving?-2.4:2.4);g.scale.setScalar(Math.max(.001,e));g.position.y=(leaving?0:(1-Math.min(1,born*1.6))*1.4);g.userData.tick?.(s);}});
-  stageG.visible=shownN!==2;contact.material.opacity=Math.min(1,born)*.32;
+  stageG.visible=shownN!==2&&shownN!==1;contact.material.opacity=Math.min(1,born)*.32;
   if(boom&&born>.55){boom=false;bits.forEach(b=>{const an=Math.random()*Math.PI*2,m=.03+Math.random()*.05;b.burst=1;b.s.position.set(Math.cos(an)*1.6,TOP+.05,Math.sin(an)*1.6);b.v.set(Math.cos(an)*m,.02+Math.random()*.05,Math.sin(an)*m);});}
   bits.forEach((b,i)=>{if(b.burst>0){b.burst-=.022;b.v.y-=.0014;b.s.position.add(b.v);b.s.scale.setScalar(.2*Math.max(.05,b.burst));b.s.material.opacity=Math.max(0,b.burst);}
     else{const q=(s*(.05+(i%5)*.01)+i*.137)%1,an=i*2.4+s*.1,rad=1.9+(i%7)*.25;b.s.position.set(Math.cos(an)*rad,TOP+q*3.4,Math.sin(an)*rad*.6-1);b.s.scale.setScalar(.07);b.s.material.opacity=calm?0:Math.sin(q*Math.PI)*.5;}});
@@ -1290,7 +1311,7 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   const d=a.dist*(narrow?1.04:.98)*(1+.12*sw),el=.24+tilt+.08*sw;a.camera.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);a.camera.lookAt(0,-.74,0);
   const W=a.el.clientWidth,H=a.el.clientHeight,sh=W>=900?Math.min(90,W*.06):0;if(sh)a.camera.setViewOffset(W,H,-sh,0,W,H);else if(a.camera.view)a.camera.clearViewOffset();
 });
-if(ns)ns.idle=()=>niche===2&&shownN===2&&!leaving&&born>=1&&foodTurn.on; // ресторан: пререндер поверх, 3D-сцена стоит
+if(ns)ns.idle=()=>niche===shownN&&(niche===2&&foodTurn.on||niche===1&&clinicTurn.on)&&!leaving&&born>=1; // ресторан и клиника: пререндер поверх, 3D-сцена стоит
 function theme(){if(!ringMat)return;const m=MOOD[shownN];if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);if(m.key!==null)keyT.copy(raw(m.key));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimT.copy(raw(0xffffff)).lerp(raw(c),m.rim);
   nview.parentElement.style.setProperty('--nc',c);bits.forEach(b=>b.s.material.color.set(c));}
 if(ns){
@@ -1331,17 +1352,9 @@ if(ns){
   bits=Array.from({length:nlite?14:26},()=>{const s=spriteOf(0xffffff);sc.add(s);return {s,v:V(0,0),burst:0};});
   // наборы ниш: только финальные версии, упрощённых запасных нет. Спорт — мяч-герой и ракетка (код, строятся сразу),
   // клиника и услуги — модели из Blender (появляются, когда загрузятся; до этого подиум пустой), ресторан — пререндер 360°
-  const sport=new THREE.Group(),med=new THREE.Group(),home=new THREE.Group();
-  /* клиника: живая карточка пульса поверх модели из Blender */
-  const card=new THREE.Group();card.position.set(.78,.72,-.62);card.rotation.y=-.3;med.add(card);
-  let cardBpm=72; // цифра пульса на карточке; в клинике растёт от движения курсора
-  const cardBg=canvasTex(512,320,(x,w,h)=>{pill(x,0,0,w,h,34,'rgba(10,22,34,.72)');x.strokeStyle='rgba(160,255,210,.5)';x.lineWidth=3;x.stroke();
-    x.fillStyle='#a8ffd8';x.font='700 26px Manrope, sans-serif';x.fillText('Пульс',36,56);x.font='800 64px Unbounded, Manrope, sans-serif';x.fillStyle='#fff';x.fillText(String(cardBpm),36,276);const bw=x.measureText(String(cardBpm)).width;x.font='600 24px Manrope, sans-serif';x.fillStyle='#a8ffd8';x.fillText('уд/мин',36+bw+12,272);
-    x.fillStyle='#3ecf8e';x.beginPath();x.arc(w-50,48,10,0,7);x.fill();});
-  const bgM=new THREE.MeshBasicMaterial({map:cardBg.tex,transparent:true,toneMapped:false,depthWrite:false});card.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5,.94),bgM));
-  const ecgT=canvasTex(512,128,(x,w,h)=>{x.strokeStyle='#5dffb0';x.lineWidth=5;x.shadowColor='#3ecf8e';x.shadowBlur=12;x.beginPath();const pts=[[0,64],[150,64],[175,52],[200,64],[230,64],[245,82],[268,10],[292,108],[310,64],[360,64],[388,48],[416,64],[512,64]];pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();});
-  ecgT.tex.wrapS=THREE.RepeatWrapping;const ecg=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.34),new THREE.MeshBasicMaterial({map:ecgT.tex,transparent:true,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));ecg.position.set(0,.07,.01);card.add(ecg);
-  med.userData.tick=s=>{ecgT.tex.offset.x=calm?0:s*.35;const th=Math.pow(Math.max(0,Math.sin(s*2.62)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.02);};
+  const sport=new THREE.Group(),home=new THREE.Group();
+  /* клиника: показывает пререндер 360° (просмотрщик clinicTurn), в 3D-сцене группа пустая */
+  const med=new THREE.Group();med.userData.tick=()=>{};
   /* ресторан: показывает пререндер 360° (просмотрщик foodTurn ниже), в 3D-сцене группа пустая */
   const food=new THREE.Group();food.userData.tick=()=>{};
 
@@ -1573,37 +1586,7 @@ if(ns){
         el.addEventListener('pointerleave',()=>over=false);
         return s=>{const p=over&&shownN===0?ptr:null;hb.update(s,p);hr.update(s,p);
           const h=hb.ball.position.y-TOP;ballSh.position.x=hb.ball.position.x;ballSh.position.z=hb.ball.position.z;ballSh.scale.setScalar(.75+h*.22);ballSh.material.opacity=Math.max(.2,.95-h*.4);};},
-      r=>{// вау-детализация клиники: хром с токарными кольцами, матовая резина, толстое янтарное стекло, этикетка, фарфор, живой пульс
-        const mats=(n,k)=>{const a=[];r.getObjectByName(n)?.traverse(o=>{if(o.isMesh&&(!k||o.material.name.split('.')[0]===k))a.push(o);});return a;};
-        const K=1.15;r.scale.setScalar(K);r.position.y=TOP*(1-K);
-        if(!nlite){
-          // головка стетоскопа: концентрические следы токарной обработки дают кольцевые блики, по всему хрому микроцарапины
-          mats('clinic_chest','chrome').forEach(o=>detail(o.material,'chrome',`vec2 dc=vOP.xz-vec2(.75,.85);float rr=length(dc);float onHead=step(rr,.36)*step(vOP.y,${(TOP+.32).toFixed(3)});
-            float rings=sin(rr*320.)*.5+.5;float scr=vn(vOP*vec3(500.,30.,500.));diffuseColor.rgb*=.96+.04*scr;float H=onHead*rings*.00025+scr*.0001;`));
-          mats('clinic_chest','chrome').forEach(o=>{o.material.roughness=.32;o.material.envMapIntensity=3.2;}); // сатин: шире ловит софтбоксы студии, видны кольца обработки
-          mats('clinic_chest','blackrubber').concat(mats('clinic_flask','blackrubber')).forEach(o=>detail(o.material,'rubberb',`float g=vn(vOP*260.);diffuseColor.rgb*=.9+.2*g;float H=g*.0005;`));
-          mats('clinic_tubing').forEach(o=>{o.material.roughness=.5;detail(o.material,'tubing',`float g=vn(vOP*220.)*.6+vn(vOP*520.)*.4;diffuseColor.rgb*=.9+.18*g;float H=g*.0007;`);});
-          mats('clinic_dish','porcelain').forEach(o=>detail(o.material,'porc',`float H=fbm(vOP*4.)*.004;`));
-          // янтарь: толстое стекло с поглощением света, читается как флакон с жидкостью
-          mats('clinic_flask','amber').forEach(o=>{const m=o.material;m.color.set(0xffd9ad);m.thickness=.4;m.attenuationColor.set(0xb5520f);m.attenuationDistance=.9;m.envMapIntensity=1.6;m.roughness=.02;m.ior=1.52;});
-          ['cap_green','cap_white','cap_coral'].forEach(k=>mats('clinic_dish',k).forEach(o=>{o.material.roughness=.08;o.material.clearcoat=1;o.material.clearcoatRoughness=.03;}));}
-        // этикетка флакона с надписью, цилиндрическая развёртка лицом к камере
-        const lab=canvasTex(1024,256,(x,w,h)=>{x.fillStyle='#f3efe6';x.fillRect(0,0,w,h);x.fillStyle='#2fbf86';x.fillRect(0,0,w,18);x.fillRect(0,h-12,w,12);
-          x.fillStyle='#d4b06a';x.fillRect(0,h-22,w,4);const cx=w/2;x.fillStyle='#2fbf86';x.fillRect(cx-188,72,20,56);x.fillRect(cx-206,90,56,20);
-          x.fillStyle='#0b1030';x.font='600 30px Unbounded, Manrope, sans-serif';x.fillText('Клиника',cx-130,100);x.font='800 26px Manrope, sans-serif';x.fillText('Витамин D3',cx-130,144);
-          x.fillStyle='#5a6399';x.font='600 20px Manrope, sans-serif';x.fillText('2000 МЕ · 30 мл',cx-130,180);});
-        mats('clinic_flask','label').forEach(o=>{const p=o.geometry.attributes.position,uv=new Float32Array(p.count*2);
-          for(let i=0;i<p.count;i++){uv[i*2]=Math.atan2(p.getX(i)-1.15,p.getZ(i)+.35)/(Math.PI*2)+.53;uv[i*2+1]=(p.getY(i)-(TOP+.16))/.35;}
-          o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.material=new THREE.MeshPhysicalMaterial({map:lab.tex,roughness:.75,sheen:.3});});
-        if(document.fonts)document.fonts.load('600 38px Unbounded').then(()=>lab.paint(),()=>{});
-        // пульс: движение курсора над сценой «разгоняет» сердце, потом оно успокаивается
-        const el=ns.r.domElement;let energy=0,lx=null,ly=0,phase=0,last=null,painted=0;
-        el.addEventListener('pointermove',e=>{if(lx!==null&&shownN===1)energy=Math.min(1,energy+Math.hypot(e.clientX-lx,e.clientY-ly)*.0025);lx=e.clientX;ly=e.clientY;});
-        el.addEventListener('pointerleave',()=>lx=null);
-        return s=>{const dt=last===null?1/60:Math.min(.05,Math.max(0,s-last));last=s;energy*=Math.exp(-dt*.5);const rate=1+energy*1.6;
-          phase+=calm?0:dt*.35*rate;ecgT.tex.offset.x=phase;
-          const th=Math.pow(Math.max(0,Math.sin(phase*7.5)),12);card.position.y=.72+(calm?0:Math.sin(s*1.2)*.05);card.scale.setScalar(1+th*.03);
-          const bpm=Math.round(72*(1+energy*.9));if(bpm!==cardBpm&&s-painted>.25){cardBpm=bpm;cardBg.paint();painted=s;}};},
+      null, // клиника: пререндер 360°, .glb не грузится
       null, // ресторан: пререндер 360°, .glb не грузится
       r=>{// вау-детализация услуг: материалы архитектурного макета и «солнечный анализ» от курсора
         const tr=[0,1,2].map(i=>r.getObjectByName('home_tree'+i)),warmM=[],byMat=k=>{const a=[];r.traverse(o=>{if(o.isMesh&&o.material.name.split('.')[0]===k)a.push(o.material);});return a;};
@@ -1638,20 +1621,19 @@ if(ns){
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
     const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204d',g=>ok(prep(g.scene)),undefined,no));
-    const loadNiche=k=>{if(done.has(k)||k===0||k===2)return Promise.resolve();done.add(k);
+    const loadNiche=k=>{if(done.has(k)||k!==3)return Promise.resolve();done.add(k);
       // модель появляется, когда загрузилась: если ниша уже на экране, она заново «вырастает» на подиуме
-      return get(files[k]).then(r=>{swap(groups[k],r,k===1?card:null);groups[k].userData.tick=ticks[k](r);if(shownN===k&&!leaving){born=0;boom=true;}});};
+      return get(files[k]).then(r=>{swap(groups[k],r,null);groups[k].userData.tick=ticks[k](r);if(shownN===k&&!leaving){born=0;boom=true;}});};
     sport.userData.tick=ticks[0](null); // спорт сразу в финальном виде
     const start=async()=>{try{await loadNiche(niche);for(let k=0;k<4;k++)await loadNiche(k);window.__nichesReady=true;}
       catch(e){console.warn('Модели ниш .glb не загрузились:',e);}};
     const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();start();}},{rootMargin:'800px 0px'});io.observe(ns.el);
   }
-  if(document.fonts)Promise.all(['800 36px Manrope','800 64px Unbounded'].map(f=>document.fonts.load(f,'Заявка 72'))).then(()=>{cardBg.paint();},()=>{});
   theme();rimL.color.copy(rimT);keyL.color.copy(raw(0xfff4e8));
   // крутить модели нельзя: они двигаются сами (покачивание, облёт камеры при смене ниши)
 }
 }
-function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();foodTurn.show(i===2);swing=1;swDir=-swDir;notesFor(i);}press(document.getElementById('ntabs'),i);document.querySelector('.nstage').style.setProperty('--nc',NICHES[i][2]);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
+function pickNiche(i){if(i!==niche){niche=i;leaving=true;rotY=.3;nVideo?.set();foodTurn.show(i===2);clinicTurn.show(i===1);swing=1;swDir=-swDir;notesFor(i);}press(document.getElementById('ntabs'),i);document.querySelector('.nstage').style.setProperty('--nc',NICHES[i][2]);document.getElementById('ntitle').textContent=NICHES[i][0];document.getElementById('ntext').textContent=NICHES[i][1];}
 // уведомления-карточки: при выборе ниши прилетают две, потом раз в несколько секунд следующая; новые сверху, старые сдвигаются вниз,
 // больше трёх — нижняя уходит. Пока блок не на экране, новые не прилетают. При «уменьшить движение» две карточки без анимации.
 const notesEl=document.getElementById('notes');let noteK=0,noteN=-1,noteTimer=0,notesOn=false;
