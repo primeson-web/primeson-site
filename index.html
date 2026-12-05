@@ -2,9 +2,20 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Путь заявки</title>
+<title>Primeson: 3D-сайты с заявками в Telegram и CRM</title>
+<meta name="description" content="Ярослав Семенов, full-stack разработчик: 3D-сайты, которые приводят заявки прямо в Telegram и CRM. Соберите свой сайт и посмотрите путь заявки вживую.">
+<meta name="theme-color" content="#0a0b0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffb547'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
+<!-- шрифты не блокируют первый кадр: соединение заранее, стили подключаются после загрузки -->
+<!-- телефон: картинка первого экрана (заглушка видео) грузится сразу, а не после скрипта -->
+<link rel="preload" as="image" href="media/hero-poster.jpg" media="(max-width: 700px), (pointer: coarse)" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>window.fontsCss=new Promise(r=>{window.__fontsDone=r;setTimeout(r,4000)});</script>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" onload="if(this.rel!=='stylesheet')this.rel='stylesheet';else{this.onload=null;__fontsDone()}" onerror="__fontsDone()">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap"></noscript>
 <style>
 /* Layout: оффер сверху, под ним 3D-сцена: сайт в центре, Telegram и CRM по бокам (на телефоне снизу). Один тёмный вид. */
 /* Цвета «Графит и янтарь» (П.7): графитовый фон, янтарь главный акцент, холодная сталь вторым цветом */
@@ -201,12 +212,15 @@ h3{font:600 20px var(--display);margin:0}
   <a class="cta" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Написать в Telegram</a>
   <p>@yaroslav_primeson</p>
 </section>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 // Three.js r170 как модуль; сцены ниже берут его из window.THREE
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {GLTFLoader as GL0} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+// модели сжаты (meshopt + WebP, tools: gltf-transform), декодер подключается к каждому загрузчику
+class GLTFLoader extends GL0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder);}}
 window.THREE = {...T, Reflector, GLTFLoader};
 // near3D: сцена просыпается, когда блок ближе экрана от видимой области, и засыпает дальше.
 // Первое пробуждение создаёт сцену (ленивый запуск), сон освобождает видеопамять кадра (буфер 1×1).
@@ -569,7 +583,7 @@ devices.forEach(d=>d.g.visible=false);
 const showDevices=()=>{devices.forEach(d=>d.g.visible=true);window.__devicesReady=true;};
 { const hw=new Set([alu,titan,black,keyMat,darkAlu,bandMat,pad.material,well.material,hinge.material]),spare=new Set([holes,lensRing]);
   const MAT={alu,chamfer:chamferMat,titan,black,keys:keyMat,darkalu:darkAlu,band:bandMat,pad:pad.material,hinge:hinge.material};
-  new THREE.GLTFLoader().load('media/devices.glb',gltf=>{
+  new THREE.GLTFLoader().load('media/devices.glb?v=20261205',gltf=>{
     const part=name=>{const o=gltf.scene.getObjectByName(name);o.traverse(m=>{if(!m.isMesh)return;const src=m.material,key=src.name.split('.')[0],mm=(MAT[key]||alu).clone();
       if(src.map){src.map.colorSpace=THREE.NoColorSpace;mm.aoMap=src.map;mm.aoMapIntensity=1;}
       if(src.normalMap){mm.normalMap=src.normalMap;mm.normalScale.copy(src.normalScale);}
@@ -708,7 +722,7 @@ const post=(()=>{try{
   };}catch(e){console.warn('Кинообработка выключена:',e);return null;}})();
 let usePost=!!post;
 const back=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
-// пролёт камеры при загрузке: низко и близко слева, дугой вверх, мягкая посадка в обычный ракурс
+// пролёт камеры при загрузке: низко и дальше слева, дугой вверх, мягкая посадка в обычный ракурс (без наезда: раньше ноутбук обрезался верхом холста)
 const FLY=3.6;
 let born=null,cx=0,cy=0,frameN=0;
 // автокачество: 1 — разрешение 80 %, 2 — 65 % и без свечения, 3 — 50 %, без отражения стола и кинообработки
@@ -734,7 +748,7 @@ function tick(now){
     // контровой свет идёт за курсором и сам медленно плавает (период 18 с, как у видео для телефонов: цикл без шва)
     rim.position.set(cx*7+Math.sin(s*Math.PI/9)*1.2,.6-cy*.5,-9);}
   // мышь начинает влиять на камеру только по мере завершения пролёта
-  const yaw=calm?0:(cx*.34+Math.sin(s*.23)*.035)*fly-.6*k,el=view.el+cy*.12*fly-.11*k+.1*arc,dist=view.dist*(1-.3*k),ty=view.ty*(1-.3*k);
+  const yaw=calm?0:(cx*.34+Math.sin(s*.23)*.035)*fly-.6*k,el=view.el+cy*.12*fly-.11*k+.1*arc,dist=view.dist*(1+.22*k+.08*arc),ty=view.ty; // пролёт с отъезда: кадр не крупнее финального, ноутбук не вылезает за верх холста под кнопки
   camera.position.set(Math.sin(yaw)*Math.cos(el)*dist,ty+Math.sin(el)*dist,Math.cos(yaw)*Math.cos(el)*dist);camera.lookAt(0,ty,0);camera.rotateZ(.06*k*k);
   shake*=.945;pb.rotation.z=Math.sin(s*62)*.035*shake;pb.position.x=Math.sin(s*83)*.025*shake;
   devices.forEach(d=>{d.pulse*=.95;d.g.scale.setScalar(1+d.pulse*.025);});
@@ -754,7 +768,7 @@ const redrawAll=()=>redraws.forEach(m=>m.redraw());
 redrawAll();layout();new ResizeObserver(layout).observe(stage);
 // далеко от экрана: буфер кадра и кинообработки сжимаются до 1×1, при возвращении восстанавливаются
 window.near3D(stage,()=>{if(awake)return;awake=true;layout();},()=>{awake=false;renderer.setSize(1,1,false);if(usePost)post.resize();});
-if(document.fonts) Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(redrawAll,()=>{});
+if(document.fonts) fontsCss.then(()=>Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa')))).then(redrawAll,()=>{});
 requestAnimationFrame(tick);
 // первая заявка улетает сама, если посетитель ещё не нажал
 // ждём окончания пролёта камеры (отсчёт идёт с первого показанного кадра)
@@ -948,7 +962,7 @@ function frame(now){
   raf=visible?requestAnimationFrame(frame):0;
 }
 const all=()=>redraws.forEach(f=>f());all();layout();new ResizeObserver(layout).observe(stage);
-if(document.fonts)Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(all,()=>{});
+if(document.fonts)fontsCss.then(()=>Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa')))).then(all,()=>{});
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible&&!raf){shown=progress();quality.pause();raf=requestAnimationFrame(frame);}}).observe(sec);
 // В.6: искра с первого экрана садится в гнездо «Форма заявки»: отдаём его точку на экране и вспыхиваем при посадке
 let landGlow=0;const slotV=new THREE.Vector3();
@@ -1083,7 +1097,7 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     // услуги: архитектурный макет из «Узнайте свой бизнес» (media/niche-home.glb, грузится только когда выбраны «Услуги» с 3D),
     // вид сверху под углом, медленно поворачивается, окна мягко светятся
     g=>{view(0,3.1,7.4,-.3);const warm=[];
-      new T.GLTFLoader().load('media/niche-home.glb?v=20261204d',gl=>{if(!g.parent)return;const m=gl.scene,bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
+      new T.GLTFLoader().load('media/niche-home.glb?v=20261205',gl=>{if(!g.parent)return;const m=gl.scene,bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
         const k=2.25/bx.getBoundingSphere(new T.Sphere()).radius;m.position.set(-c.x*k,-bx.min.y*k-.8,-c.z*k);m.scale.setScalar(k);
         m.traverse(o=>{if(!o.isMesh)return;if(o.material.name.startsWith('warmlight'))warm.push([o.material,o.material.emissiveIntensity]);if(mob&&o.material.transmission>0){o.material.transmission=0;o.material.transparent=true;o.material.opacity=.4;}});
         g.add(m);if(on){render();blit();}});
@@ -1150,7 +1164,7 @@ redraw=()=>{if(!st.feat[3])D3?.off();paint(L,drawDesk);paint(P,drawPhone);drawCh
 if(!calm)addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
   wrap.style.setProperty('--px',((e.clientX/innerWidth-.5)*-10).toFixed(1)+'px');wrap.style.setProperty('--py',((e.clientY/innerHeight-.5)*-6).toFixed(1)+'px');},{passive:true});
 redraw();place();
-if(document.fonts)Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa'))).then(redraw,()=>{});
+if(document.fonts)fontsCss.then(()=>Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa')))).then(redraw,()=>{});
 return {};
 }
 })();
@@ -1330,7 +1344,7 @@ function heroBall(small){
       const line=(txt,px,y)=>{let x=1024/2-width(txt,px)/2;g.font=font(px);g.lineWidth=px*.018;for(const ch of txt){g.fillText(ch,x,y);g.strokeText(ch,x,y);x+=g.measureText(ch).width+.09*px;}};
       const px=200*820/width(PRINT[0],200),p2=px*.72,c1=px*.72,c2=p2*.72,gap=px*.2,top=(512-c1-gap-c2)/2;
       line(PRINT[0],px,top+c1);line(PRINT[1],p2,top+c1+gap+c2);ink.needsUpdate=true;}
-    drawInk();if(document.fonts)document.fonts.load('600 100px Unbounded').then(drawInk,()=>{});
+    drawInk();if(document.fonts)fontsCss.then(()=>document.fonts.load('600 100px Unbounded')).then(drawInk,()=>{});
     const nd=new Uint8Array(64*64*64);for(let i=0,q=12345;i<nd.length;i++){q^=q<<13;q^=q>>>17;q^=q<<5;nd[i]=q&255;}
     const nz=new T.Data3DTexture(nd,64,64,64);nz.format=T.RedFormat;nz.magFilter=nz.minFilter=T.LinearFilter;nz.wrapS=nz.wrapT=nz.wrapR=T.RepeatWrapping;nz.unpackAlignment=1;nz.needsUpdate=true;
     const bend={value:new T.Vector3()};
@@ -1551,7 +1565,7 @@ if(ns){
     // трафарет на струнах, как у настоящих ракеток: монограмма демо-клуба «КОРТ 7» с мяча, краска только на самих струнах
     const logo=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
       x.font='800 150px Unbounded, Manrope, sans-serif';x.fillText('К7',w/2,h/2+8);},false);
-    if(document.fonts)document.fonts.load('800 150px Unbounded','К7').then(()=>logo.paint(),()=>{});
+    if(document.fonts)fontsCss.then(()=>document.fonts.load('800 150px Unbounded','К7')).then(()=>logo.paint(),()=>{});
     strM.onBeforeCompile=sh=>{sh.uniforms.uLogo={value:logo.tex};
       sh.vertexShader='varying vec2 vLP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position.xy;');
       sh.fragmentShader='uniform sampler2D uLogo;varying vec2 vLP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -1652,7 +1666,7 @@ if(ns){
           room.intensity=night*6;sc.environmentIntensity=.28+.72*d; // к вечеру студия темнеет
           const f=1+Math.sin(s*1.3)*.05;warmM.forEach(([m,e])=>m.emissiveIntensity=e*f*(.6+night*.7));
           uT.uT.value=calm?0:s;tr.forEach((t,i)=>t.rotation.z=calm?0:Math.sin(s*1.1+i)*.02);};}];
-    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261204d',g=>ok(prep(g.scene)),undefined,no));
+    const get=name=>new Promise((ok,no)=>loader.load('media/niche-'+name+'.glb?v=20261205',g=>ok(prep(g.scene)),undefined,no));
     const loadNiche=k=>{if(done.has(k)||k!==3)return Promise.resolve();done.add(k);
       // модель появляется, когда загрузилась: если ниша уже на экране, она заново «вырастает» на подиуме
       return get(files[k]).then(r=>{swap(groups[k],r,null);groups[k].userData.tick=ticks[k](r);if(shownN===k&&!leaving){born=0;boom=true;}});};
