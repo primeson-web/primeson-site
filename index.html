@@ -1184,8 +1184,8 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.3,6.4);cam.lookAt(0,-.05,0);
   scene.add(new T.HemisphereLight(0xffffff,0x3a4060,1.1));const key=new T.DirectionalLight(0xffffff,2.4);key.position.set(3,5,4);scene.add(key);
   const rim=new T.DirectionalLight(0xffe2b0,2.2);rim.position.set(-4,2,-4);scene.add(rim);
-  import('three/addons/environments/RoomEnvironment.js').then(m=>{scene.environment=new T.PMREMGenerator(r).fromScene(new m.RoomEnvironment(),.04).texture;scene.environmentIntensity=.7;if(on){render();blit();}}).catch(()=>{});
-  const accents=[];let accHex='';
+  import('three/addons/environments/RoomEnvironment.js').then(m=>{scene.environment=new T.PMREMGenerator(r).fromScene(new m.RoomEnvironment(),.04).texture;scene.environmentIntensity=.7;if(on){render();blit();}window.__cmp3d?.refresh();}).catch(()=>{});
+  let accents=[];
   const P=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.4,metalness:0,clearcoat:.3,...o});
   const A=(o={})=>{const m=P(0xffffff,o);accents.push(m);return m;};
   const mesh=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;};
@@ -1219,7 +1219,7 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
       new T.GLTFLoader().load('media/niche-home.glb?v=20261205',gl=>{if(!g.parent)return;const m=gl.scene,bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
         const k=2.25/bx.getBoundingSphere(new T.Sphere()).radius;m.position.set(-c.x*k,-bx.min.y*k-.8,-c.z*k);m.scale.setScalar(k);
         m.traverse(o=>{if(!o.isMesh)return;if(o.material.name.startsWith('warmlight'))warm.push([o.material,o.material.emissiveIntensity]);if(mob&&o.material.transmission>0){o.material.transmission=0;o.material.transparent=true;o.material.opacity=.4;}});
-        g.add(m);if(on){render();blit();}});
+        g.add(m);if(on){render();blit();}window.__cmp3d?.refresh();});
       return t=>{g.rotation.y=t*.3-.4;const f=1+Math.sin(t*1.3)*.15;warm.forEach(([m,e])=>m.emissiveIntensity=e*f);};},
     // авто: купе в цвете сайта (металлик под лаком) на поворотном подиуме: скруглённый кузов с завалом боковин, панорамная крыша,
     // колёсные арки, многоспицевые диски с тормозами, LED-фары и задняя световая полоса; раз в несколько секунд фары мигают «открытием»
@@ -1261,18 +1261,44 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
       mesh(car,new T.BoxGeometry(.04,.08,.7),P(0x08090b,{roughness:.35,metalness:.4}),1.55,.27,0);
       const tail=new T.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1a1a,emissiveIntensity:1.6});mesh(car,new T.BoxGeometry(.03,.035,1.0),tail,-1.545,.5,0);
       return t=>{g.rotation.y=t*.38-.7;const c=t%6,blink=c>4.6&&c<4.75||c>4.95&&c<5.1;head.emissiveIntensity=blink?6:2.2;tail.emissiveIntensity=blink?4:1.6;};}];
-  let cur=-1,root=null,tick=null,t0=performance.now(),on=false,vis=false,raf=0;const regs=new Map();
-  const build=()=>{if(cur===st.niche)return;cur=st.niche;if(root){scene.remove(root);root.traverse(o=>o.geometry?.dispose());}accents.length=0;accHex='';
-    view(0,1.3,6.4,-.05);root=new T.Group();tick=B[cur](root);scene.add(root);};
-  const render=()=>{const hex=COLORS[st.color][1];if(hex!==accHex){accHex=hex;accents.forEach(m=>m.color.set(hex));}tick&&tick(calm?1.2:(performance.now()-t0)/1000);r.render(scene,cam);};
+  // фитнес для блока сравнения (там слева шаблон фитнес-клуба): гиря в цвете сайта с ручкой из стали и гантель-гексагон рядом
+  const FIT=g=>{view(0,1.15,6.6,-.15);g.position.y=-.35;
+    const bell=new T.Group();g.add(bell);
+    const prof=[[0,-.86],[.42,-.86],[.62,-.8],[.82,-.55],[.9,-.2],[.86,.15],[.72,.45],[.5,.66],[.26,.76],[0,.78]].map(([a,b])=>new T.Vector2(a,b));
+    const coat=A({roughness:.42,clearcoat:.6,clearcoatRoughness:.25});mesh(bell,new T.LatheGeometry(prof,64),coat);
+    const steel=P(0xc4c9d2,{metalness:1,roughness:.28,clearcoat:0});
+    const path=new T.CatmullRomCurve3([[-.46,.5,0],[-.6,.95,0],[-.5,1.3,0],[0,1.42,0],[.5,1.3,0],[.6,.95,0],[.46,.5,0]].map(v=>new T.Vector3(...v)));
+    mesh(bell,new T.TubeGeometry(path,64,.11,20,false),steel);
+    // табличка с весом на лицевой стороне
+    const lc=document.createElement('canvas');lc.width=lc.height=256;{const x=lc.getContext('2d');x.fillStyle='#14161c';x.beginPath();x.arc(128,128,128,0,7);x.fill();
+      x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='800 120px Unbounded, sans-serif';x.fillText('16',128,116);x.font='800 44px Manrope, sans-serif';x.fillText('KG',128,196);}
+    const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=4;
+    const badge=mesh(bell,new T.CircleGeometry(.3,48),new T.MeshPhysicalMaterial({map:lt,roughness:.35,clearcoat:1}),0,-.12,.905);badge.rotation.x=-.06;
+    blob(g,2.2,2.2,-.87,.9);
+    // гантель лежит перед гирей: шестигранные обрезиненные головы, хромированная рукоять с насечкой
+    const db=new T.Group();db.position.set(1.05,-.62,.75);db.rotation.y=-.5;db.scale.setScalar(.9);g.add(db);
+    const rub=P(0x16181d,{roughness:.75,clearcoat:.15}),chrome=P(0xd9dde3,{metalness:1,roughness:.12,clearcoat:0});
+    const bar=mesh(db,new T.CylinderGeometry(.065,.065,.95,24),chrome);bar.rotation.z=Math.PI/2;
+    [-1,1].forEach(sd=>{const h=mesh(db,new T.CylinderGeometry(.27,.27,.34,6),rub,sd*.62,0,0);h.rotation.z=Math.PI/2;
+      const c=mesh(db,new T.CylinderGeometry(.1,.1,.36,24),chrome,sd*.62,0,0);c.rotation.z=Math.PI/2;});
+    blob(g,1.8,.9,-.86,.7).position.set(1.05,-.87,.75);
+    return t=>{bell.rotation.y=Math.sin(t*.55)*.75;const h=(Math.sin(t*1.3)+1)/2;bell.position.y=h*.12;g.rotation.y=Math.sin(t*.3)*.12;};};
+  // две «ячейки» на один рендер: макет конструктора и блок сравнения (у каждой своя сцена ниши, камера и цвет)
+  const slot=()=>({cur:-1,root:null,tick:null,acc:[],hex:'',cp:new T.Vector3(),cq:new T.Quaternion()});
+  const mkS=slot(),cmS=slot();let t0=performance.now(),on=false,vis=false,raf=0;const regs=new Map();
+  const build=(S=mkS)=>{if(S.cur===st.niche)return;S.cur=st.niche;if(S.root){scene.remove(S.root);S.root.traverse(o=>o.geometry?.dispose());}
+    accents=S.acc=[];S.hex='';view(0,1.3,6.4,-.05);S.root=new T.Group();S.tick=(S===cmS&&S.cur===0?FIT:B[S.cur])(S.root);scene.add(S.root);S.cp.copy(cam.position);S.cq.copy(cam.quaternion);};
+  const render=(S=mkS)=>{if(!S.root)return;const hex=COLORS[st.color][1];if(hex!==S.hex){S.hex=hex;S.acc.forEach(m=>m.color.set(hex));}
+    [mkS,cmS].forEach(o=>o.root&&(o.root.visible=o===S));cam.position.copy(S.cp);cam.quaternion.copy(S.cq);
+    S.tick&&S.tick(calm?1.2:(performance.now()-t0)/1000);r.render(scene,cam);};
   const blit=()=>{regs.forEach((g,c)=>{const S=g.r*1.45,[bx,by,bw,bh,br]=g.ban;c.save();c.beginPath();c.rect(g.x-S,g.y-S,S*2,S*2);c.clip();box(c,bx,by,bw,bh,br,grad(c,bx,by,bw,bh));c.drawImage(r.domElement,g.x-S,g.y-S,S*2,S*2);c.restore();});};
   // вторая цель: правая сторона блока сравнения (тот же рендер, кадр копируется в её холст без баннера)
   let cmp=null,cvis=false;const mk=()=>on&&vis&&st.feat[3],cmpDraw=()=>{const c=cmp.getContext('2d');c.clearRect(0,0,cmp.width,cmp.height);c.drawImage(r.domElement,0,0,cmp.width,cmp.height);};
-  const loop=()=>{raf=0;const a=mk(),b=cmp&&cvis;if(calm||!(a||b))return;build();render();if(a)blit();if(b)cmpDraw();raf=requestAnimationFrame(loop);};
+  const loop=()=>{raf=0;const a=mk(),b=cmp&&cvis;if(calm||!(a||b))return;if(a){build();render();blit();}if(b){build(cmS);render(cmS);cmpDraw();}raf=requestAnimationFrame(loop);};
   const kick=()=>{if(!raf&&!calm&&(mk()||cmp&&cvis))raf=requestAnimationFrame(loop);};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick();}).observe(stage);
   window.__cmp3d={attach(c){cmp=c;c.width=c.height=SZ;new IntersectionObserver(e=>{cvis=e[0].isIntersecting;kick();}).observe(c);this.refresh();},
-    refresh(){if(!cmp)return;build();render();cmpDraw();kick();}};window.dispatchEvent(new Event('cmp3d'));
+    refresh(){if(!cmp)return;build(cmS);render(cmS);cmpDraw();kick();}};window.dispatchEvent(new Event('cmp3d'));
   return {place(c,x,y,rr,ban){build();regs.set(c,{x,y,r:rr,ban});on=true;render();const S=rr*1.45;c.drawImage(r.domElement,x-S,y-S,S*2,S*2);kick();},
     off(){regs.clear();on=false;}};})();
 const paint=(s,fn)=>{const c=s.cv.getContext('2d');c.setTransform(s.res,0,0,s.res,0,0);fn(c,s.cw,s.ch);};
