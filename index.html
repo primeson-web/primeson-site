@@ -142,11 +142,11 @@ body{overflow-x:clip}
 @media (max-width:600px){.view{height:440px}}
 .view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;--m:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}
 /* ресторан: пререндер 360° поверх сцены ниш, квадрат по высоте блока; на компьютере смещён вправо, как 3D-сцена */
-#nview .turn{position:absolute;top:5%;height:94%;aspect-ratio:1;left:50%;transform:translateX(calc(-50% + var(--tsh,0px)));z-index:1;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;touch-action:pan-y}
+#nview .turn{position:absolute;top:15%;height:80%;aspect-ratio:1;left:50%;transform:translateX(calc(-50% + var(--tsh,0px)));z-index:1;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;touch-action:pan-y}
 #nview .turn.on{opacity:1;visibility:visible;transition:opacity .5s .25s}
 #nview .turn canvas{width:100%;height:100%;display:block;-webkit-mask-image:none;mask-image:none}
 @media (min-width:900px){#nview .turn{--tsh:min(90px,6vw)}}
-@media (max-width:700px){#nview .turn{top:21%;height:74%}} /* телефон: подиум с запасом по краям экрана и ниже уведомлений */
+@media (max-width:700px){#nview .turn{top:29%;height:62%}} /* телефон: подиум с запасом по краям экрана и ниже уведомлений */
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .tabs button{background:transparent;color:var(--ink);border-color:var(--line);font-size:14px;padding:10px 16px}
 .tabs button[aria-pressed=true]{border-color:var(--spark);background:rgba(255,181,71,.14)}
@@ -1464,7 +1464,7 @@ const ns=mini('nview',[6.2,5.2],(a,s)=>{
   const d=a.dist*(narrow?1.04:.98)*(1+.12*sw),el=.24+tilt+.08*sw;a.camera.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);a.camera.lookAt(0,-.74,0);
   const W=a.el.clientWidth,H=a.el.clientHeight,sh=W>=900?Math.min(90,W*.06):0;if(sh)a.camera.setViewOffset(W,H,-sh,0,W,H);else if(a.camera.view)a.camera.clearViewOffset();
 });
-if(ns)ns.idle=()=>niche===shownN&&(niche===2&&foodTurn.on||niche===1&&clinicTurn.on)&&!leaving&&born>=1; // ресторан и клиника: пререндер поверх, 3D-сцена стоит
+if(ns)ns.idle=()=>niche===shownN&&(niche===2&&foodTurn.on||niche===1&&clinicTurn.on)&&!leaving&&born>=1&&!bits.some(b=>b.burst>0); // ресторан и клиника: пререндер поверх, 3D-сцена стоит (искры сначала догорают)
 function theme(){if(!ringMat)return;const m=MOOD[shownN];if(ns)ns.scene.environmentIntensity=1;if(keyL){keyL.position.copy(keyHome);if(m.key!==null)keyT.copy(raw(m.key));}const c=NICHES[shownN][2];ringMat.color.set(c);podGlow?.color.set(c);glowS.material.color.set(c);rimT.copy(raw(0xffffff)).lerp(raw(c),m.rim);
   nview.parentElement.style.setProperty('--nc',c);bits.forEach(b=>b.s.material.color.set(c));}
 if(ns){
