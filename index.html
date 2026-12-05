@@ -37,7 +37,10 @@
    {"@type":"Offer","itemOffered":{"@type":"Service","name":"Интеграция сайта с CRM","description":"Карточка клиента создаётся в CRM автоматически"}},
    {"@type":"Offer","itemOffered":{"@type":"Service","name":"Онлайн-запись","description":"Выбор времени и запись прямо на сайте"}},
    {"@type":"Offer","itemOffered":{"@type":"Service","name":"Многоязычный сайт"}},
-   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Telegram-боты и автоматизация"}}]}}
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Telegram-боты и автоматизация"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"SMM: ведение Instagram, TikTok и Threads"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Таргетированная реклама Facebook и Instagram"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Реклама Google Ads"}}]}}
 ]}
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffb547'/%3E%3C/svg%3E">
@@ -84,6 +87,8 @@ button:disabled{opacity:.55;cursor:default}
 #stage{flex:1;min-height:380px;position:relative;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* телефон: заглушка видна сразу, ещё до загрузки скриптов (быстрее первая отрисовка), видео потом ложится поверх */
+@media (max-width:700px),(pointer:coarse){#stage{background:url(media/hero-poster.webp) center/cover no-repeat}}
 footer{display:flex;justify-content:center}
 .down{font-size:13px;font-weight:600;color:var(--mute);text-decoration:none;padding:8px 12px}
 .down:hover{color:var(--ink)}
@@ -111,8 +116,8 @@ ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:re
 li{font-size:12px;color:var(--mute);border-top:4px solid var(--line);padding-top:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
 li i{display:block;height:4px;margin-top:-12px;margin-bottom:8px;background:var(--spark);transform-origin:left;transform:scaleX(0)}
 li.on{color:var(--ink);font-weight:800}
-.skip{align-self:center;font-size:12px;color:var(--mute);margin-top:12px}
-@media (max-width:480px){ol{grid-template-columns:repeat(5,auto);gap:5px}li{font-size:9.5px;overflow-wrap:normal}}
+.skip{align-self:center;font-size:12px;color:var(--mute);margin-top:4px;padding:10px 12px}
+@media (max-width:480px){ol{grid-template-columns:repeat(5,auto);gap:5px}li{font-size:clamp(10.5px,3.3vw,12px);overflow-wrap:normal}}
 .maker{max-width:1180px;margin:0 auto;padding-block:64px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head head" "form view" "form sum";gap:20px 32px}
 .mhead{grid-area:head;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 #mform{grid-area:form;display:flex;flex-direction:column;gap:22px}
@@ -231,7 +236,7 @@ h3{font:600 20px var(--display);margin:0}
 #crange:focus-visible~.cline span,.cview:has(#crange:focus-visible) .cline span{outline:3px solid #fff;outline-offset:2px}
 .clists{display:grid;grid-template-columns:1fr 1fr;gap:16px}.clists ul{margin:0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .clists li{font-size:15px;color:inherit;border:0;padding:0;text-align:left}.cl-bad li::before{content:"✕  ";color:#e0675f}.cl-good{border-color:color-mix(in srgb,var(--spark) 40%,var(--line))!important}.cl-good li::before{content:"✓  ";color:var(--spark)}.cl-bad{color:var(--mute)}
-@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-orb.is3d{display:block;order:3;width:62%;margin:-6% 0 0 auto}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
+@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-orb.is3d{display:block;order:3;width:62%;margin:-6% 0 0 auto}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.cb-cookie{bottom:17%}.clists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cg-orb,.cg-toast{animation:none}}
 </style>
 <main>
@@ -269,16 +274,18 @@ h3{font:600 20px var(--display);margin:0}
   </div>
 </section>
 <section id="maker" class="maker" aria-label="Конструктор сайта">
-  <div class="mhead"><h2>Соберите свой сайт</h2><p>Ответьте на три вопроса. Макет и ориентировочная цена меняются сразу.</p></div>
+  <div class="mhead"><h2>Соберите свой сайт</h2><p>Ответьте на вопросы. Макет и ориентировочная цена сайта меняются сразу. Продвижение в соцсетях и рекламу можно заказать здесь же.</p></div>
   <form id="mform">
     <fieldset><legend>1. Чем занимается бизнес?</legend><div class="opts"><label><input type="radio" id="niche0" name="niche" value="0" checked><span>Спорт</span></label><label><input type="radio" id="niche1" name="niche" value="1"><span>Клиника</span></label><label><input type="radio" id="niche2" name="niche" value="2"><span>Ресторан</span></label><label><input type="radio" id="niche3" name="niche" value="3"><span>Услуги</span></label><label><input type="radio" id="niche4" name="niche" value="4"><span>Продажа авто</span></label></div></fieldset>
     <fieldset><legend>2. Какой цвет ближе?</legend><div class="opts"><label><input type="radio" id="color0" name="color" value="0" checked><span><i class="dot" style="background:#4d6bff"></i>Синий</span></label><label><input type="radio" id="color1" name="color" value="1"><span><i class="dot" style="background:#14a874"></i>Зелёный</span></label><label><input type="radio" id="color2" name="color" value="2"><span><i class="dot" style="background:#f0575a"></i>Коралл</span></label><label><input type="radio" id="color3" name="color" value="3"><span><i class="dot" style="background:#8b4dff"></i>Фиолет</span></label></div></fieldset>
     <fieldset><legend>3. Что должен уметь сайт?</legend><div class="opts"><label><input type="checkbox" id="feat0" name="feat" value="0" checked><span>Заявки в Telegram</span></label><label><input type="checkbox" id="feat1" name="feat" value="1"><span>CRM</span></label><label><input type="checkbox" id="feat2" name="feat" value="2"><span>Онлайн-запись</span></label><label><input type="checkbox" id="feat3" name="feat" value="3"><span>3D-сцена</span></label><label><input type="checkbox" id="feat4" name="feat" value="4"><span>Несколько языков</span></label></div></fieldset>
+    <fieldset><legend>4. Нужно ли продвижение?</legend><div class="opts"><label><input type="checkbox" id="extra0" name="extra" value="0"><span>SMM: Instagram, TikTok, Threads</span></label><label><input type="checkbox" id="extra1" name="extra" value="1"><span>Реклама Facebook и Instagram</span></label><label><input type="checkbox" id="extra2" name="extra" value="2"><span>Реклама Google Ads</span></label></div></fieldset>
   </form>
   <div id="mstage" role="img" aria-label="3D-макет вашего сайта"></div>
   <div class="sum">
     <div class="price" id="price" aria-live="polite">от €350</div>
     <p>Предварительный расчёт. Точную цену назову после обсуждения задачи.</p>
+    <p id="xnote" hidden>SMM и реклама считаются отдельно, после короткого брифа. Рекламный бюджет платформам оплачивается отдельно.</p>
     <textarea id="msg" readonly aria-label="Текст заявки"></textarea>
     <div class="actions"><a class="cta" id="tg" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Отправить в Telegram</a><button type="button" id="copy">Скопировать текст</button></div>
     <p>Telegram: @yaroslav_primeson</p>
@@ -317,7 +324,7 @@ h3{font:600 20px var(--display);margin:0}
 <section id="end" class="end">
   <div id="orb" aria-hidden="true"></div>
   <h2>Соберём такой путь для вашего бизнеса</h2>
-  <p>Напишите, чем занимаетесь и что должен делать сайт.</p>
+  <p>Сайт, соцсети и реклама в одних руках. Напишите, чем занимаетесь и что нужно.</p>
   <a class="cta" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Написать в Telegram</a>
   <p>@yaroslav_primeson</p>
 </section>
@@ -459,6 +466,7 @@ if (lite && !fromTap) {
   btn.addEventListener('click', () => { v.remove(); hero(true); }, {once: true});
   return;
 }
+stage.style.background = 'none'; // живая сцена: заглушка-фон больше не нужна
 const skipIntro = calm || fromTap;
 let renderer;
 try { renderer = new THREE.WebGLRenderer({antialias:window.AA3D, alpha:true}); }
@@ -1097,6 +1105,7 @@ return {rename,wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize
 <script type="module">
 (() => {
 // Цены и тексты меняются здесь
+const EXTRAS=['SMM: Instagram, TikTok, Threads','Реклама Facebook и Instagram','Реклама Google Ads'];
 const BASE=300, FEATS=[['Заявки в Telegram',50],['CRM',150],['Онлайн-запись',120],['3D-сцена',250],['Несколько языков',80]];
 const NICHES=[
 {n:'Спорт',brand:'Корт 7',h:['Тренировки','рядом с домом'],b:'Записаться',cards:['Группы','Лично','Турниры']},
@@ -1105,15 +1114,16 @@ const NICHES=[
 {n:'Услуги',brand:'Мастер Дом',h:['Ремонт точно','в срок'],b:'Рассчитать',cards:['Квартиры','Офисы','Дизайн']},
 {n:'Продажа авто',brand:'Авто Город',h:['Авто с пробегом','с гарантией'],b:'Подобрать авто',cards:['В наличии','Trade-in','Кредит']}];
 const COLORS=[['Синий','#4d6bff','#9b5cff'],['Зелёный','#14a874','#8fd14f'],['Коралл','#f0575a','#ffa04d'],['Фиолет','#8b4dff','#e05cc8']];
-const form=document.getElementById('mform'),priceEl=document.getElementById('price'),msg=document.getElementById('msg'),tg=document.getElementById('tg'),copy=document.getElementById('copy');
+const extraNote=document.getElementById('xnote'),form=document.getElementById('mform'),priceEl=document.getElementById('price'),msg=document.getElementById('msg'),tg=document.getElementById('tg'),copy=document.getElementById('copy');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st,redraw=()=>{};
-function read(){const v=n=>+form.querySelector(`[name=${n}]:checked`).value;st={niche:v('niche'),color:v('color'),feat:FEATS.map((_,i)=>document.getElementById('feat'+i).checked)};}
+function read(){const v=n=>+form.querySelector(`[name=${n}]:checked`).value;st={niche:v('niche'),color:v('color'),feat:FEATS.map((_,i)=>document.getElementById('feat'+i).checked),extra:EXTRAS.filter((_,i)=>document.getElementById('extra'+i).checked)};}
 function update(){
   read();const chosen=FEATS.filter((_,i)=>st.feat[i]),sum=chosen.reduce((a,f)=>a+f[1],BASE);
   // цена пересчитывается плавно, от прежнего числа к новому
   const from=+priceEl.dataset.v||sum;priceEl.dataset.v=sum;if(calm||from===sum)priceEl.textContent='от €'+sum;else{const t0=performance.now(),run=now=>{const q=Math.min(1,(now-t0)/450),e=1-Math.pow(1-q,3);priceEl.textContent='от €'+Math.round(from+(sum-from)*e);if(q<1)requestAnimationFrame(run);};requestAnimationFrame(run);}
-  msg.value=`Здравствуйте! Хочу сайт.\nСфера: ${NICHES[st.niche].n}\nЦвет: ${COLORS[st.color][0]}\nФункции: ${chosen.map(f=>f[0]).join(', ')||'только страница'}\nОриентир на сайте: от €${sum}`;
+  msg.value=`Здравствуйте! Хочу сайт.\nСфера: ${NICHES[st.niche].n}\nЦвет: ${COLORS[st.color][0]}\nФункции: ${chosen.map(f=>f[0]).join(', ')||'только страница'}${st.extra.length?'\nПродвижение: '+st.extra.join(', '):''}\nОриентир на сайте: от €${sum}`;
+  extraNote.hidden=!st.extra.length;
   tg.href='https://t.me/yaroslav_primeson?text='+encodeURIComponent(msg.value);
   window.__maker={N:NICHES[st.niche],C:COLORS[st.color],feat:st.feat};window.dispatchEvent(new Event('maker')); // блок сравнения повторяет выбор
   copy.textContent='Скопировать текст';redraw();
@@ -1265,18 +1275,21 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   // (tools/realism/fitness_turntable.py, media/fit360): гиря 16 KG, гантель-гексагон с насечкой, олимпийский блин 20 KG,
   // настоящие тени на фоне сайта. Набор покачивается ±24° (25 кадров, соседние смешиваются). Блин в рендере серый:
   // кадр умножается на цвет сайта по маске блина (kNN, прозрачность = блин), результат кэшируется до смены цвета.
-  const FIT=(()=>{const N=25,dir=big?'d':'m',FS=big?720:520,img=[],msk=[],out=[],outHex=[],tone=document.createElement('canvas');let req=false;
+  // Авто (ниша 4) так же: серебристый кузов перекрашивается режимом «цвет» (яркость и блики кадра сохраняются), плюс лёгкое умножение.
+  const SEQ=(base,tint)=>{const N=25,dir=big?'d':'m',FS=big?720:520,img=[],msk=[],out=[],outHex=[],tone=document.createElement('canvas');let req=false;
     tone.width=tone.height=FS;
     const load=()=>{if(req)return;req=true;[...Array(N).keys()].sort((a,b)=>Math.abs(a-12)-Math.abs(b-12)).forEach(i=>{
       const n=String(i).padStart(2,'0'),a=new Image(),k=new Image(),ok=()=>{if(a.naturalWidth&&k.naturalWidth){img[i]=a;msk[i]=k;window.__cmp3d?.refresh();}};
-      a.onload=k.onload=ok;a.src=`media/fit360/${dir}/${n}.webp?v=20261205`;k.src=`media/fit360/${dir}/k${n}.webp?v=20261205`;});};
+      a.onload=k.onload=ok;a.src=`media/${base}/${dir}/${n}.webp?v=20261205`;k.src=`media/${base}/${dir}/k${n}.webp?v=20261205`;});};
     const comp=(i,hex)=>{if(out[i]&&outHex[i]===hex)return out[i];const c=out[i]||document.createElement('canvas'),x=c.getContext('2d'),t=tone.getContext('2d');c.width=c.height=FS;
       t.globalCompositeOperation='source-over';t.clearRect(0,0,FS,FS);t.fillStyle=hex;t.fillRect(0,0,FS,FS);t.globalCompositeOperation='destination-in';t.drawImage(msk[i],0,0,FS,FS);
-      x.drawImage(img[i],0,0,FS,FS);x.globalCompositeOperation='multiply';x.drawImage(tone,0,0);x.globalCompositeOperation='source-over';out[i]=c;outHex[i]=hex;return c;};
+      x.drawImage(img[i],0,0,FS,FS);tint(x,tone);x.globalCompositeOperation='source-over';x.globalAlpha=1;out[i]=c;outHex[i]=hex;return c;};
     return {FS,draw(c,t){load();const x=c.getContext('2d'),W=c.width,hex=COLORS[st.color][1];x.clearRect(0,0,W,W);
       const fi=(calm?.5:(Math.sin(t*.38)+1)/2)*(N-1),i0=Math.floor(fi),f=fi-i0;let a=-1;
       for(let d=0;d<N&&a<0;d++)a=img[i0+d]?i0+d:img[i0-d]?i0-d:-1;if(a<0)return;
-      x.drawImage(comp(a,hex),0,0,W,W);if(a===i0&&f>.02&&img[i0+1]){x.globalAlpha=f;x.drawImage(comp(i0+1,hex),0,0,W,W);x.globalAlpha=1;}}};})();
+      x.drawImage(comp(a,hex),0,0,W,W);if(a===i0&&f>.02&&img[i0+1]){x.globalAlpha=f;x.drawImage(comp(i0+1,hex),0,0,W,W);x.globalAlpha=1;}}};};
+  const SEQS={0:SEQ('fit360',(x,t)=>{x.globalCompositeOperation='multiply';x.drawImage(t,0,0);}),
+    4:SEQ('car360',(x,t)=>{x.globalCompositeOperation='color';x.drawImage(t,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=.6;x.drawImage(t,0,0);})};
   // две «ячейки» на один рендер: макет конструктора и блок сравнения (у каждой своя сцена ниши, камера и цвет)
   const slot=()=>({cur:-1,root:null,tick:null,acc:[],hex:'',cp:new T.Vector3(),cq:new T.Quaternion()});
   const mkS=slot(),cmS=slot();let t0=performance.now(),on=false,vis=false,raf=0;const regs=new Map();
@@ -1288,12 +1301,12 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   const blit=()=>{regs.forEach((g,c)=>{const S=g.r*1.45,[bx,by,bw,bh,br]=g.ban;c.save();c.beginPath();c.rect(g.x-S,g.y-S,S*2,S*2);c.clip();box(c,bx,by,bw,bh,br,grad(c,bx,by,bw,bh));c.drawImage(r.domElement,g.x-S,g.y-S,S*2,S*2);c.restore();});};
   // вторая цель: правая сторона блока сравнения (тот же рендер, кадр копируется в её холст без баннера)
   let cmp=null,cvis=false;const mk=()=>on&&vis&&st.feat[3],cmpDraw=()=>{const c=cmp.getContext('2d');c.clearRect(0,0,cmp.width,cmp.height);c.drawImage(r.domElement,0,0,cmp.width,cmp.height);};
-  // спорт — кадры рендера, остальные ниши — живая сцена
-  const cmpFrame=()=>{if(st.niche===0)FIT.draw(cmp,(performance.now()-t0)/1000);else{build(cmS);render(cmS);cmpDraw();}};
+  // спорт и авто — кадры рендера, остальные ниши — живая сцена
+  const cmpFrame=()=>{const q=SEQS[st.niche];if(q)q.draw(cmp,(performance.now()-t0)/1000);else{build(cmS);render(cmS);cmpDraw();}};
   const loop=()=>{raf=0;const a=mk(),b=cmp&&cvis;if(calm||!(a||b))return;if(a){build();render();blit();}if(b)cmpFrame();raf=requestAnimationFrame(loop);};
   const kick=()=>{if(!raf&&!calm&&(mk()||cmp&&cvis))raf=requestAnimationFrame(loop);};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick();}).observe(stage);
-  window.__cmp3d={attach(c){cmp=c;c.width=c.height=Math.max(SZ,FIT.FS);new IntersectionObserver(e=>{cvis=e[0].isIntersecting;kick();}).observe(c);this.refresh();},
+  window.__cmp3d={attach(c){cmp=c;c.width=c.height=Math.max(SZ,SEQS[0].FS);new IntersectionObserver(e=>{cvis=e[0].isIntersecting;kick();}).observe(c);this.refresh();},
     refresh(){if(!cmp)return;cmpFrame();kick();}};window.dispatchEvent(new Event('cmp3d'));
   return {place(c,x,y,rr,ban){build();regs.set(c,{x,y,r:rr,ban});on=true;render();const S=rr*1.45;c.drawImage(r.domElement,x-S,y-S,S*2,S*2);kick();},
     off(){regs.clear();on=false;}};})();
