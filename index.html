@@ -1262,10 +1262,10 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
       const tail=new T.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1a1a,emissiveIntensity:1.6});mesh(car,new T.BoxGeometry(.03,.035,1.0),tail,-1.545,.5,0);
       return t=>{g.rotation.y=t*.38-.7;const c=t%6,blink=c>4.6&&c<4.75||c>4.95&&c<5.1;head.emissiveIntensity=blink?6:2.2;tail.emissiveIntensity=blink?4:1.6;};}];
   // фитнес для блока сравнения (там слева шаблон фитнес-клуба): гиря в цвете сайта с ручкой из стали и гантель-гексагон рядом
-  const FIT=g=>{view(0,1.15,6.6,-.15);g.position.y=-.35;
+  const FIT=g=>{view(0,1.2,7.6,-.12);g.position.y=-.35;
     const bell=new T.Group();g.add(bell);
-    const prof=[[0,-.86],[.42,-.86],[.62,-.8],[.82,-.55],[.9,-.2],[.86,.15],[.72,.45],[.5,.66],[.26,.76],[0,.78]].map(([a,b])=>new T.Vector2(a,b));
-    const coat=A({roughness:.42,clearcoat:.6,clearcoatRoughness:.25});mesh(bell,new T.LatheGeometry(prof,64),coat);
+    const prof=new T.SplineCurve([[0,-.86],[.42,-.86],[.62,-.8],[.82,-.55],[.9,-.2],[.86,.15],[.72,.45],[.5,.66],[.26,.76],[0,.78]].map(([a,b])=>new T.Vector2(a,b))).getPoints(48);
+    const coat=A({roughness:.42,clearcoat:.6,clearcoatRoughness:.25});mesh(bell,new T.LatheGeometry(prof,96),coat);
     const steel=P(0xc4c9d2,{metalness:1,roughness:.28,clearcoat:0});
     const path=new T.CatmullRomCurve3([[-.46,.5,0],[-.6,.95,0],[-.5,1.3,0],[0,1.42,0],[.5,1.3,0],[.6,.95,0],[.46,.5,0]].map(v=>new T.Vector3(...v)));
     mesh(bell,new T.TubeGeometry(path,64,.11,20,false),steel);
@@ -1273,16 +1273,18 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     const lc=document.createElement('canvas');lc.width=lc.height=256;{const x=lc.getContext('2d');x.fillStyle='#14161c';x.beginPath();x.arc(128,128,128,0,7);x.fill();
       x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='800 120px Unbounded, sans-serif';x.fillText('16',128,116);x.font='800 44px Manrope, sans-serif';x.fillText('KG',128,196);}
     const lt=new T.CanvasTexture(lc);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=4;
-    const badge=mesh(bell,new T.CircleGeometry(.3,48),new T.MeshPhysicalMaterial({map:lt,roughness:.35,clearcoat:1}),0,-.12,.905);badge.rotation.x=-.06;
+    const Rp=y=>{for(let i=1;i<prof.length;i++){const a=prof[i-1],c=prof[i];if((y-a.y)*(y-c.y)<=0)return a.x+(c.x-a.x)*(y-a.y)/((c.y-a.y)||1);}return 0;};
+    const bg=new T.RingGeometry(0,.28,48,10),bp=bg.attributes.position;for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i)-.15;bp.setXYZ(i,x,y,Math.sqrt(Math.max(0,Rp(y)**2-x*x))+.01);}bg.computeVertexNormals();
+    mesh(bell,bg,new T.MeshPhysicalMaterial({map:lt,roughness:.35,clearcoat:1}));
     blob(g,2.2,2.2,-.87,.9);
     // гантель лежит перед гирей: шестигранные обрезиненные головы, хромированная рукоять с насечкой
-    const db=new T.Group();db.position.set(1.05,-.62,.75);db.rotation.y=-.5;db.scale.setScalar(.9);g.add(db);
+    const db=new T.Group();db.position.set(.78,-.64,.98);db.rotation.y=-.95;db.scale.setScalar(.72);g.add(db);
     const rub=P(0x16181d,{roughness:.75,clearcoat:.15}),chrome=P(0xd9dde3,{metalness:1,roughness:.12,clearcoat:0});
     const bar=mesh(db,new T.CylinderGeometry(.065,.065,.95,24),chrome);bar.rotation.z=Math.PI/2;
     [-1,1].forEach(sd=>{const h=mesh(db,new T.CylinderGeometry(.27,.27,.34,6),rub,sd*.62,0,0);h.rotation.z=Math.PI/2;
       const c=mesh(db,new T.CylinderGeometry(.1,.1,.36,24),chrome,sd*.62,0,0);c.rotation.z=Math.PI/2;});
-    blob(g,1.8,.9,-.86,.7).position.set(1.05,-.87,.75);
-    return t=>{bell.rotation.y=Math.sin(t*.55)*.75;const h=(Math.sin(t*1.3)+1)/2;bell.position.y=h*.12;g.rotation.y=Math.sin(t*.3)*.12;};};
+    blob(g,1.4,1,-.86,.7).position.set(.78,-.87,.98);
+    return t=>{bell.rotation.y=Math.sin(t*.55)*.4;const h=(Math.sin(t*1.3)+1)/2;bell.position.y=h*.12;g.rotation.y=Math.sin(t*.3)*.12;};};
   // две «ячейки» на один рендер: макет конструктора и блок сравнения (у каждой своя сцена ниши, камера и цвет)
   const slot=()=>({cur:-1,root:null,tick:null,acc:[],hex:'',cp:new T.Vector3(),cq:new T.Quaternion()});
   const mkS=slot(),cmS=slot();let t0=performance.now(),on=false,vis=false,raf=0;const regs=new Map();
