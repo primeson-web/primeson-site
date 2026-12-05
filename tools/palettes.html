@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primeson: выбор цветовой гаммы</title>
+<!-- Простая страница для выбора гаммы: одни и те же элементы сайта в шести палитрах (0 — текущая). Не подключена к сайту. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16171b;color:#e9eaee;font:15px/1.5 Manrope,system-ui,sans-serif;padding:28px 16px 60px}
+h1{font:800 clamp(20px,3vw,30px)/1.2 Unbounded,sans-serif;text-align:center;margin:0 0 6px}
+.lead{text-align:center;color:#9a9eaa;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1500px;margin:0 auto}
+.p{border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.p.light{border-color:rgba(0,0,0,.1)}
+.cap{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cap b{font:800 14px Unbounded,sans-serif}.cap span{margin-left:auto;font-size:12px;color:var(--mute)}
+.sw{display:flex;gap:6px;padding:12px 18px 0}.sw i{flex:1;height:30px;border-radius:8px;border:1px solid var(--line);position:relative}
+.sw i::after{content:attr(data-c);position:absolute;left:0;right:0;top:34px;text-align:center;font:600 10px Manrope;color:var(--mute)}
+.hero{padding:42px 18px 18px;text-align:center;background:radial-gradient(80% 70% at 50% 0%,var(--glow),transparent 70%)}
+.hero h2{font:800 22px/1.2 Unbounded,sans-serif;margin:0 0 8px}.hero h2 em{font-style:normal;color:var(--acc)}
+.hero p{margin:0 0 16px;color:var(--mute);font-size:13px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.b1{background:var(--acc);color:var(--onacc);font:800 13px Manrope;padding:11px 16px;border-radius:12px}
+.b2{border:1px solid var(--line2);font:800 13px Manrope;padding:10px 15px;border-radius:12px}
+.tabs{display:flex;gap:6px;justify-content:center;padding:16px 18px 6px;flex-wrap:wrap}.tabs span{font:700 12px Manrope;padding:7px 12px;border-radius:10px;border:1px solid var(--line)}
+.tabs span.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.cards{display:flex;flex-direction:column;gap:8px;padding:12px 18px}
+.n{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.n i{width:30px;height:30px;border-radius:9px;background:var(--acc2);flex:none}.n div{font-size:12px;color:var(--mute);line-height:1.35}.n b{display:block;color:var(--ink);font-size:13px}
+.n small{margin-left:auto;font-size:11px;color:var(--mute)}
+.crm{display:flex;gap:8px;padding:0 18px 12px}.crm span{flex:1;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);font:700 11px Manrope;color:var(--mute)}
+.crm span b{display:block;margin-top:6px;padding:6px;border-radius:7px;background:color-mix(in srgb,var(--acc2) 22%,var(--card));color:var(--ink)}
+.price{padding:6px 18px 20px;display:flex;align-items:baseline;gap:10px}.price b{font:800 26px Unbounded,sans-serif;color:var(--acc)}.price span{font-size:12px;color:var(--mute)}
+.note{padding:0 18px 18px;font-size:13px;color:var(--mute);margin-top:auto}
+</style>
+<h1>Выберите цветовую гамму</h1>
+<p class="lead">Одни и те же элементы сайта в шести палитрах. Ноль — текущая, для сравнения.</p>
+<div class="grid" id="grid"></div>
+<script>
+const P=[
+ ['0. Графит и янтарь (сейчас)','#0a0b0f','#f3f4f7','#9ea3b0','#ffb547','#2a1a00','#8fa3ff','#16181f','#2a2d36','Тёплый акцент на графите, текущий вид сайта.'],
+ ['1. Полночь и мята','#0b0f14','#eef3f6','#8b99a6','#3ee6b0','#04241a','#7aa2ff','#121922','#22303b','Свежо и технологично, мята читается как «заявка дошла».'],
+ ['2. Ночной фиолет и лайм','#0d0b14','#f1eefb','#9d97b0','#c6f432','#1f2a02','#9b7bff','#17131f','#2c2638','Самый смелый и запоминающийся, стиль студий и стартапов.'],
+ ['3. Уголь и коралл','#0f0c0b','#f7efe9','#a8988f','#ff6b4a','#2e0d04','#ffd2a8','#1a1513','#332925','Тёплый и энергичный, кнопка заметнее всего.'],
+ ['4. Глубокий океан и циан','#06121a','#e8f4f8','#86a2ae','#22d3ee','#032a33','#f5b86a','#0c1d28','#1d3442','Спокойный и надёжный, близко к цветам Telegram.'],
+ ['5. Молочный и кобальт (светлая)','#f4f1ec','#15171d','#5d6069','#2a5bff','#ffffff','#e0642a','#ffffff','#e2ddd4','Светлая и премиальная. Все 3D-сцены и видео придётся пересветить.']];
+const g=document.getElementById('grid');
+P.forEach(([name,bg,ink,mute,acc,onacc,acc2,card,line,note],i)=>{
+ const light=i===5,el=document.createElement('section');el.className='p'+(light?' light':'');
+ el.style.cssText=`--bg:${bg};--ink:${ink};--mute:${mute};--acc:${acc};--onacc:${onacc};--acc2:${acc2};--card:${card};--line:${line};--line2:${light?'#c9c3b8':line};--glow:${acc}${light?'22':'2a'}`;
+ el.innerHTML=`<div class="cap"><b>${name}</b><span>${i?'вариант':'текущая'}</span></div>
+ <div class="sw"><i style="background:${bg}" data-c="${bg}"></i><i style="background:${card}" data-c="${card}"></i><i style="background:${acc}" data-c="${acc}"></i><i style="background:${acc2}" data-c="${acc2}"></i><i style="background:${ink}" data-c="${ink}"></i></div>
+ <div class="hero"><h2>3D-сайты, которые приводят заявки <em>прямо в Telegram</em></h2><p>Нажмите кнопку и проследите путь заявки.</p><div class="btns"><span class="b1">Отправить тестовую заявку</span><span class="b2">Хочу так же</span></div></div>
+ <div class="tabs"><span class="on">Спорт</span><span>Клиника</span><span>Ресторан</span><span>Услуги</span></div>
+ <div class="cards"><div class="n"><i></i><div><b>Новая заявка</b>Анна, вторник 19:00</div><small>сейчас</small></div><div class="n"><i></i><div><b>Карточка в CRM</b>Статус: в работе</div><small>1 мин</small></div></div>
+ <div class="crm"><span>Новые<b>Анна К.</b></span><span>В работе<b>Денис П.</b></span><span>Оплачено<b>Ольга С.</b></span></div>
+ <div class="price"><b>от €350</b><span>ориентир в конструкторе</span></div>
+ <p class="note">${note}</p>`;
+ g.append(el);});
+</script>

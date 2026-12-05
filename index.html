@@ -160,13 +160,20 @@ h3{font:600 20px var(--display);margin:0}
 .cside{position:absolute;inset:0;display:flex;flex-direction:column}
 .cgood{clip-path:inset(0 0 0 var(--x));background:radial-gradient(70% 90% at 78% 30%,color-mix(in srgb,var(--c1,#4d6bff) 38%,transparent),transparent 70%),#0d0f16;color:#f3f4f7;font-family:var(--body)}
 .cbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(0,0,0,.25);font:600 11px var(--body);color:#8a8f9c}.cbar i{width:9px;height:9px;border-radius:50%;background:#555}.cbar span{margin-left:10px}
-.cbad .cbar{background:#d9d9d9;color:#666}.cbad .cbar i{background:#aaa}
-.cbad{background:#f1f1ee;color:#333;font-family:Georgia,"Times New Roman",serif}
-.cb-body{padding:3% 4%;display:flex;flex-direction:column;gap:4%;flex:1;font-size:clamp(9px,1.2vw,13px)}
-.cb-top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid #ccc;padding-bottom:8px}.cb-top b{font-size:1.4em;letter-spacing:.04em;margin-right:auto}.cb-top u{color:#2a4fbf}
-.cb-hero{display:grid;grid-template-columns:38% 1fr;gap:4%}.cb-img{background:#cfcfcb;display:grid;place-items:center;color:#888;aspect-ratio:4/3}
-.cb-hero h4{margin:0 0 .5em;font-size:1.35em;font-weight:400}.cb-hero p{margin:0 0 .6em;line-height:1.45}.cb-mail{color:#a33}
-.cb-form{display:flex;gap:2%;flex-wrap:wrap}.cb-form span{flex:1;min-width:20%;border:1px solid #bbb;background:#fff;padding:.5em;color:#999}.cb-form em{font-style:normal;background:#ddd;border:1px solid #999;padding:.5em 1em}
+.cbad .cbar{background:#e8e8e8;color:#777}.cbad .cbar i{background:#bbb}
+.cbad{background:#fff;color:#333;font-family:Arial,Helvetica,sans-serif;font-size:clamp(8px,1.05vw,12px)}
+.cb-strip{display:flex;justify-content:space-between;padding:.5em 4%;background:#2b6cb0;color:#dbe8f7}
+.cb-head{display:flex;align-items:center;gap:3%;padding:1em 4%;border-bottom:1px solid #eee;white-space:nowrap}
+.cb-head b{display:flex;align-items:center;gap:.5em;font-size:1.35em;color:#2b6cb0;text-transform:uppercase;letter-spacing:.02em}.cb-head b i{width:1.4em;height:1.4em;border-radius:3px;background:linear-gradient(135deg,#f6a623,#e8590c)}
+.cb-head nav{display:flex;gap:1.1em;margin-left:auto;color:#555}.cb-head nav span{opacity:.85}
+.cb-head em,.cb-hero em{font-style:normal;background:#f6a623;color:#fff;padding:.7em 1.3em;border-radius:4px;font-weight:700;text-transform:uppercase;font-size:.9em}
+.cb-hero{position:relative;flex:0 0 42%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.7em;padding:4% 8%;color:#fff;
+ background:linear-gradient(rgba(10,20,40,.42),rgba(10,20,40,.42)),radial-gradient(35% 55% at 30% 65%,var(--p1,#8a6b4a),transparent 70%),radial-gradient(30% 45% at 72% 35%,var(--p2,#c9b79c),transparent 70%),radial-gradient(25% 40% at 12% 20%,var(--p2,#c9b79c),transparent 70%),linear-gradient(170deg,transparent 55%,rgba(0,0,0,.35) 56%),radial-gradient(40% 60% at 60% 90%,#3d3a36,transparent 70%),#6e6256}
+.cb-hero h4{margin:0;font-size:2.1em;font-weight:700;letter-spacing:.03em;text-shadow:0 2px 6px rgba(0,0,0,.5)}.cb-hero p{margin:0 0 .4em;opacity:.9}
+.cb-dots{position:absolute;bottom:.8em;display:flex;gap:.5em}.cb-dots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.5)}.cb-dots i:first-child{background:#fff}
+.cb-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:1.4em 4%;text-align:center}.cb-feats div{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.cb-feats i{font-style:normal;width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;background:#e9f1fa;color:#2b6cb0;font-size:1.1em}.cb-feats b{color:#222;text-transform:uppercase;font-size:.95em}.cb-feats span{color:#888;font-size:.9em;line-height:1.3}
+.cb-cookie{position:absolute;left:3%;bottom:13%;display:flex;align-items:center;gap:1em;padding:.6em 1em;background:#333;color:#eee;border-radius:3px;font-size:.9em;box-shadow:0 2px 8px rgba(0,0,0,.3)}.cb-cookie em{font-style:normal;background:#2b6cb0;padding:.2em .8em;border-radius:2px}
 .cg-body{position:relative;padding:3% 4%;flex:1;display:flex;flex-direction:column;gap:5%}
 .cg-top{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;font:800 clamp(11px,1.4vw,15px) var(--display)}.cg-pill{margin-right:auto;font:600 11px var(--body);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#9ff0c4}
 .cg-hero{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:4%;text-align:right}.cg-hero>div:first-child{order:2}
@@ -179,13 +186,13 @@ h3{font:600 20px var(--display);margin:0}
 .cg-crm{position:absolute;right:30%;bottom:9%;padding:.6em .9em;border-radius:10px;background:var(--spark);color:#1d1300;font:800 clamp(9px,1.1vw,12px) var(--body)}
 @keyframes ctoast{0%,4%{opacity:0;transform:translateY(10px)}12%,100%{opacity:1;transform:none}}
 .cline{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--spark);pointer-events:none;z-index:3}
-.cline span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--spark);color:#1d1300;display:grid;place-items:center;font:800 18px var(--body);box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.cline span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--spark);color:#1d1300;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}.cline svg{display:block}
 .ctag{position:absolute;bottom:12px;z-index:3;font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:rgba(10,11,15,.75);color:var(--ink);pointer-events:none}.ctl{left:12px}.ctr{right:12px}
 #crange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:4}
 #crange:focus-visible~.cline span,.cview:has(#crange:focus-visible) .cline span{outline:3px solid #fff;outline-offset:2px}
 .clists{display:grid;grid-template-columns:1fr 1fr;gap:16px}.clists ul{margin:0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .clists li{font-size:15px;color:inherit;border:0;padding:0;text-align:left}.cl-bad li::before{content:"✕  ";color:#e0675f}.cl-good{border-color:color-mix(in srgb,var(--spark) 40%,var(--line))!important}.cl-good li::before{content:"✓  ";color:var(--spark)}.cl-bad{color:var(--mute)}
-@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cb-hero,.cg-hero{grid-template-columns:1fr}.cb-img{aspect-ratio:16/7}.cg-orb{display:none}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
+@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cg-orb,.cg-toast{animation:none}}
 </style>
 <main>
@@ -239,15 +246,15 @@ h3{font:600 20px var(--display);margin:0}
   </div>
 </section>
 <section id="compare" class="cmp" aria-label="Сравнение: обычный сайт и сайт с заявками">
-  <div class="mhead"><h2>Обычный сайт и сайт, который приводит заявки</h2><p>Двигайте ползунок. Справа ваш вариант из конструктора, слева типичный шаблон (пример).</p></div>
+  <div class="mhead"><h2>Обычный сайт и сайт, который приводит заявки</h2><p>Двигайте ползунок. Справа ваш вариант из конструктора, слева типичный сайт-шаблон (пример).</p></div>
   <div class="cview" id="cview" style="--x:50%">
     <div class="cside cbad" aria-hidden="true">
-      <div class="cbar"><i></i><i></i><i></i><span>site-template.com</span></div>
-      <div class="cb-body">
-        <div class="cb-top"><b id="cbBrand">МАСТЕР ДОМ</b><u>Главная</u> <u>О нас</u> <u>Услуги</u> <u>Контакты</u></div>
-        <div class="cb-hero"><div class="cb-img">фото</div><div><h4 id="cbH">Добро пожаловать на наш сайт!</h4><p>Мы работаем на рынке много лет и предлагаем широкий спектр услуг. Для получения подробной информации свяжитесь с нами.</p><p class="cb-mail">Пишите на почту, ответим в течение 2–3 дней.</p></div></div>
-        <div class="cb-form"><span>Имя</span><span>Телефон</span><span>Сообщение</span><em>Отправить</em></div>
-      </div>
+      <div class="cbar"><i></i><i></i><i></i><span id="cbUrl">stroymaster-pro.ru</span></div>
+      <div class="cb-strip"><span>Пн–Пт 9:00–18:00</span><span>Звоните, мы на связи!</span></div>
+      <div class="cb-head"><b><i></i><span id="cbBrand">СтройМастер</span></b><nav>Главная <span>О компании</span> <span>Услуги</span> <span>Цены</span> <span>Контакты</span></nav><em>Заказать звонок</em></div>
+      <div class="cb-hero" id="cbHero"><h4 id="cbH">РЕМОНТ ЛЮБОЙ СЛОЖНОСТИ</h4><p>Более 10 лет на рынке. Индивидуальный подход к каждому клиенту.</p><em>Подробнее</em><div class="cb-dots"><i></i><i></i><i></i></div></div>
+      <div class="cb-feats"><div><i>★</i><b>Качество</b><span>Работаем только с проверенными материалами</span></div><div><i>✓</i><b>Опыт</b><span>Профессиональная команда специалистов</span></div><div><i>₽</i><b>Цены</b><span>Доступные цены для каждого</span></div></div>
+      <div class="cb-cookie">Мы используем файлы cookie <em>OK</em></div>
     </div>
     <div class="cside cgood" aria-hidden="true">
       <div class="cbar"><i></i><i></i><i></i><span id="cgUrl">your-brand.com</span></div>
@@ -259,7 +266,7 @@ h3{font:600 20px var(--display);margin:0}
         <div class="cg-crm">CRM: карточка клиента создана</div>
       </div>
     </div>
-    <div class="cline" aria-hidden="true"><span>⟷</span></div>
+    <div class="cline" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
     <div class="ctag ctl" aria-hidden="true">Обычный шаблон</div><div class="ctag ctr" aria-hidden="true">Ваш сайт</div>
     <input type="range" id="crange" min="0" max="100" value="50" aria-label="Сравнение: сдвиньте, чтобы увидеть обычный сайт или ваш">
   </div>
@@ -1818,11 +1825,11 @@ if(os){
 (()=>{const v=document.getElementById('cview'),r=document.getElementById('crange');if(!v)return;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=id=>document.getElementById(id);
 const set=x=>{v.style.setProperty('--x',x+'%');r.value=x;};r.addEventListener('input',()=>{v.style.setProperty('--x',r.value+'%');sweep=null;});
-const BAD={'Спорт':'Спортивный клуб','Клиника':'Медицинский центр','Ресторан':'Ресторан','Услуги':'Ремонтная компания','Продажа авто':'Автосалон'};
+const BAD={'Спорт':['ФитнесПро','fitnespro-club.ru','ФИТНЕС-КЛУБ ВАШЕЙ МЕЧТЫ','#4a5a6b','#a3b1bf'],'Клиника':['МедЦентр+','medcentr-plus.ru','ЗАБОТИМСЯ О ВАШЕМ ЗДОРОВЬЕ','#7f9aa8','#dfe8ec'],'Ресторан':['Вкусно','restoran-vkusno.ru','ВКУСНАЯ КУХНЯ И УЮТНАЯ АТМОСФЕРА','#7a4b2a','#d9a66b'],'Услуги':['СтройМастер','stroymaster-pro.ru','РЕМОНТ ЛЮБОЙ СЛОЖНОСТИ','#8a6b4a','#c9b79c'],'Продажа авто':['АвтоЛюкс','avtolux-auto.ru','ШИРОКИЙ ВЫБОР АВТОМОБИЛЕЙ','#3b4350','#9aa3ad']};
 const TOAST={'Спорт':'Новая запись: Анна, вторник 19:00','Клиника':'Новый пациент: приём в 10:30','Ресторан':'Бронь: стол на двоих, 20:00','Услуги':'Расчёт: квартира 54 м²','Продажа авто':'Заявка: тест-драйв в субботу'};
 const fill=()=>{const m=window.__maker;if(!m)return;const{N,C,feat}=m;
   v.style.setProperty('--c1',C[1]);v.style.setProperty('--c2',C[2]);
-  $('cbBrand').textContent=BAD[N.n].toUpperCase();$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=N.b;
+  const B=BAD[N.n];$('cbBrand').textContent=B[0];$('cbUrl').textContent=B[1];$('cbH').textContent=B[2];$('cbHero').style.setProperty('--p1',B[3]);$('cbHero').style.setProperty('--p2',B[4]);$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=N.b;
   $('cgUrl').textContent=N.brand.toLowerCase().replace(/\s+/g,'-').replace(/[^a-zа-яё0-9-]/g,'')+'.com';$('cgToast').textContent=TOAST[N.n];
   $('cgCards').innerHTML=N.cards.map(c=>'<span>'+c+'</span>').join('');
   v.querySelector('.cg-toast').style.display=feat[0]?'':'none';v.querySelector('.cg-crm').style.display=feat[1]?'':'none';v.querySelector('.cg-orb').style.visibility=feat[3]?'':'hidden';};
