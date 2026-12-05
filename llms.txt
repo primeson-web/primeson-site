@@ -1,0 +1,36 @@
+# Primeson
+
+> 3D-сайты для малого и среднего бизнеса, которые приводят заявки прямо в Telegram и CRM. Разработчик: Ярослав Семенов, full-stack (сайты, CRM, автоматизация, Telegram-боты). Языки общения: украинский, русский.
+
+Сайт сам служит демонстрацией: на первом экране можно отправить тестовую заявку и увидеть, как она проходит путь от сайта до Telegram и CRM. Все заявки, имена и суммы на сайте демонстрационные.
+
+## Как заказать
+- Написать в Telegram: [@yaroslav_primeson](https://t.me/yaroslav_primeson). Достаточно рассказать, чем занимается бизнес и что должен делать сайт.
+- Или собрать сайт в конструкторе на странице (сфера, цвет, функции) и отправить готовый текст заявки в Telegram одной кнопкой.
+- Цена: конструктор показывает предварительный ориентир; точную цену разработчик называет после обсуждения задачи.
+
+## Что входит
+- 3D-сцена на Three.js, облегчённая версия для телефонов
+- Заявки с сайта сразу в Telegram
+- Интеграция с CRM: карточка клиента создаётся автоматически
+- Онлайн-запись с выбором времени
+- Несколько языков на сайте
+- Telegram-боты и автоматизация процессов
+
+## Для каких сфер есть демо
+- Спорт (запись на тренировки, турниры)
+- Клиника (выбор времени приёма, заявки в CRM)
+- Ресторан (бронь столов, банкеты)
+- Услуги (расчёт стоимости, выезд мастера)
+- Продажа авто (подбор, тест-драйв) — только в конструкторе
+
+## Разделы страницы
+- [Путь заявки](https://primeson-web.github.io/primeson-site/#top): тестовая заявка от сайта до Telegram и CRM
+- [Как собирается сайт](https://primeson-web.github.io/primeson-site/#build): идея, дизайн, разработка, автоматизация, запуск
+- [Узнайте свой бизнес](https://primeson-web.github.io/primeson-site/#niches): 3D-демо по сферам
+- [Конструктор](https://primeson-web.github.io/primeson-site/#maker): соберите свой сайт и отправьте заявку
+- [Сравнение](https://primeson-web.github.io/primeson-site/#compare): обычный сайт-шаблон (пример) и сайт с заявками
+- [Связаться](https://primeson-web.github.io/primeson-site/#end)
+
+## In English
+Primeson builds 3D websites for small and medium businesses that deliver leads straight to Telegram and a CRM. Developer: Yaroslav Semenov, full-stack (websites, CRM, automation, Telegram bots). Contact: Telegram [@yaroslav_primeson](https://t.me/yaroslav_primeson). Communication in Ukrainian and Russian.

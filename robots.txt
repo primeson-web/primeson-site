@@ -1,0 +1,7 @@
+# Сайт открыт для поисковиков и ИИ-ассистентов.
+# Работает, когда сайт стоит в корне домена (на github.io/primeson-site/ поисковики читают robots.txt только с корня).
+User-agent: *
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://primeson-web.github.io/primeson-site/sitemap.xml

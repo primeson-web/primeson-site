@@ -5,11 +5,46 @@
 <title>Primeson: 3D-сайты с заявками в Telegram и CRM</title>
 <meta name="description" content="Ярослав Семенов, full-stack разработчик: 3D-сайты, которые приводят заявки прямо в Telegram и CRM. Соберите свой сайт и посмотрите путь заявки вживую.">
 <meta name="theme-color" content="#0a0b0f">
+<!-- адрес и превью ссылки; после покупки домена заменить https://primeson-web.github.io/primeson-site/ здесь, в разметке ниже, llms.txt, robots.txt и sitemap.xml -->
+<link rel="canonical" href="https://primeson-web.github.io/primeson-site/">
+<meta name="author" content="Ярослав Семенов">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Primeson">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://primeson-web.github.io/primeson-site/">
+<meta property="og:title" content="Primeson: 3D-сайты с заявками в Telegram и CRM">
+<meta property="og:description" content="3D-сайты, которые приводят заявки прямо в Telegram и CRM. Соберите свой сайт и посмотрите путь заявки вживую.">
+<meta property="og:image" content="https://primeson-web.github.io/primeson-site/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Первый экран сайта: заголовок «3D-сайты, которые приводят заявки прямо в Telegram и CRM», телефон с Telegram и планшет с CRM">
+<meta name="twitter:card" content="summary_large_image">
+<!-- краткое описание сайта для ИИ-ассистентов и поисковых агентов (формат llms.txt) -->
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Описание для ИИ-ассистентов">
+<!-- структурированные данные: кто, что делает, как связаться. Без цен и отзывов: их пока нет (см. PLAN.md, этап 4) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://primeson-web.github.io/primeson-site/#site","url":"https://primeson-web.github.io/primeson-site/","name":"Primeson","inLanguage":"ru","publisher":{"@id":"https://primeson-web.github.io/primeson-site/#service"}},
+ {"@type":"Person","@id":"https://primeson-web.github.io/primeson-site/#me","name":"Ярослав Семенов","jobTitle":"Full-stack разработчик","knowsLanguage":["uk","ru"],
+  "knowsAbout":["Разработка сайтов","3D-сайты на Three.js","CRM","Автоматизация бизнес-процессов","Telegram-боты"],"sameAs":["https://t.me/yaroslav_primeson"]},
+ {"@type":"ProfessionalService","@id":"https://primeson-web.github.io/primeson-site/#service","name":"Primeson","url":"https://primeson-web.github.io/primeson-site/","image":"https://primeson-web.github.io/primeson-site/media/og.jpg",
+  "description":"Разработка 3D-сайтов для малого и среднего бизнеса: заявки с сайта приходят прямо в Telegram и CRM.",
+  "founder":{"@id":"https://primeson-web.github.io/primeson-site/#me"},"areaServed":["Украина","Европа"],"availableLanguage":["uk","ru"],
+  "contactPoint":{"@type":"ContactPoint","contactType":"sales","url":"https://t.me/yaroslav_primeson","availableLanguage":["uk","ru"]},
+  "hasOfferCatalog":{"@type":"OfferCatalog","name":"Услуги","itemListElement":[
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"3D-сайт с заявками в Telegram","description":"Сайт с 3D-сценой, заявки сразу приходят в Telegram"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Интеграция сайта с CRM","description":"Карточка клиента создаётся в CRM автоматически"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Онлайн-запись","description":"Выбор времени и запись прямо на сайте"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Многоязычный сайт"}},
+   {"@type":"Offer","itemOffered":{"@type":"Service","name":"Telegram-боты и автоматизация"}}]}}
+]}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffb547'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!-- шрифты не блокируют первый кадр: соединение заранее, стили подключаются после загрузки -->
 <!-- телефон: картинка первого экрана (заглушка видео) грузится сразу, а не после скрипта -->
-<link rel="preload" as="image" href="media/hero-poster.jpg" media="(max-width: 700px), (pointer: coarse)" fetchpriority="high">
+<link rel="preload" as="image" href="media/hero-poster.webp" media="(max-width: 700px), (pointer: coarse)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -20,7 +55,10 @@
 /* Layout: оффер сверху, под ним 3D-сцена: сайт в центре, Telegram и CRM по бокам (на телефоне снизу). Один тёмный вид. */
 /* Цвета «Графит и янтарь» (П.7): графитовый фон, янтарь главный акцент, холодная сталь вторым цветом */
 :root{color-scheme:dark;--bg:#0a0b0f;--bg2:#1b1d24;--ink:#f3f4f7;--mute:#9ea3b0;--blue:#8fa3ff;--spark:#ffb547;--line:#2a2d36;
---display:"Unbounded",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif}
+--display:"Unbounded","Unbounded Fallback",system-ui,sans-serif;--body:"Manrope","Manrope Fallback",system-ui,sans-serif}
+/* запасные шрифты с подогнанной шириной: пока грузятся Unbounded и Manrope, строки переносятся так же, страница не прыгает */
+@font-face{font-family:"Unbounded Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Arial"),local("Helvetica"),local("Roboto");size-adjust:131.7%;font-weight:600 800}
+@font-face{font-family:"Manrope Fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");size-adjust:101.5%}
 body{background:radial-gradient(120% 80% at 50% 70%,var(--bg2),var(--bg) 70%);background-color:var(--bg);color:var(--ink);font-family:var(--body)}
 main{background:radial-gradient(90% 55% at 50% 72%,#17191f,#050608 75%) #050608;box-shadow:0 60px 60px -20px #050608;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-block:20px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
 header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -181,6 +219,7 @@ h3{font:600 20px var(--display);margin:0}
 .cg-hero em{font:800 clamp(10px,1.3vw,14px) var(--body);font-style:normal;display:inline-block;padding:.75em 1.4em;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff))}
 .cg-orb{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 4%,var(--c2,#9b5cff) 30%,var(--c1,#4d6bff) 62%,#0b0d14 100%);box-shadow:0 18px 40px -10px var(--c1,#4d6bff);animation:corb 6s ease-in-out infinite}
 @keyframes corb{50%{transform:translateY(-6%) rotate(8deg)}}
+.cg-orb.is3d{background:none;box-shadow:none;border-radius:0;animation:none;position:relative;isolation:isolate}.cg-orb.is3d::after{content:"";position:absolute;inset:8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1,#4d6bff) 45%,transparent),transparent)}.cg-orb canvas{display:block;width:118%;height:118%;margin:-9%}
 .cg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-right:52%}.cg-cards span{padding:.8em;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font:600 clamp(9px,1.2vw,13px) var(--body)}
 .cg-toast{position:absolute;right:4%;bottom:7%;display:flex;flex-direction:column;gap:2px;padding:.7em 1em;border-radius:12px;background:#1d2130;border:1px solid rgba(255,255,255,.1);font-size:clamp(9px,1.1vw,12px);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:ctoast 5s ease-in-out infinite}.cg-toast b{color:#5fb8ff}
 .cg-crm{position:absolute;right:30%;bottom:9%;padding:.6em .9em;border-radius:10px;background:var(--spark);color:#1d1300;font:800 clamp(9px,1.1vw,12px) var(--body)}
@@ -192,7 +231,7 @@ h3{font:600 20px var(--display);margin:0}
 #crange:focus-visible~.cline span,.cview:has(#crange:focus-visible) .cline span{outline:3px solid #fff;outline-offset:2px}
 .clists{display:grid;grid-template-columns:1fr 1fr;gap:16px}.clists ul{margin:0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .clists li{font-size:15px;color:inherit;border:0;padding:0;text-align:left}.cl-bad li::before{content:"✕  ";color:#e0675f}.cl-good{border-color:color-mix(in srgb,var(--spark) 40%,var(--line))!important}.cl-good li::before{content:"✓  ";color:var(--spark)}.cl-bad{color:var(--mute)}
-@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
+@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-orb.is3d{display:block;order:3;width:50%;margin:-4% 4% 0 auto}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.clists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cg-orb,.cg-toast{animation:none}}
 </style>
 <main>
@@ -226,7 +265,7 @@ h3{font:600 20px var(--display);margin:0}
   <div class="nstage">
     <div id="nview" class="view" role="img" aria-label="3D-модель выбранной сферы"></div>
     <div class="notes" id="notes" aria-hidden="true"></div>
-    <div class="ncopy"><div class="info" aria-live="polite"><h3 id="ntitle"></h3><p id="ntext"></p></div><button type="button" id="ngo">Собрать такой сайт</button></div>
+    <div class="ncopy"><div class="info" aria-live="polite"><h3 id="ntitle">Сайт для спортклуба</h3><p id="ntext">Расписание, запись на тренировку и регистрация на турниры с заявкой в Telegram.</p></div><button type="button" id="ngo">Собрать такой сайт</button></div>
   </div>
 </section>
 <section id="maker" class="maker" aria-label="Конструктор сайта">
@@ -294,8 +333,16 @@ class GLTFLoader extends GL0{constructor(m){super(m);this.setMeshoptDecoder(Mesh
 window.THREE = {...T, Reflector, GLTFLoader};
 // near3D: сцена просыпается, когда блок ближе экрана от видимой области, и засыпает дальше.
 // Первое пробуждение создаёт сцену (ленивый запуск), сон освобождает видеопамять кадра (буфер 1×1).
-window.near3D = (el, wake, sleep, margin = '100%') => { let on = null;
-  new IntersectionObserver(e => { const n = e[0].isIntersecting; if (n === on) return; on = n; n ? wake() : sleep && sleep(); }, {rootMargin: margin + ' 0px'}).observe(el); };
+// Сцены, которые ещё не на экране, впервые запускаются только после загрузки страницы, когда браузер свободен:
+// первый экран рисуется и отвечает на нажатия раньше (на телефоне это главная причина долгой загрузки).
+const idle3D = new Promise(r => { const go = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(r, {timeout: 1500});
+  document.readyState === 'complete' ? go() : addEventListener('load', go, {once: true}); });
+window.near3D = (el, wake, sleep, margin = '100%') => { let on = null, ready = false;
+  const apply = () => { on ? wake() : sleep && sleep(); };
+  new IntersectionObserver(e => { const n = e[0].isIntersecting; if (n === on) return; on = n;
+    if (ready) return apply();
+    const r = e[0].boundingClientRect; if (n && r.top < innerHeight && r.bottom > 0) { ready = true; return apply(); }
+    idle3D.then(() => { if (!ready) { ready = true; if (on) apply(); } }); }, {rootMargin: margin + ' 0px'}).observe(el); };
 // MSAA нужно только на обычных экранах: на ретине лесенок не видно, а вместе с кинообработкой оно дорогое.
 // На телефонах (тайловые видеокарты) сглаживание почти бесплатное, его оставляем.
 window.AA3D = matchMedia('(max-width: 700px)').matches || matchMedia('(pointer: coarse)').matches || (devicePixelRatio || 1) < 1.5;
@@ -406,7 +453,7 @@ const lite = matchMedia('(max-width: 700px)').matches || matchMedia('(pointer: c
 if (lite && !fromTap) {
   const v = document.createElement('video');
   v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-  v.poster = 'media/hero-poster.jpg'; v.preload = calm ? 'none' : 'auto'; v.autoplay = !calm; v.src = 'media/hero-loop.mp4';
+  v.poster = 'media/hero-poster.webp'; v.preload = calm ? 'none' : 'auto'; v.autoplay = !calm; v.src = 'media/hero-loop.mp4';
   stage.appendChild(v); if (!calm) v.play().catch(() => {});
   statusEl.textContent = 'Демо: заявки приходят в Telegram и CRM';
   btn.addEventListener('click', () => { v.remove(); hero(true); }, {once: true});
@@ -1081,6 +1128,7 @@ const stage=document.getElementById('mstage');
 // Слои: снимок устройств → экраны (canvas, натянут на углы экрана в кадре через matrix3d и обрезан маской экрана) → блики стекла
 // (режим screen) → чипы выбранных модулей. Грузится при подходе к блоку; на телефоне слои 960 px.
 let ctl=null;window.near3D(stage,()=>{if(!ctl)ctl=initMock();},()=>{});
+window.near3D(document.getElementById('compare'),()=>{if(!ctl)ctl=initMock();},()=>{});
 function initMock(){
 const SCR={"laptop":[[0.10307,0.10548],[0.54356,0.08719],[0.55715,0.55861],[0.12895,0.62362]],"phone":[[0.76692,0.17903],[0.94044,0.18857],[0.91453,0.70331],[0.74744,0.67707]]}; // из media/maker/screens.json
 const big=stage.clientWidth*Math.min(devicePixelRatio||1,2)>1100,sfx=big?'d':'m',M='media/maker/';
@@ -1132,7 +1180,7 @@ const drawPhone=(c,W,H)=>{const N=NICHES[st.niche];c.fillStyle='#f4f6ff';c.fillR
 // ресторан — клош поднимается над блюдом, услуги — дом, авто — машина на поворотном круге). Рендер в скрытый холст,
 // кадр копируется в место рисунка на обоих экранах. Крутится сама, только пока блок на экране; при «уменьшить движение» стоит.
 const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null;}
-  const SZ=big?440:300;r.setPixelRatio(1);r.setSize(SZ,SZ,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+  const SZ=big?512:360;r.setPixelRatio(1);r.setSize(SZ,SZ,false);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.3,6.4);cam.lookAt(0,-.05,0);
   scene.add(new T.HemisphereLight(0xffffff,0x3a4060,1.1));const key=new T.DirectionalLight(0xffffff,2.4);key.position.set(3,5,4);scene.add(key);
   const rim=new T.DirectionalLight(0xffe2b0,2.2);rim.position.set(-4,2,-4);scene.add(rim);
@@ -1218,9 +1266,13 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     view(0,1.3,6.4,-.05);root=new T.Group();tick=B[cur](root);scene.add(root);};
   const render=()=>{const hex=COLORS[st.color][1];if(hex!==accHex){accHex=hex;accents.forEach(m=>m.color.set(hex));}tick&&tick(calm?1.2:(performance.now()-t0)/1000);r.render(scene,cam);};
   const blit=()=>{regs.forEach((g,c)=>{const S=g.r*1.45,[bx,by,bw,bh,br]=g.ban;c.save();c.beginPath();c.rect(g.x-S,g.y-S,S*2,S*2);c.clip();box(c,bx,by,bw,bh,br,grad(c,bx,by,bw,bh));c.drawImage(r.domElement,g.x-S,g.y-S,S*2,S*2);c.restore();});};
-  const loop=()=>{raf=0;if(!on||!vis||calm||!st.feat[3])return;render();blit();raf=requestAnimationFrame(loop);};
-  const kick=()=>{if(!raf&&on&&vis&&!calm)raf=requestAnimationFrame(loop);};
+  // вторая цель: правая сторона блока сравнения (тот же рендер, кадр копируется в её холст без баннера)
+  let cmp=null,cvis=false;const mk=()=>on&&vis&&st.feat[3],cmpDraw=()=>{const c=cmp.getContext('2d');c.clearRect(0,0,cmp.width,cmp.height);c.drawImage(r.domElement,0,0,cmp.width,cmp.height);};
+  const loop=()=>{raf=0;const a=mk(),b=cmp&&cvis;if(calm||!(a||b))return;build();render();if(a)blit();if(b)cmpDraw();raf=requestAnimationFrame(loop);};
+  const kick=()=>{if(!raf&&!calm&&(mk()||cmp&&cvis))raf=requestAnimationFrame(loop);};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick();}).observe(stage);
+  window.__cmp3d={attach(c){cmp=c;c.width=c.height=SZ;new IntersectionObserver(e=>{cvis=e[0].isIntersecting;kick();}).observe(c);this.refresh();},
+    refresh(){if(!cmp)return;build();render();cmpDraw();kick();}};window.dispatchEvent(new Event('cmp3d'));
   return {place(c,x,y,rr,ban){build();regs.set(c,{x,y,r:rr,ban});on=true;render();const S=rr*1.45;c.drawImage(r.domElement,x-S,y-S,S*2,S*2);kick();},
     off(){regs.clear();on=false;}};})();
 const paint=(s,fn)=>{const c=s.cv.getContext('2d');c.setTransform(s.res,0,0,s.res,0,0);fn(c,s.cw,s.ch);};
@@ -1381,7 +1433,7 @@ let nStarted=false,nVideo=null;const startNiches=()=>{if(nStarted)return;nStarte
 if(matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches){
   const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.preload='none';
   nview.append(v);let near=false;
-  nVideo={set(){const r=niche===2||niche===1;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.jpg?v=20261205`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261205`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
+  nVideo={set(){const r=niche===2||niche===1;v.style.visibility=r?'hidden':'';if(r){v.pause();return;}v.poster=`media/niche-${niche}.webp?v=20261205`;if(!near)return;v.src=`media/niche-${niche}.mp4?v=20261205`;v.preload='auto';if(!calm)v.play().catch(()=>{});}};
   window.near3D(nview,()=>{near=true;if(niche===2||niche===1)return;if(!v.src.includes('niche-'+niche))nVideo.set();else if(!calm)v.play().catch(()=>{});},()=>{near=false;v.pause();});
   nVideo.set();
 }else window.near3D(nview,startNiches);
@@ -1832,8 +1884,11 @@ const fill=()=>{const m=window.__maker;if(!m)return;const{N,C,feat}=m;
   const B=BAD[N.n];$('cbBrand').textContent=B[0];$('cbUrl').textContent=B[1];$('cbH').textContent=B[2];$('cbHero').style.setProperty('--p1',B[3]);$('cbHero').style.setProperty('--p2',B[4]);$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=N.b;
   $('cgUrl').textContent=N.brand.toLowerCase().replace(/\s+/g,'-').replace(/[^a-zа-яё0-9-]/g,'')+'.com';$('cgToast').textContent=TOAST[N.n];
   $('cgCards').innerHTML=N.cards.map(c=>'<span>'+c+'</span>').join('');
-  v.querySelector('.cg-toast').style.display=feat[0]?'':'none';v.querySelector('.cg-crm').style.display=feat[1]?'':'none';v.querySelector('.cg-orb').style.visibility=feat[3]?'':'hidden';};
+  v.querySelector('.cg-toast').style.display=feat[0]?'':'none';v.querySelector('.cg-crm').style.display=feat[1]?'':'none';window.__cmp3d?.refresh();};
 addEventListener('maker',fill);fill();
+// живая 3D-модель ниши из конструктора (мяч, капсула, клош, дом, авто) вместо плоской сферы; без WebGL остаётся сфера
+const orb=v.querySelector('.cg-orb'),hook=()=>{if(orb.classList.contains('is3d')||!window.__cmp3d)return;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');orb.classList.add('is3d');orb.append(c);window.__cmp3d.attach(c);};
+addEventListener('cmp3d',hook);hook();
 // один раз показываем, что шторка двигается
 let sweep=true;if(!calm)new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();const t0=performance.now(),K=[[0,50],[.3,18],[.7,82],[1,50]],ease=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
   const run=now=>{if(!sweep)return;const q=Math.min(1,(now-t0)/2600);let i=0;while(q>K[i+1][0])i++;const a=K[i],b=K[i+1],u=ease((q-a[0])/(b[0]-a[0]));set(Math.round(a[1]+(b[1]-a[1])*u));if(q<1)requestAnimationFrame(run);};
