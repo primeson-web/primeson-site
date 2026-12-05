@@ -1,25 +1,16 @@
-"""Блок сравнения, ниша «Спорт»: фитнес-набор на подиуме (слева в блоке шаблон фитнес-клуба).
-Подиум из резинового покрытия с тонкой светящейся кромкой, соревновательная гиря (чёрный порошковый окрас, плоская
-площадка с цифрой «16 KG», стальная ручка), гантель-гексагон (резиновые головы с фаской, хромированная рукоять с насечкой,
-хромированные торцы) и олимпийский блин «20 KG» с металлической втулкой. Экспорт в один .glb.
-
-Запуск (из папки проекта):
-  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/fitness.py -- /tmp/fit
-  npx -y @gltf-transform/cli optimize /tmp/fit/cmp-fitness.glb media/cmp-fitness.glb --compress meshopt --texture-compress webp --palette false
-
-Материалы, которые страница перекрашивает в цвет сайта: accent (блин), accent_glow (кромка подиума).
-Ось Z вверх, камера страницы смотрит с -Y (в Three.js это +Z). Пол подиума на Z = 0.
+"""Блок сравнения, ниша «Спорт»: геометрия фитнес-набора для фотореалистичного рендера (tools/realism/fitness_turntable.py
+запускает этот файл и сам ставит материалы, свет и камеру; отдельно его запускать не нужно).
+Соревновательная гиря (плоская площадка спереди с цифрой «16 KG», стальная ручка-«окно»), гантель-гексагон (головы с фаской,
+хромированные торцы и шайбы, рукоять), олимпийский блин «20 KG» со стальной втулкой и болтами. Подиум со светящейся кромкой
+строится тоже, рендер его удаляет.
+Ось Z вверх, камера смотрит с -Y. Пол на Z = 0.
 """
 import math
-import os
-import sys
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '/tmp/fit'
-os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 col = bpy.context.scene.collection
 
@@ -217,7 +208,7 @@ def xcyl(name, prof, m, seg=48):
 
 
 HR = 0.19
-db = empty('dumbbell', (0.28, -0.62, HR * math.sqrt(3) / 2), math.radians(-28))
+db = empty('dumbbell', (0.42, -0.66, HR * math.sqrt(3) / 2), math.radians(-20))
 HX0, HX1 = 0.3, 0.53
 for s in (-1, 1):
     place(hexprism(f'db_head{s}', HR, s * HX0, s * HX1, 'rubber'), parent=db)
@@ -225,13 +216,8 @@ for s in (-1, 1):
           (s * HX1, 0, 0), (0, 0, 0 if s > 0 else math.pi), db)
     place(xcyl(f'db_collar{s}', [(0, 0), (0.07, 0), (0.075, 0.006), (0.075, 0.03), (0.06, 0.036)], 'chrome'),
           (s * HX0, 0, 0), (0, 0, math.pi if s > 0 else 0), db)
-# рукоять с насечкой: чередующиеся кольца
-prof = [(0, -0.3), (0.05, -0.3)]
-for i in range(41):
-    x = -0.24 + 0.48 * i / 40
-    prof.append((0.05 if i % 2 else 0.0465, x))
-prof += [(0.05, 0.3), (0, 0.3)]
-grip = xcyl('db_grip', [(r, x) for r, x in prof], 'chrome', 40)
+# рукоять: гладкий цилиндр, ромбовидную насечку рисует материал рендера
+grip = xcyl('db_grip', [(0, -0.3), (0.05, -0.3), (0.05, 0.3), (0, 0.3)], 'chrome', 96)
 place(grip, parent=db)
 
 # ---------- олимпийский блин 20 KG: стоит за гирей, втулка, выпуклая надпись ----------
@@ -250,16 +236,10 @@ place(hub, parent=pl)
 t20 = text('20 KG', 0.1, 0.008, 'white', 'plate_txt')
 FY = -(PT / 2 - 0.012) - 0.005  # утопленная лицевая сторона блина
 place(t20, (0, FY, 0.29), (math.pi / 2, 0, 0), pl)
+# болты втулки: шесть шестигранных головок по кругу
+for k in range(6):
+    a = math.pi / 3 * k + math.pi / 6
+    bh = lathe(f'plate_bolt{k}', [(0, 0), (0.016, 0), (0.016, 0.008), (0.012, 0.011), (0, 0.011)], 'steel', 6)
+    bh.data.transform(Matrix.Rotation(math.pi / 2, 4, 'X'))
+    place(bh, (0.098 * math.cos(a), -(PT / 2 + 0.006), 0.098 * math.sin(a)), (0, 0, 0), pl)
 
-# ---------- экспорт ----------
-root = empty('fitness')
-for o in list(col.objects):
-    if o is not root and o.parent is None:
-        o.parent = root
-        o.matrix_parent_inverse = Matrix.Identity(4)
-for o in col.objects:
-    o.select_set(True)
-path = os.path.join(OUT, 'cmp-fitness.glb')
-bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
-                          export_materials='EXPORT', export_tangents=False)
-print('saved', path, sum(len(o.data.vertices) for o in col.objects if o.type == 'MESH'), 'verts', flush=True)
