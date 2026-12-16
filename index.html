@@ -197,6 +197,19 @@ body{overflow-x:clip}
 h3{font:600 20px var(--display);margin:0}
 #orb{width:100%;max-width:760px;height:340px;position:relative;touch-action:pan-y}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 16px 72px}
+/* FAQ: нативные details, без JS; стрелка-плюс крутится, при «уменьшить движение» без анимации */
+.faq{max-width:820px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-left,0px)) 8px;display:flex;flex-direction:column;gap:22px}
+.faq .mhead p{color:var(--mute);margin:0}
+.qa{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#13151b,#0e1015);overflow:hidden}
+.qa+.qa{margin-top:10px}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;min-height:48px;font:700 clamp(15px,1.7vw,17px)/1.35 var(--body);color:var(--ink)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:12px;height:12px;background:linear-gradient(var(--spark),var(--spark)) center/100% 2px no-repeat,linear-gradient(var(--spark),var(--spark)) center/2px 100% no-repeat;transition:transform .25s}
+.qa[open] summary::after{transform:rotate(45deg)}
+.qa summary:hover,.qa summary:focus-visible{color:var(--spark)}
+.qa summary:focus-visible{outline:2px solid var(--spark);outline-offset:-2px;border-radius:16px}
+.qa p{margin:0;padding:0 20px 18px;color:var(--mute);font:400 15px/1.6 var(--body);max-width:68ch}
+@media (prefers-reduced-motion:reduce){.qa summary::after{transition:none}}
 /* Сравнение «обычный шаблон / ваш сайт»: шторка с ползунком, правая сторона повторяет выбор в конструкторе */
 .cmp{max-width:1040px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:22px}
 .cview{position:relative;aspect-ratio:16/9.4;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111;user-select:none;touch-action:pan-y}
@@ -319,6 +332,20 @@ h3{font:600 20px var(--display);margin:0}
   <div class="clists">
     <ul class="cl-bad"><li>Заявка уходит на почту и теряется</li><li>Шаблон, как у десятка конкурентов</li><li>На телефоне всё мелкое</li><li>Непонятно, что нажать дальше</li></ul>
     <ul class="cl-good"><li>Заявка приходит в Telegram сразу</li><li>Дизайн под ваш бренд и цвет</li><li>3D-сцена, которую запоминают</li><li>Одна понятная кнопка на экране</li><li>Карточка клиента сама попадает в CRM</li></ul>
+  </div>
+</section>
+<section id="faq" class="faq" aria-label="Частые вопросы">
+  <div class="mhead"><h2>Частые вопросы</h2><p>Не нашли свой вопрос? Напишите в Telegram, отвечу.</p></div>
+  <div>
+  <details class="qa"><summary>Сколько стоит сайт?</summary><p>Конструктор выше даёт предварительный расчёт. Точную цену называю после короткого обсуждения задачи и фиксирую её до начала работы, чтобы потом не было сюрпризов.</p></details>
+  <details class="qa"><summary>Сколько времени займёт работа?</summary><p>Зависит от объёма: лендинг делается быстрее, чем сайт с онлайн-записью, CRM и 3D. Срок называю после созвона, когда понятна задача, и фиксирую его.</p></details>
+  <details class="qa"><summary>Как проходит оплата?</summary><p>Порядок оплаты обсуждаем перед стартом и фиксируем письменно, вместе с ценой и сроком.</p></details>
+  <details class="qa"><summary>Сколько правок входит в цену?</summary><p>Два круга правок: на этапе макета и на готовом сайте. Новые блоки и функции сверх согласованной задачи обсуждаем отдельно.</p></details>
+  <details class="qa"><summary>Что нужно от меня, чтобы начать?</summary><p>Рассказать о бизнесе и клиентах, прислать логотип, фото и контакты, если они есть. Если чего-то нет, скажите: подскажу, что нужно и в каком виде.</p></details>
+  <details class="qa"><summary>Как заявки с сайта будут попадать ко мне?</summary><p>Сразу в Telegram: имя, контакт и что нужно клиенту. По желанию заявки ещё сохраняются в CRM или таблицу, чтобы ни одна не потерялась.</p></details>
+  <details class="qa"><summary>3D не будет тормозить на телефоне?</summary><p>Для телефонов включается облегчённый режим: меньше эффектов и частиц, а тяжёлые сцены заменяются видео. Сайт проверяю на компьютере и на телефоне до сдачи.</p></details>
+  <details class="qa"><summary>Что будет после запуска?</summary><p>Первый месяц мелкие правки и исправление ошибок бесплатно. Дальше поддержка по договорённости.</p></details>
+  <details class="qa"><summary>Вы делаете только сайт или рекламу тоже?</summary><p>Могу взять сайт, соцсети и рекламу в Facebook, Instagram и Google. Продвижение считается отдельно, после короткого брифа, а рекламный бюджет оплачивается платформам напрямую.</p></details>
   </div>
 </section>
 <section id="end" class="end">
