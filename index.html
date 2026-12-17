@@ -213,8 +213,11 @@ h3{font:600 20px var(--display);margin:0}
 /* Сравнение «обычный шаблон / ваш сайт»: шторка с ползунком, правая сторона повторяет выбор в конструкторе */
 .cmp{max-width:1040px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:22px}
 .cview{position:relative;aspect-ratio:16/9.4;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111;user-select:none;touch-action:pan-y}
-.cside{position:absolute;inset:0;display:flex;flex-direction:column}
-.cgood{clip-path:inset(0 0 0 var(--x));background:radial-gradient(70% 90% at 78% 30%,color-mix(in srgb,var(--c1,#4d6bff) 38%,transparent),transparent 70%),#0d0f16;color:#f3f4f7;font-family:var(--body)}
+.cside{position:absolute;inset:0;display:flex;flex-direction:column;font-size:clamp(8px,1.05vw,12px);line-height:1.35}
+/* шторка без перерисовки: обёртка сдвигается на --x, сторона внутри на столько же обратно (только композитинг) */
+.cgw{position:absolute;inset:0;overflow:hidden;transform:translateX(var(--x));will-change:transform}
+.cgw>.cgood{transform:translateX(calc(-1*var(--x)));will-change:transform}
+.cgood{background:radial-gradient(55% 75% at 82% 42%,color-mix(in srgb,var(--c1,#4d6bff) 36%,transparent),transparent 70%),radial-gradient(45% 55% at 8% 100%,color-mix(in srgb,var(--c2,#9b5cff) 18%,transparent),transparent 70%),#0b0d14;color:#f3f4f7;font-family:var(--body)}
 .cbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(0,0,0,.25);font:600 11px var(--body);color:#8a8f9c}.cbar i{width:9px;height:9px;border-radius:50%;background:#555}.cbar span{margin-left:10px}
 .cbad .cbar{background:#e8e8e8;color:#777}.cbad .cbar i{background:#bbb}
 .cbad{background:#fff;color:#333;font-family:Arial,Helvetica,sans-serif;font-size:clamp(8px,1.05vw,12px)}
@@ -230,18 +233,28 @@ h3{font:600 20px var(--display);margin:0}
 .cb-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:1.4em 4%;text-align:center}.cb-feats div{display:flex;flex-direction:column;align-items:center;gap:.35em}
 .cb-feats i{font-style:normal;width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;background:#e9f1fa;color:#2b6cb0;font-size:1.1em}.cb-feats b{color:#222;text-transform:uppercase;font-size:.95em}.cb-feats span{color:#888;font-size:.9em;line-height:1.3}
 .cb-cookie{position:absolute;left:3%;bottom:13%;display:flex;align-items:center;gap:1em;padding:.6em 1em;background:#333;color:#eee;border-radius:3px;font-size:.9em;box-shadow:0 2px 8px rgba(0,0,0,.3)}.cb-cookie em{font-style:normal;background:#2b6cb0;padding:.2em .8em;border-radius:2px}
-.cg-body{position:relative;padding:3% 4%;flex:1;display:flex;flex-direction:column;gap:5%}
-.cg-top{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;font:800 clamp(11px,1.4vw,15px) var(--display)}.cg-pill{margin-right:auto;font:600 11px var(--body);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#9ff0c4}
-.cg-hero{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:4%;text-align:right}.cg-hero>div:first-child{order:2}
-.cg-hero h4{margin:0 0 .4em;font:800 clamp(18px,3.1vw,36px)/1.08 var(--display)}.cg-hero p{margin:0 0 1em;color:#aab0c0;font-size:clamp(10px,1.3vw,14px)}
-.cg-hero em{font:800 clamp(10px,1.3vw,14px) var(--body);font-style:normal;display:inline-block;padding:.75em 1.4em;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff))}
-.cg-orb{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 4%,var(--c2,#9b5cff) 30%,var(--c1,#4d6bff) 62%,#0b0d14 100%);box-shadow:0 18px 40px -10px var(--c1,#4d6bff);animation:corb 6s ease-in-out infinite}
-@keyframes corb{50%{transform:translateY(-6%) rotate(8deg)}}
-.cg-orb.is3d{background:none;box-shadow:none;border-radius:0;animation:none;position:relative;isolation:isolate}.cg-orb.is3d::after{content:"";position:absolute;inset:8%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1,#4d6bff) 45%,transparent),transparent)}.cg-orb canvas{display:block;width:118%;height:118%;margin:-9%}
-.cg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-right:52%}.cg-cards span{padding:.8em;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font:600 clamp(9px,1.2vw,13px) var(--body)}
-.cg-toast{position:absolute;right:4%;bottom:7%;display:flex;flex-direction:column;gap:2px;padding:.7em 1em;border-radius:12px;background:#1d2130;border:1px solid rgba(255,255,255,.1);font-size:clamp(9px,1.1vw,12px);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:ctoast 5s ease-in-out infinite}.cg-toast b{color:#5fb8ff}
-.cg-crm{position:absolute;right:30%;bottom:9%;padding:.6em .9em;border-radius:10px;background:var(--spark);color:#1d1300;font:800 clamp(9px,1.1vw,12px) var(--body)}
-@keyframes ctoast{0%,4%{opacity:0;transform:translateY(10px)}12%,100%{opacity:1;transform:none}}
+.cg-strip{display:flex;justify-content:space-between;padding:.5em 4%;background:linear-gradient(90deg,var(--c1,#4d6bff),var(--c2,#9b5cff));color:#fff;font-weight:700;white-space:nowrap}.cg-strip i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#7dffb3;margin-right:.6em;box-shadow:0 0 0 .25em rgba(125,255,179,.25)}
+.cg-head{display:flex;align-items:center;gap:3%;padding:1em 4%;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.cg-head b{display:flex;align-items:center;gap:.5em;font:800 1.3em var(--display)}.cg-head b i{width:1.35em;height:1.35em;border-radius:.4em;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff))}
+.cg-head nav{display:flex;gap:1.6em;margin-left:auto;color:#a9afc0}
+.cg-head em,.cg-hero em{font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff))}
+.cg-head em{padding:.7em 1.3em;border-radius:99px;font-size:.9em}
+.cg-hero{position:relative;flex:0 0 42%;min-height:0;display:grid;grid-template-columns:1fr 42%;align-items:center;gap:2%;padding:0 4%}
+.cg-copy small{display:inline-flex;align-items:center;gap:.5em;padding:.35em .8em;border-radius:99px;background:rgba(255,255,255,.07);color:#9ff0c4;font-size:.95em;font-weight:700;margin-bottom:.9em}
+.cg-hero h4{margin:0 0 .35em;font:800 2.6em/1.06 var(--display);text-wrap:balance}.cg-hero p{margin:0 0 1.1em;color:#aab0c0;font-size:1.1em}
+.cg-hero em{display:inline-block;padding:.85em 1.6em;border-radius:12px;font-size:1.05em;box-shadow:0 .7em 1.8em -.5em var(--c1,#4d6bff)}
+.cg-orb{height:112%;aspect-ratio:1;justify-self:center;align-self:center;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 4%,var(--c2,#9b5cff) 30%,var(--c1,#4d6bff) 62%,#0b0d14 100%)}
+.cg-orb.is3d{background:none;border-radius:0;position:relative;isolation:isolate}.cg-orb.is3d::after{content:"";position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1,#4d6bff) 42%,transparent),transparent)}.cg-orb canvas{display:block;width:118%;height:118%;margin:-9%}
+.cg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:1.4em 4%}
+.cg-cards div{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.9em;align-items:center;padding:.9em 1em;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}
+.cg-cards i{grid-row:span 2;font-style:normal;width:2.6em;height:2.6em;border-radius:.8em;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1,#4d6bff),var(--c2,#9b5cff));color:#fff;font-size:1.05em}
+.cg-cards b{font-size:1.1em;align-self:end}.cg-cards span{color:#8f96a8;font-size:.92em;align-self:start}
+/* уведомления: заявка пришла в Telegram, клиент попал в CRM */
+.cg-toast{position:absolute;right:3%;top:19%;z-index:2;display:grid;grid-template-columns:auto 1fr;column-gap:.8em;align-items:center;padding:.75em 1.1em .75em .8em;border-radius:14px;background:#181b27;border:1px solid rgba(255,255,255,.1);font-size:1.05em;box-shadow:0 1em 2.4em rgba(0,0,0,.5);animation:ctoast 6s ease-in-out infinite}
+.cg-toast i{grid-row:span 2;width:2.4em;height:2.4em;border-radius:50%;background:#2aabee;display:grid;place-items:center}.cg-toast i svg{width:55%;height:55%}.cg-toast b{color:#fff;font-size:.95em}.cg-toast b small{color:#7d8496;font-weight:600;margin-left:.4em}.cg-toast span{color:#c9cede}
+.cg-crm{position:absolute;right:3%;top:calc(19% + 4.6em);z-index:2;display:flex;align-items:center;gap:.5em;padding:.55em .9em;border-radius:10px;background:var(--spark);color:#1d1300;font-weight:800;font-size:1em;box-shadow:0 .8em 2em rgba(0,0,0,.4);animation:ccrm 6s ease-in-out infinite}
+@keyframes ctoast{0%,3%{opacity:0;transform:translateY(-.8em) scale(.96)}10%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes ccrm{0%,20%{opacity:0;transform:translateY(-.6em)}28%,92%{opacity:1;transform:none}100%{opacity:0}}
 .cline{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--spark);pointer-events:none;z-index:3}
 .cline span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--spark);color:#1d1300;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}.cline svg{display:block}
 .ctag{position:absolute;bottom:12px;z-index:3;font:600 12px var(--body);padding:5px 10px;border-radius:99px;background:rgba(10,11,15,.75);color:var(--ink);pointer-events:none}.ctl{left:12px}.ctr{right:12px}
@@ -249,8 +262,11 @@ h3{font:600 20px var(--display);margin:0}
 #crange:focus-visible~.cline span,.cview:has(#crange:focus-visible) .cline span{outline:3px solid #fff;outline-offset:2px}
 .clists{display:grid;grid-template-columns:1fr 1fr;gap:16px}.clists ul{margin:0;padding:16px 18px;border-radius:14px;border:1px solid var(--line);list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .clists li{font-size:15px;color:inherit;border:0;padding:0;text-align:left}.cl-bad li::before{content:"✕  ";color:#e0675f}.cl-good{border-color:color-mix(in srgb,var(--spark) 40%,var(--line))!important}.cl-good li::before{content:"✓  ";color:var(--spark)}.cl-bad{color:var(--mute)}
-@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cg-hero{grid-template-columns:1fr}.cb-head nav{display:none}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}.cg-orb{display:none}.cg-orb.is3d{display:block;order:3;width:62%;margin:-6% 0 0 auto}.cg-cards{display:none}.cg-toast{right:4%;bottom:13%;max-width:62%}.cg-crm{right:4%;bottom:26%}.cb-cookie{bottom:17%}.clists{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.cg-orb,.cg-toast{animation:none}}
+@media (max-width:700px){.cview{aspect-ratio:3/4.2}.cside{font-size:9.5px}.cb-head nav,.cg-head nav,.cg-strip span+span{display:none}.cb-head em,.cg-head em{margin-left:auto}.cb-feats{grid-template-columns:1fr;gap:.8em;padding-bottom:4em}.cb-feats span{display:none}.cb-hero h4{font-size:1.7em}
+  .cg-hero{grid-template-columns:1fr 44%;gap:0}.cg-hero h4{font-size:2em}.cg-hero p{display:none}.cg-copy small{margin-bottom:.7em}.cg-orb{height:auto;width:108%}
+  .cg-cards{gap:3%;padding:.6em 4%}.cg-cards b{align-self:auto}.cg-cards div{display:flex;flex-direction:column;align-items:center;gap:.5em;padding:.8em .3em;text-align:center}.cg-cards span{display:none}.cg-cards i{width:2.4em;height:2.4em}
+  .cg-toast{top:auto;bottom:11%;right:4%;max-width:80%;font-size:.95em}.cg-crm{top:23%;right:4%;font-size:.9em}.cb-cookie{bottom:17%}.clists{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cg-toast,.cg-crm{animation:none}}
 </style>
 <main>
   <header>
@@ -315,16 +331,15 @@ h3{font:600 20px var(--display);margin:0}
       <div class="cb-feats"><div><i>★</i><b>Качество</b><span>Работаем только с проверенными материалами</span></div><div><i>✓</i><b>Опыт</b><span>Профессиональная команда специалистов</span></div><div><i>₽</i><b>Цены</b><span>Доступные цены для каждого</span></div></div>
       <div class="cb-cookie">Мы используем файлы cookie <em>OK</em></div>
     </div>
-    <div class="cside cgood" aria-hidden="true">
+    <div class="cgw"><div class="cside cgood" aria-hidden="true">
       <div class="cbar"><i></i><i></i><i></i><span id="cgUrl">your-brand.com</span></div>
-      <div class="cg-body">
-        <div class="cg-top"><b id="cgBrand">Мастер Дом</b><span class="cg-pill">Онлайн</span></div>
-        <div class="cg-hero"><div><h4 id="cgH">Ремонт точно<br>в срок</h4><p>Одна кнопка, ответ за минуту.</p><em id="cgBtn">Рассчитать</em></div><div class="cg-orb"></div></div>
-        <div class="cg-cards" id="cgCards"></div>
-        <div class="cg-toast"><b>Telegram</b><span id="cgToast">Новая заявка: Анна, сегодня 18:00</span></div>
-        <div class="cg-crm">CRM: карточка клиента создана</div>
-      </div>
-    </div>
+      <div class="cg-strip"><span><i></i>Онлайн: ответим за 5 минут</span><span>Заявки сразу в Telegram и CRM</span></div>
+      <div class="cg-head"><b><i></i><span id="cgBrand">Мастер Дом</span></b><nav><span>Услуги</span><span>Цены</span><span>Отзывы</span><span>Контакты</span></nav><em id="cgBtn2">Рассчитать</em></div>
+      <div class="cg-hero"><div class="cg-copy"><small>● Ответ за минуту</small><h4 id="cgH">Ремонт точно<br>в срок</h4><p>Одна кнопка, и заявка уже у вас в Telegram.</p><em id="cgBtn">Рассчитать</em></div><div class="cg-orb"></div></div>
+      <div class="cg-cards" id="cgCards"></div>
+      <div class="cg-toast"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.2 2.9 11.4c-.9.4-.9 1.4 0 1.7l4.6 1.5 1.8 5.6c.2.6 1 .8 1.4.3l2.6-2.4 4.8 3.5c.6.4 1.4.1 1.6-.6l3.1-15.6c.2-.8-.6-1.5-1.3-1.2zM9.6 14.3l8.5-6.4-6.8 7.4-.3 3-1.4-4z"/></svg></i><b>Telegram<small>сейчас</small></b><span id="cgToast">Новая заявка: Анна, сегодня 18:00</span></div>
+      <div class="cg-crm">+1 клиент в CRM</div>
+    </div></div>
     <div class="cline" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
     <div class="ctag ctl" aria-hidden="true">Обычный шаблон</div><div class="ctag ctr" aria-hidden="true">Ваш сайт</div>
     <input type="range" id="crange" min="0" max="100" value="50" aria-label="Сравнение: сдвиньте, чтобы увидеть обычный сайт или ваш">
@@ -1349,7 +1364,15 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
       const fi=(calm?.5:(Math.sin(t*.38)+1)/2)*(N-1),i0=Math.floor(fi),f=fi-i0;let a=-1;
       for(let d=0;d<N&&a<0;d++)a=img[i0+d]?i0+d:img[i0-d]?i0-d:-1;if(a<0)return;
       x.drawImage(comp(a,hex),0,0,W,W);if(a===i0&&f>.02&&img[i0+1]){x.globalAlpha=f;x.drawImage(comp(i0+1,hex),0,0,W,W);x.globalAlpha=1;}}};};
-  const SEQS={0:SEQ('fit360',(x,t)=>{x.globalCompositeOperation='multiply';x.drawImage(t,0,0);}),
+  // клиника, ресторан, услуги: те же кадры Blender Cycles, что в нишах (кэш общий), 25 углов вокруг фронтального, ±30°
+  const TSEQ=name=>{const N=25,mob=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches,dir=`media/${name}360/${mob?'m':'d'}/`,img=[];let req=false;
+    const load=()=>{if(req)return;req=true;[...Array(N).keys()].sort((a,b)=>Math.abs(a-12)-Math.abs(b-12)).forEach(i=>{const a=new Image();a.decoding='async';
+      a.onload=()=>{img[i]=a;window.__cmp3d?.refresh();};a.src=dir+'0_'+String((i-12+144)%144).padStart(3,'0')+'.webp';});};
+    return {FS:mob?720:960,draw(c,t){load();const x=c.getContext('2d'),W=c.width;x.clearRect(0,0,W,W);
+      const fi=(calm?.5:(Math.sin(t*.3)+1)/2)*(N-1),i0=Math.floor(fi),f=fi-i0;let a=-1;
+      for(let d=0;d<N&&a<0;d++)a=img[i0+d]?i0+d:img[i0-d]?i0-d:-1;if(a<0)return;
+      x.drawImage(img[a],0,0,W,W);if(a===i0&&f>.02&&img[i0+1]){x.globalAlpha=f;x.drawImage(img[i0+1],0,0,W,W);x.globalAlpha=1;}}};};
+  const SEQS={1:TSEQ('clinic'),2:TSEQ('food'),3:TSEQ('home'),0:SEQ('fit360',(x,t)=>{x.globalCompositeOperation='multiply';x.drawImage(t,0,0);}),
     4:SEQ('car360',(x,t)=>{x.globalCompositeOperation='color';x.drawImage(t,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=.6;x.drawImage(t,0,0);})};
   // две «ячейки» на один рендер: макет конструктора и блок сравнения (у каждой своя сцена ниши, камера и цвет)
   const slot=()=>({cur:-1,root:null,tick:null,acc:[],hex:'',cp:new T.Vector3(),cq:new T.Quaternion()});
@@ -1933,9 +1956,9 @@ const BAD={'Спорт':['ФитнесПро','fitnespro-club.ru','ФИТНЕС-
 const TOAST={'Спорт':'Новая запись: Анна, вторник 19:00','Клиника':'Новый пациент: приём в 10:30','Ресторан':'Бронь: стол на двоих, 20:00','Услуги':'Расчёт: квартира 54 м²','Продажа авто':'Заявка: тест-драйв в субботу'};
 const fill=()=>{const m=window.__maker;if(!m)return;const{N,C,feat}=m;
   v.style.setProperty('--c1',C[1]);v.style.setProperty('--c2',C[2]);
-  const B=BAD[N.n];$('cbBrand').textContent=B[0];$('cbUrl').textContent=B[1];$('cbH').textContent=B[2];$('cbHero').style.setProperty('--p1',B[3]);$('cbHero').style.setProperty('--p2',B[4]);$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=N.b;
+  const B=BAD[N.n];$('cbBrand').textContent=B[0];$('cbUrl').textContent=B[1];$('cbH').textContent=B[2];$('cbHero').style.setProperty('--p1',B[3]);$('cbHero').style.setProperty('--p2',B[4]);$('cgBrand').textContent=N.brand;$('cgH').innerHTML=N.h.join('<br>');$('cgBtn').textContent=$('cgBtn2').textContent=N.b;
   $('cgUrl').textContent=N.brand.toLowerCase().replace(/\s+/g,'-').replace(/[^a-zа-яё0-9-]/g,'')+'.com';$('cgToast').textContent=TOAST[N.n];
-  $('cgCards').innerHTML=N.cards.map(c=>'<span>'+c+'</span>').join('');
+  const SUB=['Онлайн-запись','Цены на сайте','Ответ за минуту'],IC=['✦','◷','✓'];$('cgCards').innerHTML=N.cards.map((c,i)=>'<div><i>'+IC[i]+'</i><b>'+c+'</b><span>'+SUB[i]+'</span></div>').join('');
   v.querySelector('.cg-toast').style.display=feat[0]?'':'none';v.querySelector('.cg-crm').style.display=feat[1]?'':'none';window.__cmp3d?.refresh();};
 addEventListener('maker',fill);fill();
 // живая 3D-модель ниши из конструктора (мяч, капсула, клош, дом, авто) вместо плоской сферы; без WebGL остаётся сфера
