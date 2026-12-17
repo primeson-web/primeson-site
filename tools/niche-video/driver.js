@@ -27,9 +27,9 @@ const dt = 1000 / 60, tabs = [...document.getElementById('ntabs').children];
 const stepFor = ms => { const end = __now() + ms; while (__now() + dt / 2 < end) __step(dt); };
 window.__prog = {niche: 0, done: 0, err: null};
 (async () => { try {
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 1; k++) { // видео нужно только спорту: остальные ниши — пререндер 360°
     tabs[k].click(); stepFor(2500); __prog.niche = k;
-    for (let f = 0; f < 450; f++) { stepFor(1000 / 30); await shot(f, 'n' + k + '_'); __prog.done = f + 1; }
+    for (let f = 0; f < 450; f++) { stepFor(1000 / 30); await shot(f, 'n' + k + (LANG === 'ru' ? '' : '-' + LANG) + '_'); __prog.done = f + 1; }
   }
   __prog.finished = true;
 } catch (e) { __prog.err = String(e); } })();

@@ -13,3 +13,6 @@
    ffmpeg -y -framerate 30 -i "$W/frames/f%05d.png" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -profile:v high -level 4.0 -movflags +faststart -an media/hero-loop.mp4
    ffmpeg -y -i "$W/frames/f00000.png" -q:v 4 "$W/poster.jpg" && cwebp -q 78 -m 6 "$W/poster.jpg" -o media/hero-poster.webp
    ```
+
+## Языки
+Сайт на 4 языках, у каждого своё видео: `hero-loop.mp4` и `hero-poster.webp` (ru), `hero-loop-uk.mp4`, `-en`, `-de` и такие же заглушки. Снимать каждый язык отдельно: открыть `capture.html?lang=uk` (en, de), в `driver.js` вместо имени кадра `'f'` передать `LANG + '_'`, затем собрать видео из `frames/uk_%05d.png` в `media/hero-loop-uk.mp4` и заглушку из `uk_00000.png` в `media/hero-poster-uk.webp`. В странице снимка `setTimeout` подменён виртуальными часами: ждать через него нельзя.

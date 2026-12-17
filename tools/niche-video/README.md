@@ -11,3 +11,6 @@
    ```bash
    for k in 0; do ffmpeg -y -framerate 30 -start_number 30 -i "$W/frames/n${k}_%05d.png" -framerate 30 -start_number 0 -i "$W/frames/n${k}_%05d.png" -filter_complex "[0:v]trim=end_frame=420,setpts=PTS-STARTPTS[a];[1:v]trim=end_frame=30,setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=1:offset=13,format=yuv420p" -c:v libx264 -preset slow -crf 26 -profile:v high -level 4.0 -movflags +faststart -an media/niche-$k.mp4; ffmpeg -y -i "$W/frames/n${k}_00030.png" -q:v 4 "$W/n$k.jpg" && cwebp -q 78 -m 6 "$W/n$k.jpg" -o media/niche-$k.webp; done
    ```
+
+## Языки
+На мяче надпись «КОРТ 7» (ru, uk) или «COURT 7» (en, de), поэтому у спорта три видео: `niche-0.mp4` (ru и uk), `niche-0-en.mp4`, `niche-0-de.mp4` с заглушками `.webp`. Снимать через `capture.html?lang=en` (de): кадры сохраняются как `n0-en_NNNNN.png`, в команде сборки заменить `n${k}_` на `n${k}-en_` и имя файла на `niche-$k-en`.
