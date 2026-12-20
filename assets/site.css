@@ -57,7 +57,7 @@ html{scroll-padding-top:calc(var(--hdr-h,var(--hdr)) + 12px)}
 }
 
 /* ---------- подвал ---------- */
-.foot{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:36px 28px;max-width:1180px;box-sizing:border-box;margin:48px auto 0;
+.foot{display:grid;grid-template-columns:1.6fr repeat(2,minmax(0,1fr));gap:36px 28px;max-width:1180px;box-sizing:border-box;margin:48px auto 0;
  padding:56px max(16px,env(safe-area-inset-left,0px)) 28px;border-top:1px solid var(--line);text-align:left;font-size:14px;justify-content:initial}
 .foot .f-brand p{max-width:36ch;margin:14px 0 0;color:var(--mute);font-size:14px;line-height:1.55}
 .foot .logo{font-size:30px}
@@ -74,8 +74,8 @@ html{scroll-padding-top:calc(var(--hdr-h,var(--hdr)) + 12px)}
 .f-bot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .f-bot a{color:var(--mute);text-decoration:none}.f-bot a:hover{color:var(--ink)}
 .f-bot span{display:flex;gap:18px;flex-wrap:wrap}
-@media (max-width:960px){.foot{grid-template-columns:repeat(3,minmax(0,1fr))}.foot .f-brand{grid-column:1/-1}}
-@media (max-width:620px){.foot{grid-template-columns:1fr 1fr;padding-top:40px}.foot nav:last-of-type{grid-column:1/-1}}
+@media (max-width:960px){.foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .f-brand{grid-column:1/-1}}
+@media (max-width:620px){.foot{grid-template-columns:1fr 1fr;padding-top:40px}}
 
 /* ---------- светлая тема ---------- */
 html[data-theme=light]{color-scheme:light;--bg:#f7f5f9;--bg2:#f6e3f0;--ink:#16171d;--mute:#5c6070;--line:#e2dce8;
@@ -122,3 +122,20 @@ html[data-theme=light] .island{--bg:#0a0b0f;--bg2:#1f1424;--ink:#f3f4f7;--mute:#
 @media (max-width:620px){.ck{left:10px;right:10px;bottom:10px;width:auto}.ck-b button{flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){.ck,.ck-r i,.ck-r i::after{transition:none}}
 .ck-d .ck-b .ck-yes{background:transparent;border-color:var(--line);color:var(--ink)}
+
+/* кнопки: буквы по очереди сменяются сверху вниз, между старой и новой зазор */
+.rl{display:inline;white-space:normal}
+.rl-w{display:inline-block;white-space:nowrap}
+.rl-c{display:inline-block;height:1.2em;height:1lh;vertical-align:top;clip-path:inset(-.12em -.25em)}
+.rl-i{display:flex;flex-direction:column;gap:.5em;transform:translateY(calc(-1lh - .5em));transition:transform .55s cubic-bezier(.65,0,.25,1) calc(var(--i)*24ms)}
+.rl-i>span{display:block;height:1.2em;height:1lh;white-space:pre}
+@media (hover:hover){:is(a,button):hover>.rl .rl-i{transform:none}}
+:is(a,button):focus-visible>.rl .rl-i{transform:none}
+@media (prefers-reduced-motion:reduce){.rl-i{transition:none}:is(a,button):is(:hover,:focus-visible)>.rl .rl-i{transform:translateY(calc(-1lh - .5em))}}
+
+/* услуги вылетают с разных сторон при прокрутке (классы ставит site.js) */
+.svc-g li.fly{opacity:0;transition:opacity .6s ease var(--d,0ms),transform 1s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+.svc-g li.fly[data-from=l]{transform:translateX(-140px) rotate(-7deg)}
+.svc-g li.fly[data-from=r]{transform:translateX(140px) rotate(7deg)}
+.svc-g li.fly[data-from=b]{transform:translateY(110px) scale(.9)}
+.svc-g li.fly.on{opacity:1;transform:none}

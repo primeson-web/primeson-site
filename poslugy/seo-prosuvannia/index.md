@@ -35,6 +35,6 @@ SEO працює не одразу: пошуковикам потрібен ча
 Розповісти про бізнес і клієнтів, надіслати логотип, фото й контакти, якщо вони є. Якщо чогось немає, підкажу, що потрібно і в якому вигляді.
 
 ## Разом із цим замовляють
-- [Реклама в ChatGPT](https://primeson-web.github.io/primeson-site/poslugy/reklama-v-chatgpt/)
 - [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
 - [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/)
+- [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/)

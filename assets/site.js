@@ -52,7 +52,7 @@
     bar.querySelector('.ck-yes').onclick=function(){save(1,1)};
     bar.querySelector('.ck-no').onclick=function(){save(0,0)};
     bar.querySelector('.ck-set').onclick=openDlg;
-    document.body.appendChild(bar);requestAnimationFrame(function(){requestAnimationFrame(function(){bar&&bar.classList.add('in')})});
+    document.body.appendChild(bar);window.moodRoll&&moodRoll(bar);requestAnimationFrame(function(){requestAnimationFrame(function(){bar&&bar.classList.add('in')})});
   }
   function row(id,name,desc,on,lock){return '<label class="ck-r"><span><b>'+name+'</b><small>'+desc+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+(lock?' disabled':'')+'><i aria-hidden="true"></i></label>';}
   function openDlg(){
@@ -66,7 +66,7 @@
       dlg.querySelector('.ck-save').onclick=function(){save(dlg.querySelector('#ck-a').checked,dlg.querySelector('#ck-m').checked);dlg.close()};
       dlg.querySelector('.ck-yes').onclick=function(){save(1,1);dlg.close()};
       dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
-      document.body.appendChild(dlg);
+      document.body.appendChild(dlg);window.moodRoll&&moodRoll(dlg);
     }
     dlg.querySelector('#ck-a').checked=!!(st&&st.analytics);dlg.querySelector('#ck-m').checked=!!(st&&st.ads);
     if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
@@ -75,5 +75,62 @@
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('[data-consent-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openDlg()})});
     if(!st)setTimeout(showBar,600);
+  });
+})();
+
+// Кнопки с текстом: при наведении буквы по очереди уезжают вниз, сверху приезжают такие же.
+// Текст режется на буквы один раз; читалкам экрана отдаём цельный текст через aria-label.
+(function(){
+  var SEL='a.cta,a.btn,button.btn,.f-soc a,.top .tg,.top #menu a,.ck-b button';
+  function wrap(el){
+    if(el.dataset.roll)return;
+    var nodes=[].filter.call(el.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()});
+    if(!nodes.length)return;
+    el.dataset.roll='1';
+    if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());
+    var k=0;
+    nodes.forEach(function(n){
+      var out=document.createElement('span');out.className='rl';out.setAttribute('aria-hidden','true');
+      n.nodeValue.split(/(\s+)/).forEach(function(w){
+        if(!w)return;
+        if(/^\s+$/.test(w)){out.appendChild(document.createTextNode(' '));return;}
+        var ws=document.createElement('span');ws.className='rl-w';
+        Array.from(w).forEach(function(ch){
+          var c=document.createElement('span');c.className='rl-c';c.style.setProperty('--i',k++);
+          var i=document.createElement('span');i.className='rl-i';
+          var a=document.createElement('span'),b=document.createElement('span');a.textContent=b.textContent=ch;
+          i.appendChild(a);i.appendChild(b);c.appendChild(i);ws.appendChild(c);
+        });
+        out.appendChild(ws);
+      });
+      n.parentNode.replaceChild(out,n);
+    });
+  }
+  window.moodRoll=function(root){(root||document).querySelectorAll(SEL).forEach(wrap)};
+  document.addEventListener('DOMContentLoaded',function(){moodRoll()});
+})();
+
+// Карточки услуг вылетают при прокрутке: левая колонка слева, правая справа, средние снизу;
+// в одну колонку (телефон) по очереди слева и справа. При «уменьшить движение» ничего не делаем.
+(function(){
+  if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.svc-g').forEach(function(g){
+      var items=[].slice.call(g.children);if(!items.length)return;
+      var sec=g.closest('section')||g.parentNode;sec.style.overflowX='clip';
+      var xs=[];items.forEach(function(li){var x=li.offsetLeft;if(xs.indexOf(x)<0)xs.push(x)});xs.sort(function(a,b){return a-b});
+      var n=xs.length;
+      items.forEach(function(li,k){
+        var col=xs.indexOf(li.offsetLeft);
+        li.dataset.from=n===1?(k%2?'r':'l'):col===0?'l':col===n-1?'r':'b';
+        li.style.setProperty('--d',(n===1?0:col*90)+'ms');
+        li.classList.add('fly');
+      });
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){
+        if(!e.isIntersecting)return;var li=e.target;io.unobserve(li);li.classList.add('on');
+        setTimeout(function(){li.classList.remove('fly','on');li.style.removeProperty('--d')},1400);
+      })},{rootMargin:'0px 0px -12% 0px'});
+      items.forEach(function(li){io.observe(li)});
+    });
   });
 })();

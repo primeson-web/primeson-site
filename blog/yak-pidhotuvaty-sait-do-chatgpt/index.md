@@ -39,4 +39,4 @@ llms.txt — це запропонований формат короткого �
 - Відкритий robots.txt для ІІ-пошуку.
 - Конкретні тексти без води.
 
-Пов’язані послуги: [Реклама в ChatGPT](https://primeson-web.github.io/primeson-site/poslugy/reklama-v-chatgpt/), [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/)
+Пов’язані послуги: [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/), [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)

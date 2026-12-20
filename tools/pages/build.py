@@ -101,8 +101,7 @@ def foot_html(path):
   <p>Digital-агенція: сайти, соцмережі й реклама в одних руках. Заявки одразу в Telegram і CRM.</p>
   <div class="f-soc"><a href="{TG}" target="_blank" rel="noopener">{SVG_TG}Telegram</a><a href="{IG}" target="_blank" rel="noopener">{SVG_IG}Instagram</a></div></div>
  <nav aria-label="Послуги"><h2>Послуги</h2>{''.join(f'<a href="{up}poslugy/{x["slug"]}/">{e(x["card"])}</a>' for x in order)}</nav>
- <nav aria-label="Блог"><h2>Блог</h2>{''.join(f'<a href="{up}blog/{p["slug"]}/">{e(p["title"])}</a>' for p in sorted(POSTS, key=lambda p: p['date'], reverse=True))}<a href="{up}blog/">Усі статті</a></nav>
- <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}llms.txt">Для ІІ-асистентів</a><a href="{up}litsenzii/">Ліцензії</a></nav>
+ <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}litsenzii/">Ліцензії</a></nav>
  <div class="f-word" aria-hidden="true">MOOD</div>
  <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="{up}litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
 </footer>'''
@@ -219,7 +218,7 @@ def service_page(s):
 def services_hub():
     path = 'poslugy/'
     title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг, боти і CRM'
-    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, реклама в ChatGPT, SEO, брендинг, Telegram-боти й автоматизація.'
+    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, SEO, брендинг, Telegram-боти й автоматизація.'
     bc = [('Головна', ''), ('Послуги', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'},

@@ -37,4 +37,4 @@
 ## Разом із цим замовляють
 - [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/)
 - [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
-- [Реклама в ChatGPT](https://primeson-web.github.io/primeson-site/poslugy/reklama-v-chatgpt/)
+- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/)
