@@ -110,29 +110,45 @@
   document.addEventListener('DOMContentLoaded',function(){moodRoll()});
 })();
 
-// Карточки услуг вылетают при прокрутке: левая колонка слева, правая справа, средние снизу;
-// в одну колонку (телефон) по очереди слева и справа. При «уменьшить движение» ничего не делаем.
+// Карточки услуг влетают из-за краёв экрана в такт прокрутке (не по таймеру): левая колонка слева,
+// правая справа, средние снизу из глубины; в одну колонку (телефон) по очереди слева и справа.
+// Прокрутили назад — разлетаются обратно. Стартует только когда шрифты загружены, до этого карточки скрыты.
+// При «уменьшить движение» карточки просто стоят.
 (function(){
-  if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var grids=[],ticking=false,ready=false;
+  var ease=function(t){return 1-Math.pow(1-t,3)};
+  function setup(g){
+    var items=[].slice.call(g.children);if(!items.length)return;
+    var xs=[];items.forEach(function(li){var x=li.offsetLeft;if(xs.indexOf(x)<0)xs.push(x)});xs.sort(function(a,b){return a-b});
+    var n=xs.length;
+    items.forEach(function(li,k){var col=xs.indexOf(li.offsetLeft);
+      li._from=n===1?(k%2?'r':'l'):col===0?'l':col===n-1?'r':'b';li._lag=n===1?0:col*.06;});
+    // карточки летят из-за краёв окна: обрезаем по ближайшему блоку во всю ширину (не body — его overflow уходит на окно)
+    var w=g.parentNode,cw=document.documentElement.clientWidth;while(w&&w!==document.body&&w.offsetWidth<cw-2)w=w.parentNode;
+    if(w&&w!==document.body)w.style.overflowX='clip';else g.parentNode.style.overflowX='clip';
+    grids.push({g:g,items:items,one:n===1});
+  }
+  function pose(li,p,one){
+    if(p>=1){li.style.transform='';li.style.opacity='';li.style.willChange='';return;}
+    var q=1-ease(Math.max(0,p)),f=li._from,t;
+    if(f==='b')t='translate3d(0,'+(q*55)+'vh,'+(-q*600)+'px) rotateX('+(-q*40)+'deg) scale('+(1-q*.35)+')';
+    else{var sg=f==='l'?-1:1;t='translate3d('+(sg*q*(one?110:75))+'vw,'+(q*18)+'vh,'+(-q*300)+'px) rotateY('+(-sg*q*50)+'deg) rotateZ('+(sg*q*14)+'deg) scale('+(1-q*.25)+')';}
+    li.style.willChange='transform,opacity';li.style.transform=t;li.style.opacity=Math.min(1,p*1.6).toFixed(3);
+  }
+  function update(){ticking=false;if(!ready)return;var vh=innerHeight;
+    grids.forEach(function(o){o.items.forEach(function(li){
+      var g=li.parentNode,top=g.getBoundingClientRect().top+li.offsetTop-(li.offsetParent===g?0:g.offsetTop); // место карточки без учёта её сдвига
+      // 0 — верх карточки у нижнего края экрана, 1 — поднялся до 45% высоты экрана
+      var p=(vh*(1-li._lag)-top)/(vh*.55);pose(li,Math.min(1,p),o.one);});});}
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update);}}
   document.addEventListener('DOMContentLoaded',function(){
-    document.querySelectorAll('.svc-g').forEach(function(g){
-      var items=[].slice.call(g.children);if(!items.length)return;
-      // уже на экране при загрузке (обновили страницу посреди блока) — показываем сразу, без вылета
-      var r=g.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)return;
-      var sec=g.closest('section')||g.parentNode;sec.style.overflowX='clip';
-      var xs=[];items.forEach(function(li){var x=li.offsetLeft;if(xs.indexOf(x)<0)xs.push(x)});xs.sort(function(a,b){return a-b});
-      var n=xs.length;
-      items.forEach(function(li,k){
-        var col=xs.indexOf(li.offsetLeft);
-        li.dataset.from=n===1?(k%2?'r':'l'):col===0?'l':col===n-1?'r':'b';
-        li.style.setProperty('--d',(n===1?0:col*70)+'ms');
-        li.classList.add('fly');
-      });
-      var io=new IntersectionObserver(function(es){es.forEach(function(e){
-        if(!e.isIntersecting)return;var li=e.target;io.unobserve(li);li.classList.add('on');
-        setTimeout(function(){li.classList.remove('fly','on');li.style.removeProperty('--d')},1100);
-      })},{rootMargin:'0px 0px -12% 0px'});
-      items.forEach(function(li){io.observe(li)});
-    });
+    var gs=document.querySelectorAll('.svc-g');if(!gs.length)return;
+    document.documentElement.classList.add('svc-wait');
+    gs.forEach(setup);
+    var go=function(){if(ready)return;ready=true;update();document.documentElement.classList.remove('svc-wait');};
+    // ждём шрифты (не дольше 2,5 с), чтобы карточки не прилетали с системным шрифтом
+    if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,2500)})]).then(go);else go();
+    addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',function(){grids=[];gs.forEach(setup);onScroll();});
   });
 })();

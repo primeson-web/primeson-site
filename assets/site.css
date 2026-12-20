@@ -133,9 +133,6 @@ html[data-theme=light] .island{--bg:#0a0b0f;--bg2:#1f1424;--ink:#f3f4f7;--mute:#
 :is(a,button):focus-visible>.rl .rl-i{transform:none}
 @media (prefers-reduced-motion:reduce){.rl-i{transition:none}:is(a,button):is(:hover,:focus-visible)>.rl .rl-i{transform:translateY(calc(-1lh - .5em))}}
 
-/* услуги вылетают с разных сторон при прокрутке (классы ставит site.js) */
-.svc-g li.fly{opacity:0;transition:opacity .45s ease var(--d,0ms),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
-.svc-g li.fly[data-from=l]{transform:translateX(-90px)}
-.svc-g li.fly[data-from=r]{transform:translateX(90px)}
-.svc-g li.fly[data-from=b]{transform:translateY(70px)}
-.svc-g li.fly.on{opacity:1;transform:none}
+/* услуги влетают из-за краёв экрана при прокрутке (позы ставит site.js); до загрузки шрифтов скрыты */
+.svc-g{perspective:1400px}
+html.svc-wait .svc-g li{opacity:0}
