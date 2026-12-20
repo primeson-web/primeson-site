@@ -1335,12 +1335,15 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     // гантель: втулка, три блина (бо́льший к центру), наружная втулка и торец грифа
     const DBP=[[.48,0],[.48,.1],[.53,.1],[.53,.42],[.545,.45],[.635,.45],[.65,.42],[.65,.39],[.665,.42],[.745,.42],[.76,.39],[.76,.33],[.775,.36],[.835,.36],[.85,.33],[.85,.1],[.93,.1],[.93,.08],[.97,.075],[.98,0]];
     // гиря: половина шара R, центр корпуса по Y = YB, дно срезано плоско
-    const R=.6,YB=-.22,FLAT=YB-.5,KBP=[[0,0],[0,R]];for(let i=1;i<=24;i++){const t=i/24*Math.PI/2;KBP.push([R*Math.sin(t),R*Math.cos(t)]);}
+    const R=.6,YB=-.22,FLAT=YB-.5,KBP=[];
+    // точки строго на сфере: 4 на внутреннем срезе (скрыт внутри), остальные по дуге, край половинок совпадает без зазора
+    for(let i=0;i<4;i++)KBP.push(new V2(R*i/3,0));for(let k=1;k<=N-4;k++){const t=k/(N-4)*Math.PI/2;KBP.push(new V2(R*Math.cos(t),R*Math.sin(t)));}
     const iron=new T.MeshPhysicalMaterial({color:0x1a1b20,metalness:.55,roughness:.42,clearcoat:.3,clearcoatRoughness:.35}),
       bar=new T.MeshPhysicalMaterial({color:0xb9bcc4,metalness:1,roughness:.2}),cA=new T.Color(0xb9bcc4),cB=new T.Color(0x1a1b20);
     const lathe=(p,sd)=>{const q=new T.LatheGeometry(p,SEG);q.rotateZ(-sd*Math.PI/2);return q;};
-    const heads=[-1,1].map(sd=>{const a=lathe(res(DBP),sd),b=lathe(res(KBP),sd),bp=b.attributes.position,bn=b.attributes.normal;
-      for(let i=0;i<bp.count;i++){let y=bp.getY(i)+YB;if(y<FLAT){y=FLAT;bn.setXYZ(i,0,-1,0);}bp.setY(i,y);}
+    const heads=[-1,1].map(sd=>{const a=lathe(res(DBP),sd),b=lathe(KBP,sd),bp=b.attributes.position,bn=b.attributes.normal,nv=new T.Vector3();
+      // нормали от центра шара: корпус цельный и гладкий, дно плоское
+      for(let i=0;i<bp.count;i++){let y=bp.getY(i)+YB;nv.set(bp.getX(i),y-YB,bp.getZ(i)).normalize();if(y<FLAT){y=FLAT;nv.set(0,-1,0);}bp.setY(i,y);bn.setXYZ(i,nv.x,nv.y,nv.z);}
       a.morphAttributes.position=[bp];a.morphAttributes.normal=[bn];const m=new T.Mesh(a,iron);g.add(m);return m;});
     const C3=(...p)=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)));
     const tA=new T.TubeGeometry(C3([-.5,0,0],[-.25,0,0],[0,0,0],[.25,0,0],[.5,0,0]),64,.062,14),
