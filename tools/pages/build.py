@@ -9,6 +9,8 @@ sitemap.xml, llms-full.txt и блок ссылок в llms.txt между ма�
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from content import SERVICES, POSTS, COMMON_FAQ, TG
+IG = 'https://www.instagram.com/moood.agency'
+IG_NAME = '@moood.agency'
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 BASE = 'https://primeson-web.github.io/primeson-site/'
@@ -46,7 +48,7 @@ def head(path, title, desc, ld, og_type='website'):
 <meta name="author" content="Ярослав Семенов">
 <meta name="theme-color" content="#0a0b0f">
 <meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="Primeson">
+<meta property="og:site_name" content="MOOD">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(title)}">
@@ -60,28 +62,63 @@ def head(path, title, desc, ld, og_type='website'):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="{up}assets/pages.css">
+<link rel="stylesheet" href="{up}assets/site.css">
+<script src="{up}assets/site.js"></script>
 <script src="{up}assets/transition.js"></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 '''
 
 
-def chrome(path, body):
+# Общая шапка и подвал: одни и те же на всех страницах (и на двух ручных: index.html, poslugy/rozrobka-saitiv/ — вставляются между маркерами)
+NAV = [('poslugy/', 'Послуги'), ('poslugy/rozrobka-saitiv/', 'Сайти'), ('blog/', 'Блог'), ('kontakty/', 'Контакти')]
+SVG_SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+SVG_MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+SVG_TG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>'
+SVG_IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+
+
+def top_html(path):
     up = '../' * path.count('/')
-    nav = f'''<a class="skip" href="#main">До змісту</a>
-<header class="top"><a class="logo" href="{up}" aria-label="Primeson, на головну"><i></i>Primeson</a>
- <nav aria-label="Головне меню"><a href="{up}poslugy/"{' aria-current="page"' if path.startswith('poslugy') else ''}>Послуги</a><a href="{up}blog/"{' aria-current="page"' if path.startswith('blog') else ''}>Блог</a><a href="{up}#maker">Конструктор</a></nav>
- <a class="btn sm" href="{TG}" target="_blank" rel="noopener">Написати</a></header>
-<main id="main">
-'''
-    foot = f'''</main>
-<footer class="foot">
- <div><a class="logo" href="{up}"><i></i>Primeson</a><p>Сайти, соцмережі й реклама в одних руках. Заявки одразу в Telegram і CRM.</p>
-  <p><a href="{TG}" target="_blank" rel="noopener">Telegram: @yaroslav_primeson</a></p></div>
- <nav aria-label="Послуги"><b>Послуги</b>{''.join(f'<a href="{up}poslugy/{s["slug"]}/">{e(s["card"])}</a>' for s in SERVICES)}</nav>
- <nav aria-label="Блог"><b>Блог</b>{''.join(f'<a href="{up}blog/{p["slug"]}/">{e(p["title"])}</a>' for p in POSTS)}<a href="{up}blog/">Усі статті</a></nav>
-</footer>
-'''
-    return nav + body + foot
+    cur = max((k for k, _ in NAV if path.startswith(k)), key=len, default=None)
+    cu = ' aria-current="page"'
+    nav = ''.join(f'<a href="{up}{k}"{cu if k == cur else ""}>{n}</a>' for k, n in NAV)
+    return f'''<header class="top">
+ <a class="logo" href="{up or './'}" aria-label="MOOD, на головну">MO<span class="g">OD</span></a>
+ <nav id="menu" aria-label="Головне меню">{nav}</nav>
+ <button class="ico theme" type="button" data-theme-toggle aria-label="Увімкнути світлу тему">{SVG_SUN}{SVG_MOON}</button>
+ <button class="ico burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ <a class="tg" href="{TG}" target="_blank" rel="noopener">Написати</a>
+</header>'''
+
+
+def foot_html(path):
+    up = '../' * path.count('/')
+    import datetime
+    order = sorted(SERVICES, key=lambda x: x['num'])
+    return f'''<footer class="foot">
+ <div class="f-brand"><a class="logo" href="{up or './'}" aria-label="MOOD, на головну">MO<span class="g">OD</span></a>
+  <p>Digital-агенція: сайти, соцмережі й реклама в одних руках. Заявки одразу в Telegram і CRM.</p>
+  <div class="f-soc"><a href="{TG}" target="_blank" rel="noopener">{SVG_TG}Telegram</a><a href="{IG}" target="_blank" rel="noopener">{SVG_IG}Instagram</a></div></div>
+ <nav aria-label="Послуги"><h2>Послуги</h2>{''.join(f'<a href="{up}poslugy/{x["slug"]}/">{e(x["card"])}</a>' for x in order)}</nav>
+ <nav aria-label="Блог"><h2>Блог</h2>{''.join(f'<a href="{up}blog/{p["slug"]}/">{e(p["title"])}</a>' for p in sorted(POSTS, key=lambda p: p['date'], reverse=True))}<a href="{up}blog/">Усі статті</a></nav>
+ <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}llms.txt">Для ІІ-асистентів</a><a href="{up}litsenzii/">Ліцензії</a></nav>
+ <div class="f-word" aria-hidden="true">MOOD</div>
+ <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
+</footer>'''
+
+
+def chrome(path, body):
+    return (f'<a class="skip" href="#main">До змісту</a>\n<span id="top-of-page"></span>{top_html(path)}\n<main id="main">\n' + body + '</main>\n' + foot_html(path) + '\n')
+
+
+def inject(path, rel):
+    """вставляет общую шапку и подвал в ручную страницу между маркерами"""
+    p = os.path.join(ROOT, rel)
+    s = open(p, encoding='utf-8').read()
+    s, a = re.subn(r'<!-- top:start -->.*?<!-- top:end -->', lambda m: '<!-- top:start -->' + top_html(path) + '<!-- top:end -->', s, flags=re.S)
+    s, b = re.subn(r'<!-- foot:start -->.*?<!-- foot:end -->', lambda m: '<!-- foot:start -->' + foot_html(path) + '<!-- foot:end -->', s, flags=re.S)
+    assert a == 1 and b == 1, rel
+    open(p, 'w', encoding='utf-8').write(s)
 
 
 def crumbs(items):
@@ -91,12 +128,19 @@ def crumbs(items):
     return ld
 
 
+SVG_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>'
+SVG_SEP = '<svg class="sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+
+
 def crumbs_html(path, items):
     up = '../' * path.count('/')
     parts = []
     for i, (n, p) in enumerate(items):
-        parts.append(f'<span aria-current="page">{e(n)}</span>' if i == len(items) - 1 else f'<a href="{up}{p}">{e(n)}</a>')
-    return '<nav class="crumbs" aria-label="Навігація">' + ' <span aria-hidden="true">/</span> '.join(parts) + '</nav>'
+        if i == len(items) - 1:
+            parts.append(f'<span aria-current="page">{e(n)}</span>')
+        else:
+            parts.append(f'<a href="{up}{p or "./"}">{SVG_HOME if i == 0 else ""}{e(n)}</a>')
+    return '<nav class="crumbs" aria-label="Навігація">' + SVG_SEP.join(parts) + '</nav>'
 
 
 def faq_html(faq):
@@ -128,7 +172,7 @@ def service_page(s):
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Service', '@id': BASE + path + '#service', 'name': s['h1'], 'serviceType': s['service_type'], 'description': s['desc'],
          'url': BASE + path, 'inLanguage': 'uk', 'areaServed': ['Україна', 'Європа'], 'availableChannel': {'@type': 'ServiceChannel', 'serviceUrl': TG},
-         'provider': {'@type': 'ProfessionalService', '@id': SITE_ID, 'name': 'Primeson', 'url': BASE}},
+         'provider': {'@type': 'ProfessionalService', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE}},
         {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': s['title'], 'description': s['desc'], 'inLanguage': 'uk',
          'isPartOf': {'@id': BASE + '#site'}, 'about': {'@id': BASE + path + '#service'}},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]},
@@ -174,8 +218,8 @@ def service_page(s):
 
 def services_hub():
     path = 'poslugy/'
-    title = 'Послуги Primeson: сайти, SMM, реклама, SEO, брендинг, боти і CRM'
-    desc = 'Усі послуги Primeson: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, реклама в ChatGPT, SEO, брендинг, Telegram-боти й автоматизація.'
+    title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг, боти і CRM'
+    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, реклама в ChatGPT, SEO, брендинг, Telegram-боти й автоматизація.'
     bc = [('Головна', ''), ('Послуги', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'},
@@ -190,8 +234,82 @@ def services_hub():
  <aside class="final"><h2>Не знаєте, з чого почати?</h2><p>Напишіть, чим займаєтесь, і я підкажу, що дасть найбільше заявок саме вам.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></aside>
 </article>
 '''
-    md = '# Послуги Primeson\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{s["card"]}]({BASE}poslugy/{s["slug"]}/): {s["desc"]}' for s in order) + f'\n\nЗамовити: Telegram {TG}\n'
+    md = '# Послуги MOOD\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{s["card"]}]({BASE}poslugy/{s["slug"]}/): {s["desc"]}' for s in order) + f'\n\nЗамовити: Telegram {TG}\n'
     MD[path] = md
+    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+
+
+def contacts_page():
+    path = 'kontakty/'
+    title = 'Контакти MOOD: Telegram і Instagram'
+    desc = 'Як зв’язатися з MOOD: Telegram для заявок і питань щодо проєкту, Instagram агенції. Що написати в першому повідомленні, щоб швидше отримати відповідь і ціну.'
+    bc = [('Головна', ''), ('Контакти', path)]
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'ContactPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'},
+         'about': {'@type': 'Organization', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE, 'sameAs': [IG, TG],
+                   'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer service', 'url': TG, 'availableLanguage': ['uk', 'ru']}}},
+        crumbs(bc)]}
+    body = f'''{crumbs_html(path, bc)}
+<article class="page">
+ <header class="hero"><span class="eyebrow">Контакти</span><h1>Напишіть нам</h1>
+  <p class="lead">Розкажіть, чим займаєтесь і що потрібно: сайт, соцмережі, реклама чи все разом. Відповімо й підкажемо, з чого почати.</p></header>
+ <ul class="ct">
+  <li><span class="ic">{SVG_TG}</span><h2>Telegram</h2><p class="h">@yaroslav_primeson</p><p>Найшвидший спосіб: заявки, питання щодо проєкту й ціни. Сюди ж приходять заявки з конструктора сайту.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></li>
+  <li><span class="ic">{SVG_IG}</span><h2>Instagram</h2><p class="h">{IG_NAME}</p><p>Instagram агенції MOOD. Можна написати в Direct.</p><a class="btn ghost" href="{IG}" target="_blank" rel="noopener">Відкрити Instagram</a></li>
+ </ul>
+ <section aria-labelledby="first"><h2 id="first">Що написати в першому повідомленні</h2><ol class="steps">
+  <li>Чим займається ваш бізнес і в якому місті чи країні працюєте.</li>
+  <li>Що потрібно: сайт, SMM, реклама, SEO, брендинг, бот чи CRM.</li>
+  <li>Посилання на ваш сайт або соцмережі, якщо вони вже є.</li>
+  <li>Бажані терміни й орієнтовний бюджет, якщо вже думали про нього.</li></ol></section>
+ <aside class="final"><h2>Хочете порахувати сайт самостійно?</h2><p>Оберіть сферу, колір і функції в конструкторі: ціна порахується одразу, а текст заявки можна надіслати в Telegram однією кнопкою.</p><a class="btn" href="../poslugy/rozrobka-saitiv/#maker">Відкрити конструктор</a></aside>
+</article>
+'''
+    md = f'''# Контакти MOOD
+
+> {desc}
+
+- Telegram: {TG} (заявки, питання щодо проєкту й ціни)
+- Instagram: {IG} ({IG_NAME})
+
+## Що написати в першому повідомленні
+1. Чим займається ваш бізнес і в якому місті чи країні працюєте.
+2. Що потрібно: сайт, SMM, реклама, SEO, брендинг, бот чи CRM.
+3. Посилання на ваш сайт або соцмережі, якщо вони вже є.
+4. Бажані терміни й орієнтовний бюджет.
+'''
+    MD[path] = md
+    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+
+
+def licenses_page():
+    path = 'litsenzii/'
+    title = 'Ліцензії та авторство | MOOD'
+    desc = 'Сторонні матеріали на сайті MOOD: 3D-модель авто, шрифти й бібліотеки, їхні автори та ліцензії.'
+    bc = [('Головна', ''), ('Ліцензії', path)]
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}}, crumbs(bc)]}
+    body = f'''{crumbs_html(path, bc)}
+<article class="page post">
+ <header class="hero"><span class="eyebrow">Ліцензії</span><h1>Ліцензії та авторство</h1><p class="lead">{e(desc)}</p></header>
+ <div class="prose">
+<h2>3D-модель авто</h2>
+<p>«<a href="https://sketchfab.com/3d-models/mersedes-benz-g63-amg-e5e2a1d2238048a1a494b3df983c16bb" target="_blank" rel="noopener">Mersedes-Benz G63 AMG</a>», автор BlackSnow02, ліцензія <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Використовується в порівнянні й конструкторі на сторінці «Сайти» (сфера «Авто»). Зміни: прибрано двигун і дублікати деталей, модель стиснено для швидкого завантаження.</p>
+<h2>Шрифти</h2>
+<p>Unbounded і Manrope через Google Fonts, ліцензія <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+<h2>Бібліотеки</h2>
+<p><a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> для 3D-сцен, ліцензія MIT.</p>
+ </div>
+</article>
+'''
+    md = f'''# Ліцензії та авторство
+
+> {desc}
+
+- 3D-модель авто: «Mersedes-Benz G63 AMG», BlackSnow02, https://sketchfab.com/3d-models/mersedes-benz-g63-amg-e5e2a1d2238048a1a494b3df983c16bb, ліцензія CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Зміни: прибрано двигун і дублікати деталей, модель стиснено.
+- Шрифти Unbounded і Manrope: SIL Open Font License 1.1.
+- three.js: MIT.
+'''
     write(path, head(path, title, desc, ld) + chrome(path, body), md)
 
 
@@ -222,7 +340,7 @@ def post_page(p):
         {'@type': 'BlogPosting', '@id': BASE + path + '#post', 'headline': p['title'], 'description': p['desc'], 'url': BASE + path, 'mainEntityOfPage': BASE + path,
          'datePublished': p['date'], 'dateModified': p.get('updated', p['date']), 'inLanguage': 'uk', 'image': OG, 'keywords': p['tags'], 'wordCount': words(p),
          'author': {'@type': 'Person', '@id': ME_ID, 'name': 'Ярослав Семенов', 'url': BASE},
-         'publisher': {'@type': 'Organization', '@id': SITE_ID, 'name': 'Primeson', 'url': BASE},
+         'publisher': {'@type': 'Organization', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE},
          'isPartOf': {'@type': 'Blog', '@id': BASE + 'blog/'}},
         crumbs(bc)]}
     others = [q for q in POSTS if q is not p]
@@ -241,18 +359,18 @@ def post_page(p):
 
 > {p["desc"]}
 
-Автор: Ярослав Семенов, Primeson. Опубліковано: {p["date"]}. Сторінка: {BASE + path}
+Автор: Ярослав Семенов, MOOD. Опубліковано: {p["date"]}. Сторінка: {BASE + path}
 
 {md_body(p["body"])}
 Пов’язані послуги: {', '.join(f"[{SV[s]['card']}]({BASE}poslugy/{s}/)" for s in p["services"])}
 '''
     MD[path] = md
-    write(path, head(path, p['title'] + ' | Блог Primeson', p['desc'], ld, 'article') + chrome(path, body), md)
+    write(path, head(path, p['title'] + ' | Блог MOOD', p['desc'], ld, 'article') + chrome(path, body), md)
 
 
 def blog_index():
     path = 'blog/'
-    title = 'Блог Primeson: сайти, заявки, реклама і SEO для бізнесу'
+    title = 'Блог MOOD: сайти, заявки, реклама і SEO для бізнесу'
     desc = 'Практичні статті про сайти, які приводять заявки, автоматизацію в Telegram і CRM, рекламу, SEO і підготовку сайту до ІІ-асистентів.'
     bc = [('Головна', ''), ('Блог', path)]
     ps = sorted(POSTS, key=lambda p: p['date'], reverse=True)
@@ -266,7 +384,7 @@ def blog_index():
  <ul class="cards">{''.join(f'<li><a href="{p["slug"]}/"><span class="eyebrow">{" · ".join(e(t) for t in p["tags"])}</span><h2>{e(p["title"])}</h2><p>{e(p["desc"])}</p><time datetime="{p["date"]}">{udate(p["date"])}</time></a></li>' for p in ps)}</ul>
 </article>
 '''
-    md = '# Блог Primeson\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{p["title"]}]({BASE}blog/{p["slug"]}/) ({p["date"]}): {p["desc"]}' for p in ps) + '\n'
+    md = '# Блог MOOD\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{p["title"]}]({BASE}blog/{p["slug"]}/) ({p["date"]}): {p["desc"]}' for p in ps) + '\n'
     MD[path] = md
     write(path, head(path, title, desc, ld) + chrome(path, body), md)
 
@@ -284,7 +402,7 @@ def home_blog():
 
 
 def sitemap(today):
-    urls = [('', today)] + [('poslugy/', today)] + [(f'poslugy/{s["slug"]}/', today) for s in SERVICES] + [('blog/', today)] + [(f'blog/{p["slug"]}/', p.get('updated', p['date'])) for p in POSTS]
+    urls = [('', today)] + [('poslugy/', today)] + [(f'poslugy/{s["slug"]}/', today) for s in SERVICES] + [('blog/', today), ('kontakty/', today)] + [(f'blog/{p["slug"]}/', p.get('updated', p['date'])) for p in POSTS]
     x = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(x)
 
@@ -301,7 +419,7 @@ def llms():
     else:
         s = s.replace('\n## In English', '\n' + block + '\n\n## In English', 1)
     open(p, 'w', encoding='utf-8').write(s)
-    full = '# Primeson — повний текст сторінок послуг і блогу\n\n' + '\n\n---\n\n'.join(MD[k] for k in MD)
+    full = '# MOOD — повний текст сторінок послуг і блогу\n\n' + '\n\n---\n\n'.join(MD[k] for k in MD)
     open(os.path.join(ROOT, 'llms-full.txt'), 'w', encoding='utf-8').write(full)
 
 
@@ -311,7 +429,11 @@ if __name__ == '__main__':
     services_hub()
     for p in POSTS: post_page(p)
     blog_index()
+    contacts_page()
+    licenses_page()
     home_blog()
+    inject('', 'index.html')
+    inject('poslugy/rozrobka-saitiv/', 'poslugy/rozrobka-saitiv/index.html')
     sitemap(datetime.date.today().isoformat())
     llms()
     print('pages:', len(MD))

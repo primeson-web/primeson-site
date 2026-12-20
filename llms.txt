@@ -1,6 +1,6 @@
-# Primeson
+# MOOD
 
-> 3D-сайты для малого и среднего бизнеса, которые приводят заявки прямо в Telegram и CRM. Разработчик: Ярослав Семенов, full-stack (сайты, CRM, автоматизация, Telegram-боты). Языки общения: украинский, русский.
+> MOOD — digital-агентство: сайты (в том числе 3D), SMM, реклама, SEO, брендинг, Telegram-боты и CRM. Заявки с сайта приходят прямо в Telegram и CRM. Веб-разработчик: Ярослав Семенов. Instagram: https://www.instagram.com/moood.agency. Языки общения: украинский, русский.
 
 Сайт сам служит демонстрацией: на первом экране можно отправить тестовую заявку и увидеть, как она проходит путь от сайта до Telegram и CRM. Все заявки, имена и суммы на сайте демонстрационные.
 
@@ -14,7 +14,6 @@
 - Заявки с сайта сразу в Telegram
 - Интеграция с CRM: карточка клиента создаётся автоматически
 - Онлайн-запись с выбором времени
-- Несколько языков на сайте
 - Telegram-боты и автоматизация процессов
 - Продвижение: ведение Instagram, TikTok и Threads (SMM), таргетированная реклама Facebook и Instagram, реклама Google Ads, реклама в ChatGPT, SEO-продвижение, брендинг (концепция и визуал). Считается отдельно после брифа; рекламный бюджет платформам оплачивается отдельно
 
@@ -27,10 +26,9 @@
 
 ## Разделы главной
 - [Путь заявки](https://primeson-web.github.io/primeson-site/): тестовая заявка от сайта до Telegram и CRM (первый экран)
-- [Проекты](https://primeson-web.github.io/primeson-site/#projects): концепты сайтов по сферам (спорт, медицина, ресторан, услуги, авто); реальных работ пока нет
 - [Услуги](https://primeson-web.github.io/primeson-site/#services): 8 направлений
-- [Конструктор и цены](https://primeson-web.github.io/primeson-site/#offer): сайт-страница от €300 и цены функций
-- [Обо мне](https://primeson-web.github.io/primeson-site/#about), [Блог](https://primeson-web.github.io/primeson-site/#blog), [Вопросы](https://primeson-web.github.io/primeson-site/#faq), [Связаться](https://primeson-web.github.io/primeson-site/#end)
+- [Конструктор и цены](https://primeson-web.github.io/primeson-site/#offer): сайт-страница от $300 и цены функций
+- [Блог](https://primeson-web.github.io/primeson-site/#blog), [Вопросы](https://primeson-web.github.io/primeson-site/#faq), [Связаться](https://primeson-web.github.io/primeson-site/#end), [Контакты](https://primeson-web.github.io/primeson-site/kontakty/): Telegram и Instagram @moood.agency
 
 ## Страница «Сайты» (https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
 - [Как собирается сайт](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/#build): идея, дизайн, разработка, автоматизация, запуск
@@ -40,7 +38,7 @@
 
 <!-- pages:start (генерирует tools/pages/build.py) -->
 ## Страницы услуг (украинский)
-- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайт для бізнесу, з якого заявка за секунду приходить у Telegram і CRM. 3D-сцени, онлайн-запис, кілька мов. Попередній орієнтир від €300, точну ціну фіксую до старту.
+- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайт для бізнесу, з якого заявка за секунду приходить у Telegram і CRM. 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксую до старту.
 - [SMM](https://primeson-web.github.io/primeson-site/poslugy/smm/): Ведення соцмереж для бізнесу: контент-план, Reels, фото, оформлення профілю і зв’язка із сайтом, щоб підписники ставали заявками. Вартість після короткого брифу.
 - [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, заявки одразу в Telegram і CRM. Вартість роботи після брифу, бюджет оплачується платформі напряму.
 - [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок у Telegram і CRM. Вартість після брифу, бюджет оплачується Google напряму.
@@ -58,4 +56,4 @@
 <!-- pages:end -->
 
 ## In English
-Primeson builds 3D websites for small and medium businesses that deliver leads straight to Telegram and a CRM. Developer: Yaroslav Semenov, full-stack (websites, CRM, automation, Telegram bots). Contact: Telegram [@yaroslav_primeson](https://t.me/yaroslav_primeson). Communication in Ukrainian and Russian.
+MOOD builds 3D websites for small and medium businesses that deliver leads straight to Telegram and a CRM. Developer: Yaroslav Semenov, full-stack (websites, CRM, automation, Telegram bots). Contact: Telegram [@yaroslav_primeson](https://t.me/yaroslav_primeson). Communication in Ukrainian and Russian.
