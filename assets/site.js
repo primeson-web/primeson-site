@@ -117,18 +117,20 @@
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('.svc-g').forEach(function(g){
       var items=[].slice.call(g.children);if(!items.length)return;
+      // уже на экране при загрузке (обновили страницу посреди блока) — показываем сразу, без вылета
+      var r=g.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)return;
       var sec=g.closest('section')||g.parentNode;sec.style.overflowX='clip';
       var xs=[];items.forEach(function(li){var x=li.offsetLeft;if(xs.indexOf(x)<0)xs.push(x)});xs.sort(function(a,b){return a-b});
       var n=xs.length;
       items.forEach(function(li,k){
         var col=xs.indexOf(li.offsetLeft);
         li.dataset.from=n===1?(k%2?'r':'l'):col===0?'l':col===n-1?'r':'b';
-        li.style.setProperty('--d',(n===1?0:col*90)+'ms');
+        li.style.setProperty('--d',(n===1?0:col*70)+'ms');
         li.classList.add('fly');
       });
       var io=new IntersectionObserver(function(es){es.forEach(function(e){
         if(!e.isIntersecting)return;var li=e.target;io.unobserve(li);li.classList.add('on');
-        setTimeout(function(){li.classList.remove('fly','on');li.style.removeProperty('--d')},1400);
+        setTimeout(function(){li.classList.remove('fly','on');li.style.removeProperty('--d')},1100);
       })},{rootMargin:'0px 0px -12% 0px'});
       items.forEach(function(li){io.observe(li)});
     });

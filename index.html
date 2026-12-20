@@ -56,10 +56,11 @@
 <script>document.write('<link rel="preload" as="image" href="media/hero-poster'+(LANG==='ru'?'':'-'+LANG)+'.webp" media="(max-width: 700px), (pointer: coarse)" fetchpriority="high">');document.documentElement.style.setProperty('--hp','url(media/hero-poster'+(LANG==='ru'?'':'-'+LANG)+'.webp)');</script>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/unbounded-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/unbounded-latin.woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>window.fontsCss=new Promise(r=>{window.__fontsDone=r;setTimeout(r,4000)});</script>
-<link rel="preload" as="style" href="assets/fonts.css" onload="if(this.rel!=='stylesheet')this.rel='stylesheet';else{this.onload=null;__fontsDone()}" onerror="__fontsDone()">
-<noscript><link rel="stylesheet" href="assets/fonts.css"></noscript>
+<link rel="stylesheet" href="assets/fonts.css" onload="__fontsDone()" onerror="__fontsDone()">
 <style>
 /* Layout: оффер сверху, под ним 3D-сцена: сайт в центре, Telegram и CRM по бокам (на телефоне снизу). Один тёмный вид. */
 /* Цвета «Графит и янтарь» (П.7): графитовый фон, янтарь главный акцент, холодная сталь вторым цветом */
@@ -338,7 +339,7 @@ h3{font:600 20px var(--display);margin:0}
 .of-copy{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .of-steps{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .of-steps li{display:flex;align-items:center;gap:12px;font-weight:600}.of-steps b{font:800 13px var(--display);color:var(--spark)}
-.of-go{background:var(--grad);border-color:transparent;color:#fff}
+.of-go{background:var(--grad) border-box;border-color:transparent;color:#fff}
 .of-price{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(0,0,0,.25)}
 .of-price li{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
 .of-price li:first-child{border-top:0}.of-price b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -449,7 +450,7 @@ html[data-theme=light] main.island{margin:0 12px;border-radius:28px;box-shadow:n
  <nav aria-label="Послуги"><h2>Послуги</h2><a href="poslugy/smm/">SMM</a><a href="poslugy/rozrobka-saitiv/">Сайти</a><a href="poslugy/tarhetovana-reklama/">Таргетована реклама</a><a href="poslugy/reklama-google-ads/">Реклама в Google</a><a href="poslugy/seo-prosuvannia/">SEO-просування</a><a href="poslugy/brendynh/">Брендинг</a><a href="poslugy/telegram-boty-crm-avtomatyzatsiia/">Боти, CRM і автоматизація</a></nav>
  <nav aria-label="MOOD"><h2>MOOD</h2><a href="./">Головна</a><a href="poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="kontakty/">Контакти</a><a href="litsenzii/">Ліцензії</a></nav>
  <div class="f-word" aria-hidden="true">MOOD</div>
- <div class="f-bot"><span>© 2026 MOOD digital agency</span><span><a href="kontakty/">Контакти</a><a href="cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
+ <div class="f-bot"><span>© 2026 MOOD digital agency</span><span><a href="kontakty/">Контакти</a><a href="cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="litsenzii/">Ліцензії</a></span></div>
 </footer><!-- foot:end -->
 
 

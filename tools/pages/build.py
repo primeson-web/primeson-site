@@ -60,6 +60,8 @@ def head(path, title, desc, ld, og_type='website'):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e678b5'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/unbounded-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/manrope-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/unbounded-latin.woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/fonts.css">
 <link rel="stylesheet" href="{up}assets/pages.css">
 <link rel="stylesheet" href="{up}assets/site.css">
@@ -103,7 +105,7 @@ def foot_html(path):
  <nav aria-label="Послуги"><h2>Послуги</h2>{''.join(f'<a href="{up}poslugy/{x["slug"]}/">{e(x["card"])}</a>' for x in order)}</nav>
  <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}litsenzii/">Ліцензії</a></nav>
  <div class="f-word" aria-hidden="true">MOOD</div>
- <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="{up}litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
+ <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="{up}litsenzii/">Ліцензії</a></span></div>
 </footer>'''
 
 
