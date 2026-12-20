@@ -31,7 +31,7 @@
   });
 })();
 
-// Согласие на cookie. Сейчас сайт хранит только необходимое (тема, звук, переход между страницами, сам выбор).
+// Согласие на cookie. Необходимое (тема, звук, переход между страницами, сам выбор) хранится всегда, Google Analytics — только с согласия.
 // Аналитику и рекламные пиксели подключать ТОЛЬКО через moodConsent.on('analytics'|'ads', fn): fn вызовется после согласия.
 (function(){
   var KEY='mood-consent',VER=1,YEAR=365*864e5,up=(document.currentScript&&document.currentScript.src||'').replace(/assets\/site\.js.*$/,'');
@@ -59,7 +59,7 @@
     if(!dlg){
       dlg=h('<dialog class="ck-d" aria-labelledby="ckh"><h2 id="ckh">Налаштування cookie</h2>'+
         row('ck-n','Необхідні','Тема, звук, плавний перехід між сторінками і ваш вибір щодо cookie. Без них сайт не запам’ятає налаштувань.',1,1)+
-        row('ck-a','Аналітика','Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
+        row('ck-a','Аналітика',GA_ID?'Google Analytics: знеособлена статистика відвідувань, щоб розуміти, які сторінки корисні.':'Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
         row('ck-m','Реклама','Пікселі Meta й Google Ads для вимірювання реклами. Зараз не підключені.',0,0)+
         '<p class="ck-note">Змінити вибір можна будь-коли в підвалі сайту. <a href="'+up+'cookies/">Політика cookie</a></p>'+
         '<div class="ck-b"><button type="button" class="ck-save">Зберегти вибір</button><button type="button" class="ck-yes">Прийняти всі</button></div></dialog>');
@@ -72,6 +72,25 @@
     if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
   }
   window.moodConsent={get:function(){return st},open:openDlg,on:function(c,f){if(st&&st[c])f();else subs[c].push(f);}};
+  // Google Analytics 4: грузится только после согласия на «Аналітика». Пустой GA_ID — аналитика выключена.
+  // Тот же ID читает tools/pages/build.py, чтобы политика cookie описывала то, что реально подключено.
+  var GA_ID='';
+  if(GA_ID){
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+    window.moodConsent.on('analytics',function(){
+      window['ga-disable-'+GA_ID]=false;
+      var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
+      gtag('js',new Date());gtag('config',GA_ID);
+    });
+    // согласие отозвали: выключаем отправку и стираем cookie _ga*
+    addEventListener('consentchange',function(e){if(e.detail.analytics)return;window['ga-disable-'+GA_ID]=true;
+      document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_ga/.test(n)){var h=location.hostname;
+        ['',h,'.'+h].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:'')})}});});
+    // цели: переход в Telegram = заявка (generate_lead), Instagram отдельно. Без согласия gtag ничего не отправляет.
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!(st&&st.analytics))return;
+      var u=a.href;if(/^https:\/\/t\.me\//.test(u))gtag('event','generate_lead',{method:'telegram',link_text:(a.getAttribute('aria-label')||a.textContent).trim().slice(0,60),page_path:location.pathname});
+      else if(/instagram\.com/.test(u))gtag('event','click_instagram',{page_path:location.pathname});},true);
+  }
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('[data-consent-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openDlg()})});
     if(!st)setTimeout(showBar,600);
