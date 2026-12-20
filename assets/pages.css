@@ -69,3 +69,9 @@ html[data-theme=light] .final{background:radial-gradient(80% 120% at 50% 0%,rgba
  .grid,.cards,.grid.svc{grid-template-columns:1fr}.hero{padding-top:24px}.page>section,.page>aside{margin-top:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 html[data-theme=light] .btn.ghost{color:var(--ink)}
+.tbl{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+.tbl th{border-top:0;font-weight:800;color:var(--ink);background:var(--chip)}
+.tbl td{color:var(--mute)}.tbl code{color:var(--ink);font-size:13px}
+.prose button.btn{cursor:pointer}

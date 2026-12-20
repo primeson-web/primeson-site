@@ -103,7 +103,7 @@ def foot_html(path):
  <nav aria-label="Блог"><h2>Блог</h2>{''.join(f'<a href="{up}blog/{p["slug"]}/">{e(p["title"])}</a>' for p in sorted(POSTS, key=lambda p: p['date'], reverse=True))}<a href="{up}blog/">Усі статті</a></nav>
  <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}llms.txt">Для ІІ-асистентів</a><a href="{up}litsenzii/">Ліцензії</a></nav>
  <div class="f-word" aria-hidden="true">MOOD</div>
- <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
+ <div class="f-bot"><span>© {datetime.date.today().year} MOOD digital agency</span><span><a href="{up}kontakty/">Контакти</a><a href="{up}cookies/">Політика cookie</a><button type="button" data-consent-open>Налаштування cookie</button><a href="{up}litsenzii/">Ліцензії</a><a href="#top-of-page">Нагору ↑</a></span></div>
 </footer>'''
 
 
@@ -313,6 +313,55 @@ def licenses_page():
     write(path, head(path, title, desc, ld) + chrome(path, body), md)
 
 
+def cookies_page():
+    path = 'cookies/'
+    title = 'Політика cookie | MOOD'
+    desc = 'Які дані сайт MOOD зберігає у вашому браузері, навіщо, як довго, які сторонні сервіси бачать ваш запит і як змінити свій вибір.'
+    bc = [('Головна', ''), ('Політика cookie', path)]
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}, 'dateModified': '2026-12-20'}, crumbs(bc)]}
+    rows = [('mood-theme', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує світлу чи темну тему.', 'Доки ви не очистите дані сайту'),
+            ('sound', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує, чи увімкнений звук тестової заявки на головній.', 'Доки ви не очистите дані сайту'),
+            ('pt-cover', 'Сховище сесії (sessionStorage)', 'Необхідні', 'Плавний перехід між сторінками: позначка на кілька секунд під час переходу.', 'До закриття вкладки'),
+            ('mood-consent', 'Сховище браузера (localStorage)', 'Необхідні', 'Ваш вибір щодо cookie, щоб не питати щоразу.', '12 місяців, потім спитаємо знову')]
+    table = '<div class="tbl"><table><thead><tr><th>Назва</th><th>Де зберігається</th><th>Категорія</th><th>Навіщо</th><th>Строк</th></tr></thead><tbody>' + ''.join(
+        f'<tr><td><code>{a}</code></td><td>{e(b)}</td><td>{e(c)}</td><td>{e(d)}</td><td>{e(f)}</td></tr>' for a, b, c, d, f in rows) + '</tbody></table></div>'
+    body = f'''{crumbs_html(path, bc)}
+<article class="page post">
+ <header class="hero"><span class="eyebrow">Cookie</span><h1>Політика cookie</h1><p class="lead">{e(desc)}</p><p class="meta">Оновлено: 20 грудня 2026</p></header>
+ <div class="prose">
+<h2>Коротко</h2>
+<p>Сайт не використовує рекламних чи аналітичних cookie. Ми зберігаємо у вашому браузері лише кілька необхідних налаштувань. Вони не передаються нам і не використовуються, щоб вас відстежувати.</p>
+<h2>Що зберігається у вашому браузері</h2>
+{table}
+<h2>Аналітика й реклама</h2>
+<p>Зараз не підключені. Якщо ми додамо статистику відвідувань або рекламні пікселі (наприклад, Meta чи Google Ads), вони завантажуватимуться лише після вашої згоди в налаштуваннях cookie, а цю сторінку буде оновлено зі списком сервісів.</p>
+<h2>Сторонні сервіси, що завантажуються зі сторінками</h2>
+<ul><li>Google Fonts (fonts.googleapis.com, fonts.gstatic.com): шрифти Unbounded і Manrope. Ваш браузер надсилає Google звичайний запит із IP-адресою.</li>
+<li>jsDelivr (cdn.jsdelivr.net): бібліотека three.js для 3D-сцен.</li>
+<li>Посилання на Telegram та Instagram відкривають ці сервіси лише після вашого натискання; далі діють їхні правила.</li></ul>
+<h2>Як змінити вибір</h2>
+<p>Натисніть «Налаштування cookie» в підвалі будь-якої сторінки або кнопку нижче. Також можна очистити дані сайту в налаштуваннях браузера.</p>
+<p><button type="button" class="btn" data-consent-open>Налаштування cookie</button></p>
+<h2>Питання</h2>
+<p>Напишіть нам у <a href="{TG}" target="_blank" rel="noopener">Telegram</a> або перегляньте сторінку <a href="../kontakty/">Контакти</a>.</p>
+ </div>
+</article>
+'''
+    md = f'''# Політика cookie MOOD
+
+> {desc}
+
+Оновлено: 2026-12-20. Рекламних і аналітичних cookie немає. У браузері зберігаються лише необхідні налаштування:
+{chr(10).join(f"- `{a}` ({b}, {c}): {d} Строк: {f}." for a, b, c, d, f in rows)}
+
+Аналітика й реклама зараз не підключені; якщо з’являться, завантажуватимуться лише після згоди.
+Сторонні сервіси: Google Fonts (шрифти), jsDelivr (three.js). Telegram та Instagram відкриваються лише за натисканням.
+'''
+    MD[path] = md
+    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+
+
 def render_body(blocks):
     out = []
     for kind, v in blocks:
@@ -431,6 +480,7 @@ if __name__ == '__main__':
     blog_index()
     contacts_page()
     licenses_page()
+    cookies_page()
     home_blog()
     inject('', 'index.html')
     inject('poslugy/rozrobka-saitiv/', 'poslugy/rozrobka-saitiv/index.html')
