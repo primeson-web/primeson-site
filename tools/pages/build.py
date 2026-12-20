@@ -60,6 +60,7 @@ def head(path, title, desc, ld, og_type='website'):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="{up}assets/pages.css">
+<script src="{up}assets/transition.js"></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 '''
 
