@@ -9,6 +9,7 @@
     meta();
     var top=document.querySelector('.top');
     if(top){
+      var sz=function(){d.style.setProperty('--hdr-h',top.offsetHeight+'px')};sz();if(window.ResizeObserver)new ResizeObserver(sz).observe(top);else addEventListener('resize',sz);
       var on=function(){top.classList.toggle('scrolled',scrollY>8)};on();addEventListener('scroll',on,{passive:true});
       var b=top.querySelector('.burger');
       var close=function(){top.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')};

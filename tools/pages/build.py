@@ -77,13 +77,14 @@ SVG_TG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path 
 SVG_IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
 
 
-def top_html(path):
+def top_html(path, bc=None):
     up = '../' * path.count('/')
     cur = max((k for k, _ in NAV if path.startswith(k)), key=len, default=None)
     cu = ' aria-current="page"'
     nav = ''.join(f'<a href="{up}{k}"{cu if k == cur else ""}>{n}</a>' for k, n in NAV)
     return f'''<header class="top">
  <a class="logo" href="{up or './'}" aria-label="MOOD, на головну">MO<span class="g">OD</span></a>
+ {crumbs_html(path, bc) if bc else ''}
  <nav id="menu" aria-label="Головне меню">{nav}</nav>
  <button class="ico theme" type="button" data-theme-toggle aria-label="Увімкнути світлу тему">{SVG_SUN}{SVG_MOON}</button>
  <button class="ico burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -107,15 +108,15 @@ def foot_html(path):
 </footer>'''
 
 
-def chrome(path, body):
-    return (f'<a class="skip" href="#main">До змісту</a>\n<span id="top-of-page"></span>{top_html(path)}\n<main id="main">\n' + body + '</main>\n' + foot_html(path) + '\n')
+def chrome(path, body, bc=None):
+    return (f'<a class="skip" href="#main">До змісту</a>\n<span id="top-of-page"></span>{top_html(path, bc)}\n<main id="main">\n' + body + '</main>\n' + foot_html(path) + '\n')
 
 
-def inject(path, rel):
+def inject(path, rel, bc=None):
     """вставляет общую шапку и подвал в ручную страницу между маркерами"""
     p = os.path.join(ROOT, rel)
     s = open(p, encoding='utf-8').read()
-    s, a = re.subn(r'<!-- top:start -->.*?<!-- top:end -->', lambda m: '<!-- top:start -->' + top_html(path) + '<!-- top:end -->', s, flags=re.S)
+    s, a = re.subn(r'<!-- top:start -->.*?<!-- top:end -->', lambda m: '<!-- top:start -->' + top_html(path, bc) + '<!-- top:end -->', s, flags=re.S)
     s, b = re.subn(r'<!-- foot:start -->.*?<!-- foot:end -->', lambda m: '<!-- foot:start -->' + foot_html(path) + '<!-- foot:end -->', s, flags=re.S)
     assert a == 1 and b == 1, rel
     open(p, 'w', encoding='utf-8').write(s)
@@ -139,8 +140,8 @@ def crumbs_html(path, items):
         if i == len(items) - 1:
             parts.append(f'<span aria-current="page">{e(n)}</span>')
         else:
-            parts.append(f'<a href="{up}{p or "./"}">{SVG_HOME if i == 0 else ""}{e(n)}</a>')
-    return '<nav class="crumbs" aria-label="Навігація">' + SVG_SEP.join(parts) + '</nav>'
+            parts.append(f'<a href="{(up + p) or "./"}">{SVG_HOME if i == 0 else ""}{e(n)}</a>')
+    return '<nav class="crumbs" aria-label="Ви тут">' + SVG_SEP.join(parts) + '</nav>'
 
 
 def faq_html(faq):
@@ -178,8 +179,7 @@ def service_page(s):
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]},
         crumbs(bc)]}
     calc = f' <a class="btn ghost" href="{up}#maker">Порахувати в конструкторі</a>' if s['slug'] in ('rozrobka-saitiv', 'telegram-boty-crm-avtomatyzatsiia') else ''
-    body = f'''{crumbs_html(path, bc)}
-<article class="page">
+    body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">{s["num"]} · Послуга</span><h1>{e(s["h1"])}</h1><p class="lead">{e(s["lead"])}</p>
   <div class="acts"><a class="btn" href="{TG}" target="_blank" rel="noopener">Обговорити в Telegram</a>{calc}</div></header>
  <section aria-labelledby="inc"><h2 id="inc">Що входить</h2><ul class="grid">{''.join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in s['includes'])}</ul></section>
@@ -213,7 +213,7 @@ def service_page(s):
 {chr(10).join(f"- [{SV[r]['card']}]({BASE}poslugy/{r}/)" for r in s["related"])}
 '''
     MD[path] = md
-    write(path, head(path, s['title'], s['desc'], ld) + chrome(path, body), md)
+    write(path, head(path, s['title'], s['desc'], ld) + chrome(path, body, bc), md)
 
 
 def services_hub():
@@ -226,8 +226,7 @@ def services_hub():
          'mainEntity': {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': BASE + f'poslugy/{s["slug"]}/', 'name': s['card']} for i, s in enumerate(SERVICES)]}},
         crumbs(bc)]}
     order = sorted(SERVICES, key=lambda s: s['num'])
-    body = f'''{crumbs_html(path, bc)}
-<article class="page">
+    body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">Послуги</span><h1>Сайти, соцмережі й реклама в одних руках</h1>
   <p class="lead">Оберіть, що потрібно вашому бізнесу. Усі заявки з сайту, реклами і соцмереж приходять в одне місце: у Telegram і CRM.</p></header>
  <ul class="grid svc">{''.join(f'<li><a href="{s["slug"]}/"><b>{s["num"]}</b><h2>{e(s["card"])}</h2><p>{e(s["desc"])}</p><span class="more">Детальніше</span></a></li>' for s in order)}</ul>
@@ -236,7 +235,7 @@ def services_hub():
 '''
     md = '# Послуги MOOD\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{s["card"]}]({BASE}poslugy/{s["slug"]}/): {s["desc"]}' for s in order) + f'\n\nЗамовити: Telegram {TG}\n'
     MD[path] = md
-    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+    write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
 def contacts_page():
@@ -249,8 +248,7 @@ def contacts_page():
          'about': {'@type': 'Organization', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE, 'sameAs': [IG, TG],
                    'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer service', 'url': TG, 'availableLanguage': ['uk', 'ru']}}},
         crumbs(bc)]}
-    body = f'''{crumbs_html(path, bc)}
-<article class="page">
+    body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">Контакти</span><h1>Напишіть нам</h1>
   <p class="lead">Розкажіть, чим займаєтесь і що потрібно: сайт, соцмережі, реклама чи все разом. Відповімо й підкажемо, з чого почати.</p></header>
  <ul class="ct">
@@ -279,7 +277,7 @@ def contacts_page():
 4. Бажані терміни й орієнтовний бюджет.
 '''
     MD[path] = md
-    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+    write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
 def licenses_page():
@@ -289,8 +287,7 @@ def licenses_page():
     bc = [('Головна', ''), ('Ліцензії', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}}, crumbs(bc)]}
-    body = f'''{crumbs_html(path, bc)}
-<article class="page post">
+    body = f'''<article class="page post">
  <header class="hero"><span class="eyebrow">Ліцензії</span><h1>Ліцензії та авторство</h1><p class="lead">{e(desc)}</p></header>
  <div class="prose">
 <h2>3D-модель авто</h2>
@@ -310,7 +307,7 @@ def licenses_page():
 - Шрифти Unbounded і Manrope: SIL Open Font License 1.1.
 - three.js: MIT.
 '''
-    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+    write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
 def cookies_page():
@@ -326,8 +323,7 @@ def cookies_page():
             ('mood-consent', 'Сховище браузера (localStorage)', 'Необхідні', 'Ваш вибір щодо cookie, щоб не питати щоразу.', '12 місяців, потім спитаємо знову')]
     table = '<div class="tbl"><table><thead><tr><th>Назва</th><th>Де зберігається</th><th>Категорія</th><th>Навіщо</th><th>Строк</th></tr></thead><tbody>' + ''.join(
         f'<tr><td><code>{a}</code></td><td>{e(b)}</td><td>{e(c)}</td><td>{e(d)}</td><td>{e(f)}</td></tr>' for a, b, c, d, f in rows) + '</tbody></table></div>'
-    body = f'''{crumbs_html(path, bc)}
-<article class="page post">
+    body = f'''<article class="page post">
  <header class="hero"><span class="eyebrow">Cookie</span><h1>Політика cookie</h1><p class="lead">{e(desc)}</p><p class="meta">Оновлено: 20 грудня 2026</p></header>
  <div class="prose">
 <h2>Коротко</h2>
@@ -359,7 +355,7 @@ def cookies_page():
 Шрифти розміщені на сервері сайту. Сторонні сервіси: jsDelivr (three.js). Telegram та Instagram відкриваються лише за натисканням.
 '''
     MD[path] = md
-    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+    write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
 def render_body(blocks):
@@ -393,8 +389,7 @@ def post_page(p):
          'isPartOf': {'@type': 'Blog', '@id': BASE + 'blog/'}},
         crumbs(bc)]}
     others = [q for q in POSTS if q is not p]
-    body = f'''{crumbs_html(path, bc)}
-<article class="page post">
+    body = f'''<article class="page post">
  <header class="hero"><span class="eyebrow">{' · '.join(e(t) for t in p["tags"])}</span><h1>{e(p["title"])}</h1>
   <p class="meta">Ярослав Семенов · <time datetime="{p["date"]}">{udate(p["date"])}</time> · {mins} хв читання</p></header>
  <div class="prose">
@@ -414,7 +409,7 @@ def post_page(p):
 Пов’язані послуги: {', '.join(f"[{SV[s]['card']}]({BASE}poslugy/{s}/)" for s in p["services"])}
 '''
     MD[path] = md
-    write(path, head(path, p['title'] + ' | Блог MOOD', p['desc'], ld, 'article') + chrome(path, body), md)
+    write(path, head(path, p['title'] + ' | Блог MOOD', p['desc'], ld, 'article') + chrome(path, body, bc), md)
 
 
 def blog_index():
@@ -427,15 +422,14 @@ def blog_index():
         {'@type': 'Blog', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk',
          'publisher': {'@id': SITE_ID}, 'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': BASE + f'blog/{p["slug"]}/', 'datePublished': p['date']} for p in ps]},
         crumbs(bc)]}
-    body = f'''{crumbs_html(path, bc)}
-<article class="page">
+    body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">Блог</span><h1>Блог про сайти, заявки і просування</h1><p class="lead">{e(desc)}</p></header>
  <ul class="cards">{''.join(f'<li><a href="{p["slug"]}/"><span class="eyebrow">{" · ".join(e(t) for t in p["tags"])}</span><h2>{e(p["title"])}</h2><p>{e(p["desc"])}</p><time datetime="{p["date"]}">{udate(p["date"])}</time></a></li>' for p in ps)}</ul>
 </article>
 '''
     md = '# Блог MOOD\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{p["title"]}]({BASE}blog/{p["slug"]}/) ({p["date"]}): {p["desc"]}' for p in ps) + '\n'
     MD[path] = md
-    write(path, head(path, title, desc, ld) + chrome(path, body), md)
+    write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
 def home_blog():
@@ -483,7 +477,7 @@ if __name__ == '__main__':
     cookies_page()
     home_blog()
     inject('', 'index.html')
-    inject('poslugy/rozrobka-saitiv/', 'poslugy/rozrobka-saitiv/index.html')
+    inject('poslugy/rozrobka-saitiv/', 'poslugy/rozrobka-saitiv/index.html', [('Головна', ''), ('Послуги', 'poslugy/'), ('Сайти', 'poslugy/rozrobka-saitiv/')])
     sitemap(datetime.date.today().isoformat())
     llms()
     print('pages:', len(MD))

@@ -1,20 +1,20 @@
 /* Общее для всех страниц MOOD: шапка (липкая), хлебные крошки, подвал, светлая тема.
    Подключается после стилей страницы. Разметку шапки и подвала пишет tools/pages/build.py. */
 :root{--hdr:64px;--chip:rgba(255,255,255,.04);--chip2:rgba(255,255,255,.09);--card:rgba(255,255,255,.025);--glass:rgba(10,11,15,.72)}
-html{scroll-padding-top:calc(var(--hdr) + 12px)}
+html{scroll-padding-top:calc(var(--hdr-h,var(--hdr)) + 12px)}
 
 /* ---------- шапка ---------- */
-.top{position:sticky;top:0;z-index:60;display:flex;flex-direction:row;align-items:center;gap:10px;text-align:left;height:var(--hdr);box-sizing:border-box;margin:0;max-width:none;
+.top{position:sticky;top:0;z-index:60;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 10px;text-align:left;min-height:var(--hdr);box-sizing:border-box;margin:0;max-width:none;
  padding:0 max(16px,calc(50% - 590px));background:var(--glass);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
  border-bottom:1px solid transparent;transition:border-color .3s,background-color .3s}
 .top.scrolled{border-bottom-color:var(--line)}
 .logo{display:inline-flex;align-items:baseline;font:800 21px/1 var(--display);letter-spacing:.01em;color:var(--ink);text-decoration:none}
 .logo .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .top .logo{margin-right:auto}
-.top nav{display:flex;gap:2px;margin:0}
-.top nav a{font:600 14px/1 var(--body);color:var(--mute);text-decoration:none;padding:10px 13px;border-radius:999px;transition:color .2s,background-color .2s}
-.top nav a:hover{color:var(--ink);background:var(--chip)}
-.top nav a[aria-current]{color:var(--ink);background:var(--chip2)}
+.top #menu{display:flex;gap:2px;margin:0}
+.top #menu a{font:600 14px/1 var(--body);color:var(--mute);text-decoration:none;padding:10px 13px;border-radius:999px;transition:color .2s,background-color .2s}
+.top #menu a:hover{color:var(--ink);background:var(--chip)}
+.top #menu a[aria-current]{color:var(--ink);background:var(--chip2)}
 .top .ico{flex:none;width:40px;height:40px;padding:0;margin:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;transition:border-color .2s,background-color .2s}
 .top .ico:hover{border-color:var(--spark);background:var(--chip)}
 .top .ico svg{width:18px;height:18px;display:block}
@@ -24,10 +24,10 @@ html{scroll-padding-top:calc(var(--hdr) + 12px)}
 @media (max-width:760px){
  .top{gap:8px}
  .burger{display:grid!important}
- .top nav{position:absolute;top:calc(var(--hdr) - 4px);left:12px;right:12px;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);border-radius:18px;
+ .top #menu{position:absolute;top:calc(var(--hdr) - 4px);left:12px;right:12px;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);border-radius:18px;
   background:var(--bg);box-shadow:0 24px 48px -16px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility 0s .2s}
- .top.open nav{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
- .top nav a{font-size:16px;padding:14px 16px;border-radius:12px}
+ .top #menu{z-index:5}.top.open #menu{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}
+ .top #menu a{font-size:16px;padding:14px 16px;border-radius:12px}
  .top .tg{padding:11px 14px}
 }
 
@@ -41,6 +41,20 @@ html{scroll-padding-top:calc(var(--hdr) + 12px)}
 .crumbs [aria-current]{color:var(--ink);background:var(--chip2);position:relative}
 .crumbs [aria-current]::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--grad)}
 .cwrap{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}
+/* крошки в шапке: на компьютере в одну строку с меню, ниже 1100px — полосой во всю ширину под шапкой */
+.top .crumbs{margin:0 auto 0 18px;padding:3px;flex-wrap:nowrap}
+.top:has(.crumbs) .logo{margin-right:0}
+.top .crumbs a,.top .crumbs [aria-current]{padding:7px 11px;white-space:nowrap}
+.top .crumbs [aria-current]{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.top .crumbs [aria-current]::before{display:inline-block;vertical-align:middle;margin:-2px 7px 0 0}
+@media (max-width:1100px){
+ .top:has(.crumbs){padding-top:12px}
+ .top .crumbs{order:10;width:calc(100% + 32px);max-width:none;margin:12px -16px 0;padding:5px 10px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .top .crumbs::-webkit-scrollbar{display:none}
+ .top .crumbs [aria-current]{max-width:62vw}
+ .top:has(.crumbs) .logo{margin-right:auto}
+}
 
 /* ---------- подвал ---------- */
 .foot{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:36px 28px;max-width:1180px;box-sizing:border-box;margin:48px auto 0;
@@ -66,8 +80,8 @@ html{scroll-padding-top:calc(var(--hdr) + 12px)}
 /* ---------- светлая тема ---------- */
 html[data-theme=light]{color-scheme:light;--bg:#f7f5f9;--bg2:#f6e3f0;--ink:#16171d;--mute:#5c6070;--line:#e2dce8;
  --chip:rgba(30,20,45,.04);--chip2:rgba(30,20,45,.08);--card:#fff;--glass:rgba(247,245,249,.78)}
-html[data-theme=light] .top nav{box-shadow:none}
-@media (max-width:760px){html[data-theme=light] .top nav{box-shadow:0 24px 48px -18px rgba(40,20,60,.25)}}
+html[data-theme=light] .top #menu{box-shadow:none}
+@media (max-width:760px){html[data-theme=light] .top #menu{box-shadow:0 24px 48px -18px rgba(40,20,60,.25)}}
 /* блоки главной и страницы «Сайти» со своими тёмными фонами */
 html[data-theme=light] body{background:radial-gradient(120% 70% at 50% 0%,var(--bg2),var(--bg) 60%) no-repeat,var(--bg)}
 html[data-theme=light] .qa{background:#fff;box-shadow:0 1px 2px rgba(40,20,60,.04)}
@@ -78,7 +92,7 @@ html[data-theme=light] .sum{background:linear-gradient(#fff,#fff) padding-box,li
 html[data-theme=light] .mk-chip{background:rgba(255,255,255,.85)}
 /* тёмные «витрины» с 3D остаются тёмными и в светлой теме: сцены освещены под тёмный фон */
 html[data-theme=light] .island{--bg:#0a0b0f;--bg2:#1f1424;--ink:#f3f4f7;--mute:#9ea3b0;--line:#2a2d36;--chip:rgba(255,255,255,.04);--chip2:rgba(255,255,255,.09);--card:rgba(255,255,255,.025);color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.top,.top nav,.crumbs a,.foot nav a{transition:none}}
+@media (prefers-reduced-motion:reduce){.top,.top #menu,.crumbs a,.foot nav a{transition:none}}
 
 /* ---------- согласие на cookie ---------- */
 .ck{position:fixed;left:16px;bottom:16px;z-index:70;width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border:1px solid var(--line);border-radius:20px;
