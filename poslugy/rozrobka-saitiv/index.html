@@ -129,6 +129,12 @@ legend{font-weight:800;font-size:15px;margin-bottom:10px;padding:0}
 .mk{position:relative;width:100%;aspect-ratio:16/10;transform:translate(var(--px,0),var(--py,0));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .mk::before{content:"";position:absolute;inset:8% 6%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow,#4d6bff) 22%,transparent),transparent);transition:background .5s}
 .mk img,.mk-scr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+/* края снимка растворяются: у тени в кадре почти прозрачная заливка до самого края, на светлом фоне была видна рамка */
+.mk .mk-base{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 6%,#000 90%,transparent);mask-composite:intersect}
+/* фон конструктора: 3D-фигуры с параллаксом (скрипт «mk-bg» ниже) */
+.maker{position:relative;isolation:isolate}
+.mk-bg{position:absolute;top:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}.mk-bg.on{opacity:1}
+@media (max-width:1240px){.mk-bg.on{opacity:.6}}
 .mk-scr{-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;overflow:hidden}
 .mk-scr canvas{position:absolute;left:0;top:0;transform-origin:0 0;display:block}
 .mk-scr canvas.fresh{animation:mkFresh .45s ease-out}
@@ -766,6 +772,7 @@ const stage=document.getElementById('mstage');
 let ctl=null;window.near3D(stage,()=>{if(!ctl)ctl=initMock();},()=>{});
 window.near3D(document.getElementById('compare'),()=>{if(!ctl)ctl=initMock();},()=>{});
 function initMock(){
+const TG_PATH='M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z';
 const SCR={"laptop":[[0.10307,0.10548],[0.54356,0.08719],[0.55715,0.55861],[0.12895,0.62362]],"phone":[[0.76692,0.17903],[0.94044,0.18857],[0.91453,0.70331],[0.74744,0.67707]]}; // из media/maker/screens.json
 const big=stage.clientWidth*Math.min(devicePixelRatio||1,2)>1100,sfx=big?'d':'m',M='../../media/maker/';
 const wrap=document.createElement('div');wrap.className='mk';
@@ -809,7 +816,7 @@ const drawPhone=(c,W,H)=>{const N=NICHES[st.niche];c.fillStyle='#f4f6ff';c.fillR
   if(st.feat[2]){t(c,Lx('Свободное время'),26,482,19,'#5a6399');['10:00','12:30','17:00'].forEach((v,i)=>{box(c,26+i*94,494,84,42,10,i===1?COLORS[st.color][1]:'#e1e5fb');t(c,v,42+i*94,522,19,i===1?'#fff':'#0b1030',800);});}
   box(c,22,H-90,W-44,62,16,'#0b1030');c.textAlign='center';t(c,N.b,W/2,H-50,24,'#fff',800);c.textAlign='left';
   // опция «Заявки в Telegram»: пуш-уведомление сверху экрана, как на настоящем телефоне
-  if(st.feat[0]){box(c,12,52,W-24,86,22,'rgba(18,22,40,.93)');box(c,26,66,52,52,14,'#2aa3e0');t(c,'✈',40,101,26,'#fff',800);
+  if(st.feat[0]){box(c,12,52,W-24,86,22,'rgba(18,22,40,.93)');box(c,26,66,52,52,14,'#2aa3e0');c.save();c.translate(37,79);c.scale(26/24,26/24);c.fillStyle='#fff';c.fill(new Path2D(TG_PATH));c.restore();
     t(c,Lx('Telegram · сейчас'),90,86,17,'#a7b0e0',700);t(c,Lx('Новая заявка с сайта'),90,116,21,'#fff',800);}};
 // «3D-сцена» на баннере макета: настоящая маленькая Three.js-сцена своей ниши (спорт — мяч, клиника — капсула и крест,
 // ресторан — клош поднимается над блюдом, услуги — дом, авто — машина на поворотном круге). Рендер в скрытый холст,
@@ -909,7 +916,7 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   return {place(c,x,y,rr,ban){build();regs.set(c,{x,y,r:rr,ban});on=true;render();const S=rr*1.45;c.drawImage(r.domElement,x-S,y-S,S*2,S*2);kick();},
     off(){regs.clear();on=false;}};})();
 const paint=(s,fn)=>{const c=s.cv.getContext('2d');c.setTransform(s.res,0,0,s.res,0,0);fn(c,s.cw,s.ch);};
-// у «Заявки в Telegram» значок Telegram, а не самолёт
+// у «Заявки в Telegram» значок Telegram, а не самолёт (TG_PATH объявлен в начале макета)
 const TG_IC='<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1 1.8 11.6c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>';
 const FEAT_IC=['','◎','◷','◆','A'];
 const drawChips=()=>{const on=FEATS.map((f,i)=>[f[0],i]).filter(([,i])=>st.feat[i]);const have=new Set([...chips.children].map(x=>+x.dataset.i));
@@ -921,9 +928,58 @@ redraw=()=>{if(!st.feat[3])D3?.off();paint(L,drawDesk);paint(P,drawPhone);drawCh
 // лёгкий параллакс за курсором: весь снимок со слоями сдвигается как одно целое
 if(!calm)addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
   wrap.style.setProperty('--px',((e.clientX/innerWidth-.5)*-10).toFixed(1)+'px');wrap.style.setProperty('--py',((e.clientY/innerHeight-.5)*-6).toFixed(1)+'px');},{passive:true});
-redraw();place();
-if(document.fonts)fontsCss.then(()=>Promise.all(['600 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa')))).then(redraw,()=>{});
+place();
+// экраны рисуем, только когда шрифты загружены (до этого экраны скрыты): иначе текст сначала системным шрифтом, а через секунду меняется
+[L,P].forEach(s=>s.d.style.opacity='0');
+const fontsOk=document.fonts?Promise.race([fontsCss.then(()=>Promise.all(['600 30px Manrope','700 30px Manrope','800 30px Manrope','800 30px Unbounded'].map(f=>document.fonts.load(f,'Заявка Aa 7$')))),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();
+fontsOk.catch(()=>{}).then(()=>{[L,P].forEach(s=>s.d.style.opacity='');redraw();});
 return {};
+}
+})();
+</script>
+<script type="module">
+// Фон конструктора: глянцевые 3D-фигуры в цветах MOOD на разной глубине. При прокрутке ближние
+// сдвигаются сильнее дальних (параллакс), за курсором слегка поворачивается камера.
+// Телефон: меньше фигур, без сглаживания, разрешение 1. «Уменьшить движение»: один неподвижный кадр.
+(() => {
+const sec=document.getElementById('maker');if(!sec||!window.THREE)return;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
+let ctl=null;window.near3D(sec,()=>{if(!ctl)ctl=init();else ctl.wake();},()=>ctl&&ctl.sleep());
+function init(){
+  const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:!lite,alpha:true,powerPreference:'low-power'});}catch(e){return null;}
+  const cv=r.domElement;cv.className='mk-bg';cv.setAttribute('aria-hidden','true');sec.prepend(cv);
+  r.setPixelRatio(Math.min(devicePixelRatio||1,lite?1:1.25));r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,100);cam.position.z=16;
+  scene.add(new T.HemisphereLight(0xffffff,0x3a2850,1.1));const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(4,6,8);scene.add(sun);
+  const mat=c=>lite?new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.05}):new T.MeshPhysicalMaterial({color:c,roughness:.22,metalness:.05,clearcoat:1,clearcoatRoughness:.08});
+  // [геометрия, цвет, x и y в долях ширины/высоты блока, глубина z, только на компьютере]
+  const S=[[new T.TorusGeometry(.75,.3,32,96),0xe678b5,-.97,.6,-2],
+    [new T.SphereGeometry(.6,48,32),0xffb547,.96,.82,-4],
+    [new T.CapsuleGeometry(.36,.8,12,32),0x8fa3ff,.97,-.45,-.5],
+    [new T.IcosahedronGeometry(.55,0),0xc58be6,-.96,-.5,1],
+    [new T.SphereGeometry(.26,32,24),0xe678b5,-.6,-.97,2,1],
+    [new T.TorusGeometry(.38,.15,24,64),0xffb547,.7,-.95,-5,1],
+    [new T.OctahedronGeometry(.4,0),0x8fa3ff,-.75,.97,-3,1]].filter(x=>!(lite&&x[5]));
+  const items=S.map(([g,c,fx,fy,z],i)=>{const m=new T.Mesh(g,mat(c));m.rotation.set(i*.7,i*1.3,i*.4);scene.add(m);return {m,fx,fy,z,sp:.15+((i*37)%10)/40};});
+  import('three/addons/environments/RoomEnvironment.js').then(mm=>{scene.environment=new T.PMREMGenerator(r).fromScene(new mm.RoomEnvironment(),.04).texture;scene.environmentIntensity=.75;frame();}).catch(()=>{});
+  let W=0,H=0,vw=1,vh=1;
+  // холст на всю ширину окна, высота блока; блок уже окна, поэтому сдвигаем влево до края
+  const fit=()=>{const cw=document.documentElement.clientWidth,rc=sec.getBoundingClientRect();W=cw;H=Math.round(sec.offsetHeight);
+    cv.style.left=(-rc.left)+'px';r.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();vh=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z;vw=vh*cam.aspect;frame();};
+  new ResizeObserver(fit).observe(sec);addEventListener('resize',fit);
+  let px=0,py=0,tx=0,ty=0,awake=true,raf=0,t0=performance.now();
+  if(!calm)addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;},{passive:true});
+  function frame(){if(!W)return;const rc=sec.getBoundingClientRect(),p=(innerHeight-rc.top)/(innerHeight+rc.height)-.5,tm=(performance.now()-t0)/1000;
+    px+=(tx-px)*.06;py+=(ty-py)*.06;cam.position.x=px*1.6;cam.position.y=-py*1.1;cam.lookAt(0,0,0);
+    // размер и отступ от края в пикселях: 1 единица фигуры ≈ 70 px (телефон 50), центр фигуры в 60 px от края окна
+    const ppu=H/vh,sc=(lite?50:70)/ppu,ex=Math.max(0,W/2-(lite?36:60))/ppu;
+    items.forEach(o=>{const k=(o.z+7)/7;o.m.scale.setScalar(sc*(1+o.z*-.04));o.m.position.set(Math.sign(o.fx)*ex*Math.abs(o.fx)*(cam.position.z-o.z)/cam.position.z,o.fy*vh/2*.9-p*k*vh*.35+(calm?0:Math.sin(tm*.6+o.z)*.15),o.z);
+      if(!calm){o.m.rotation.x+=o.sp*.01;o.m.rotation.y+=o.sp*.014;}});
+    r.render(scene,cam);cv.classList.add('on');}
+  const loop=()=>{raf=0;if(!awake)return;frame();if(!calm)raf=requestAnimationFrame(loop);};
+  const vis=new IntersectionObserver(e=>{if(e[0].isIntersecting){if(!raf)loop();}else{cancelAnimationFrame(raf);raf=0;}});vis.observe(sec);
+  fit();
+  return {wake(){awake=true;fit();if(!raf)loop();},sleep(){awake=false;cancelAnimationFrame(raf);raf=0;}};
 }
 })();
 </script>
