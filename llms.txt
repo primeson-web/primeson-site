@@ -6,7 +6,7 @@
 
 ## Как заказать
 - Написать в Telegram: [@yaroslav_primeson](https://t.me/yaroslav_primeson). Достаточно рассказать, чем занимается бизнес и что должен делать сайт.
-- Или собрать сайт в конструкторе на странице (сфера, цвет, функции, продвижение) и отправить готовый текст заявки в Telegram одной кнопкой.
+- Или собрать сайт в конструкторе на странице «Сайты» (сфера, цвет, функции, продвижение) и отправить готовый текст заявки в Telegram одной кнопкой.
 - Цена: конструктор показывает предварительный ориентир; точную цену разработчик называет после обсуждения задачи.
 
 ## Что входит
@@ -25,13 +25,18 @@
 - Услуги (расчёт стоимости, выезд мастера)
 - Продажа авто (подбор, тест-драйв) — только в конструкторе
 
-## Разделы страницы
-- [Путь заявки](https://primeson-web.github.io/primeson-site/#top): тестовая заявка от сайта до Telegram и CRM
-- [Как собирается сайт](https://primeson-web.github.io/primeson-site/#build): идея, дизайн, разработка, автоматизация, запуск
-- [Узнайте свой бизнес](https://primeson-web.github.io/primeson-site/#niches): 3D-демо по сферам
-- [Конструктор](https://primeson-web.github.io/primeson-site/#maker): соберите свой сайт и отправьте заявку
-- [Сравнение](https://primeson-web.github.io/primeson-site/#compare): обычный сайт-шаблон (пример) и сайт с заявками
-- [Связаться](https://primeson-web.github.io/primeson-site/#end)
+## Разделы главной
+- [Путь заявки](https://primeson-web.github.io/primeson-site/): тестовая заявка от сайта до Telegram и CRM (первый экран)
+- [Проекты](https://primeson-web.github.io/primeson-site/#projects): концепты сайтов по сферам (спорт, медицина, ресторан, услуги, авто); реальных работ пока нет
+- [Услуги](https://primeson-web.github.io/primeson-site/#services): 8 направлений
+- [Конструктор и цены](https://primeson-web.github.io/primeson-site/#offer): сайт-страница от €300 и цены функций
+- [Обо мне](https://primeson-web.github.io/primeson-site/#about), [Блог](https://primeson-web.github.io/primeson-site/#blog), [Вопросы](https://primeson-web.github.io/primeson-site/#faq), [Связаться](https://primeson-web.github.io/primeson-site/#end)
+
+## Страница «Сайты» (https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
+- [Как собирается сайт](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/#build): идея, дизайн, разработка, автоматизация, запуск
+- [Конструктор](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/#maker): соберите свой сайт и отправьте заявку
+- [Сравнение](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/#compare): обычный сайт-шаблон (пример) и сайт с заявками
+- [Вопросы](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/#faq)
 
 <!-- pages:start (генерирует tools/pages/build.py) -->
 ## Страницы услуг (украинский)

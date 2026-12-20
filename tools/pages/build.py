@@ -103,10 +103,16 @@ def faq_html(faq):
     return ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
 
 
+# Страницы, у которых index.html ведётся вручную (генерируется только Markdown-версия):
+# poslugy/rozrobka-saitiv/ — продающая страница сайтов (бывшая главная: сборка, конструктор, сравнение, FAQ)
+HANDMADE = {'poslugy/rozrobka-saitiv/'}
+
+
 def write(path, html_text, md):
     d = os.path.join(ROOT, path)
     os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html_text)
+    if path not in HANDMADE:
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html_text)
     open(os.path.join(d, 'index.md'), 'w', encoding='utf-8').write(md)
 
 
@@ -265,6 +271,18 @@ def blog_index():
     write(path, head(path, title, desc, ld) + chrome(path, body), md)
 
 
+def home_blog():
+    # карточки последних статей на главной, между <!-- blog:start --> и <!-- blog:end -->
+    p = os.path.join(ROOT, 'index.html')
+    s = open(p, encoding='utf-8').read()
+    ps = sorted(POSTS, key=lambda p: p['date'], reverse=True)[:3]
+    cards = ('<!-- blog:start (генерирует tools/pages/build.py) -->\n  <ul class="bl-g">' +
+             ''.join(f'<li><a href="blog/{x["slug"]}/"><span class="eyebrow">{" · ".join(e(t) for t in x["tags"])}</span><h3>{e(x["title"])}</h3><p>{e(x["desc"])}</p><time datetime="{x["date"]}">{udate(x["date"])}</time></a></li>' for x in ps) +
+             '</ul>\n  <!-- blog:end -->')
+    s, n = re.subn(r'<!-- blog:start.*?<!-- blog:end -->', cards, s, flags=re.S)
+    if n: open(p, 'w', encoding='utf-8').write(s)
+
+
 def sitemap(today):
     urls = [('', today)] + [('poslugy/', today)] + [(f'poslugy/{s["slug"]}/', today) for s in SERVICES] + [('blog/', today)] + [(f'blog/{p["slug"]}/', p.get('updated', p['date'])) for p in POSTS]
     x = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n'
@@ -293,6 +311,7 @@ if __name__ == '__main__':
     services_hub()
     for p in POSTS: post_page(p)
     blog_index()
+    home_blog()
     sitemap(datetime.date.today().isoformat())
     llms()
     print('pages:', len(MD))
