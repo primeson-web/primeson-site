@@ -55,12 +55,12 @@
 <!-- телефон: картинка первого экрана (заглушка видео) грузится сразу, а не после скрипта -->
 <!-- заглушка первого экрана на языке страницы: media/hero-poster.webp (ru) или hero-poster-<lang>.webp -->
 <script>document.write('<link rel="preload" as="image" href="media/hero-poster'+(LANG==='ru'?'':'-'+LANG)+'.webp" media="(max-width: 700px), (pointer: coarse)" fetchpriority="high">');document.documentElement.style.setProperty('--hp','url(media/hero-poster'+(LANG==='ru'?'':'-'+LANG)+'.webp)');</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/unbounded-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-cyrillic.woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>window.fontsCss=new Promise(r=>{window.__fontsDone=r;setTimeout(r,4000)});</script>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" onload="if(this.rel!=='stylesheet')this.rel='stylesheet';else{this.onload=null;__fontsDone()}" onerror="__fontsDone()">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap"></noscript>
+<link rel="preload" as="style" href="assets/fonts.css" onload="if(this.rel!=='stylesheet')this.rel='stylesheet';else{this.onload=null;__fontsDone()}" onerror="__fontsDone()">
+<noscript><link rel="stylesheet" href="assets/fonts.css"></noscript>
 <style>
 /* Layout: оффер сверху, под ним 3D-сцена: сайт в центре, Telegram и CRM по бокам (на телефоне снизу). Один тёмный вид. */
 /* Цвета «Графит и янтарь» (П.7): графитовый фон, янтарь главный акцент, холодная сталь вторым цветом */

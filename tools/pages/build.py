@@ -58,9 +58,9 @@ def head(path, title, desc, ld, og_type='website'):
 <!-- Markdown-версия этой страницы для ИИ-ассистентов и агентов -->
 <link rel="alternate" type="text/markdown" href="{url}index.md" title="Markdown">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e678b5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/unbounded-cyrillic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/manrope-cyrillic.woff2" crossorigin>
+<link rel="stylesheet" href="{up}assets/fonts.css">
 <link rel="stylesheet" href="{up}assets/pages.css">
 <link rel="stylesheet" href="{up}assets/site.css">
 <script src="{up}assets/site.js"></script>
@@ -296,7 +296,7 @@ def licenses_page():
 <h2>3D-модель авто</h2>
 <p>«<a href="https://sketchfab.com/3d-models/mersedes-benz-g63-amg-e5e2a1d2238048a1a494b3df983c16bb" target="_blank" rel="noopener">Mersedes-Benz G63 AMG</a>», автор BlackSnow02, ліцензія <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Використовується в порівнянні й конструкторі на сторінці «Сайти» (сфера «Авто»). Зміни: прибрано двигун і дублікати деталей, модель стиснено для швидкого завантаження.</p>
 <h2>Шрифти</h2>
-<p>Unbounded і Manrope через Google Fonts, ліцензія <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+<p>Unbounded і Manrope (розміщені на сервері сайту), ліцензія <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
 <h2>Бібліотеки</h2>
 <p><a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> для 3D-сцен, ліцензія MIT.</p>
  </div>
@@ -320,7 +320,7 @@ def cookies_page():
     bc = [('Головна', ''), ('Політика cookie', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}, 'dateModified': '2026-12-20'}, crumbs(bc)]}
-    rows = [('mood-theme', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує світлу чи темну тему.', 'Доки ви не очистите дані сайту'),
+    rows = [  # хранилище браузера('mood-theme', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує світлу чи темну тему.', 'Доки ви не очистите дані сайту'),
             ('sound', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує, чи увімкнений звук тестової заявки на головній.', 'Доки ви не очистите дані сайту'),
             ('pt-cover', 'Сховище сесії (sessionStorage)', 'Необхідні', 'Плавний перехід між сторінками: позначка на кілька секунд під час переходу.', 'До закриття вкладки'),
             ('mood-consent', 'Сховище браузера (localStorage)', 'Необхідні', 'Ваш вибір щодо cookie, щоб не питати щоразу.', '12 місяців, потім спитаємо знову')]
@@ -337,8 +337,8 @@ def cookies_page():
 <h2>Аналітика й реклама</h2>
 <p>Зараз не підключені. Якщо ми додамо статистику відвідувань або рекламні пікселі (наприклад, Meta чи Google Ads), вони завантажуватимуться лише після вашої згоди в налаштуваннях cookie, а цю сторінку буде оновлено зі списком сервісів.</p>
 <h2>Сторонні сервіси, що завантажуються зі сторінками</h2>
-<ul><li>Google Fonts (fonts.googleapis.com, fonts.gstatic.com): шрифти Unbounded і Manrope. Ваш браузер надсилає Google звичайний запит із IP-адресою.</li>
-<li>jsDelivr (cdn.jsdelivr.net): бібліотека three.js для 3D-сцен.</li>
+<p>Шрифти розміщені на нашому сервері, тож Google ваш запит не бачить.</p>
+<ul><li>jsDelivr (cdn.jsdelivr.net): бібліотека three.js для 3D-сцен.</li>
 <li>Посилання на Telegram та Instagram відкривають ці сервіси лише після вашого натискання; далі діють їхні правила.</li></ul>
 <h2>Як змінити вибір</h2>
 <p>Натисніть «Налаштування cookie» в підвалі будь-якої сторінки або кнопку нижче. Також можна очистити дані сайту в налаштуваннях браузера.</p>
@@ -356,7 +356,7 @@ def cookies_page():
 {chr(10).join(f"- `{a}` ({b}, {c}): {d} Строк: {f}." for a, b, c, d, f in rows)}
 
 Аналітика й реклама зараз не підключені; якщо з’являться, завантажуватимуться лише після згоди.
-Сторонні сервіси: Google Fonts (шрифти), jsDelivr (three.js). Telegram та Instagram відкриваються лише за натисканням.
+Шрифти розміщені на сервері сайту. Сторонні сервіси: jsDelivr (three.js). Telegram та Instagram відкриваються лише за натисканням.
 '''
     MD[path] = md
     write(path, head(path, title, desc, ld) + chrome(path, body), md)
