@@ -1403,13 +1403,13 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     // авто: рамный внедорожник с угловатым кузовом (без логотипов и эмблем) на поворотном подиуме. Размеры в метрах как у настоящего
     // (длина ~4,7 м, высота ~1,95 м, колёса 0,8 м), затем масштаб сцены. Краска — тёмный металлик под лаком в оттенке цвета сайта,
     // круглые фары с кольцом дневных огней, решётка с ламелями, расширители арок, открытые петли, молдинг, подножки, запаска на двери
-    g=>{view(0,1.55,7.6,-.15);g.position.y=-.72;
+    g=>{view(0,1.35,6.6,-.1);g.position.y=-.72;
       mesh(g,new T.CylinderGeometry(1.95,2.0,.09,96),P(0x1b1d23,{metalness:.7,roughness:.25,clearcoat:1}),0,-.045,0);
       const ring=mesh(g,new T.TorusGeometry(1.95,.012,8,128),new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),0,0,0);ring.rotation.x=Math.PI/2;accents.push(ring.material);
       blob(g,3.6,2.1,.006,1);
-      const car=new T.Group();car.scale.setScalar(.6);g.add(car);
-      const paint=P(0x20242c,{metalness:.65,roughness:.32,clearcoat:1,clearcoatRoughness:.06});
-      accents.push({color:{set:h=>paint.color.set(h).lerp(new T.Color(0x0b0c10),.62)}}); // оттенок сайта, но глубокий и тёмный
+      const car=new T.Group();car.scale.setScalar(.64);g.add(car);
+      const paint=P(0x20242c,{metalness:.8,roughness:.38,clearcoat:1,clearcoatRoughness:.04});
+      accents.push({color:{set:h=>paint.color.set(h).lerp(new T.Color(0x0a0b0d),.86)}}); // оттенок сайта, но глубокий и тёмный
       const black=P(0x111215,{roughness:.6,clearcoat:.1}),rubber=P(0x0b0b0c,{roughness:.9,clearcoat:0}),chrome=P(0xd6d9de,{metalness:1,roughness:.12}),
         glass=P(0x0a0d13,{metalness:.25,roughness:.04,clearcoat:1,clearcoatRoughness:0});
       const box=(w,h,d,m,x,y,z,o=car)=>mesh(o,new T.BoxGeometry(w,h,d),m,x,y,z);
