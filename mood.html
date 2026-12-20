@@ -1328,11 +1328,11 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   const view=(x,y,z,ty)=>{cam.position.set(x,y,z);cam.lookAt(0,ty,0);};
   const MORPH=g=>{const mat=A({metalness:.75,roughness:.22,clearcoat:.6,clearcoatRoughness:.2}),sh=blob(g,2.1,2.1,-1.05,.85),hold=new T.Group();g.add(hold);
     // шары [x,y,z,сила,срез]: гантель — 2 головы по 3 шара + ручка из NH шариков; гиря — головы стекаются в корпус, ручка встаёт дугой
-    const NH=16,DB=[],KB=[],sm=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
-    [-1,1].forEach(sd=>[-.045,0,.045].forEach(o=>{DB.push([.5+sd*.26+o,.5,.5,.62,12]);KB.push([.5+o*.5,.44,.5,.62,12]);}));
-    for(let i=0;i<NH;i++){const u=i/(NH-1),a=Math.PI*(1.12-1.24*u);DB.push([.25+.5*u,.5,.5,.022,3]);KB.push([.5+.15*Math.cos(a),.58+.2*Math.sin(a),.5,.022,3]);}
+    const NH=22,DB=[],KB=[],sm=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+    [-1,1].forEach(sd=>[-.05,0,.05].forEach(o=>{DB.push([.5+sd*.27+o,.5,.5,.7,12]);KB.push([.5+o*.4,.44,.5,.7,12]);}));
+    for(let i=0;i<NH;i++){const u=i/(NH-1),a=Math.PI*(1.12-1.24*u);DB.push([.24+.52*u,.5,.5,.04,3]);KB.push([.5+.14*Math.cos(a),.6+.2*Math.sin(a),.5,.04,3]);}
     let mc=null;
-    return t=>{if(!mc){if(!MC)return;mc=new MC(mob?36:48,mat,false,false,mob?30000:60000);mc.isolation=80;mc.scale.setScalar(1.25);hold.add(mc);}
+    return t=>{if(!mc){if(!MC)return;mc=new MC(mob?36:48,mat,false,false,mob?30000:60000);mc.isolation=80;mc.scale.setScalar(1.6);hold.add(mc);}
       const c=t%7.2,m=c<1.6?0:c<3.6?sm((c-1.6)/2):c<5.2?1:sm(1-(c-5.2)/2);
       mc.reset();for(let i=0;i<DB.length;i++){const a=DB[i],b=KB[i],k=i<6?sm(m*1.25-.25):sm(m*1.25);
         mc.addBall(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2],a[3],a[4]);}
