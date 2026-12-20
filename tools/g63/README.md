@@ -5,8 +5,7 @@
 
 ```
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B -b --factory-startup --python clean.py -- src.glb clean.blend   # убрать салон, двигатель, подвеску, эмблемы-объекты
-$B -b clean.blend --python edit.py -- edit.blend                  # вырезать звезду и шильдики, надписи суппортов; пишет edit.glb
+$B -b --factory-startup --python keep.py -- src.glb keep.glb   # салон и шильдики остаются; убрать двигатель и дубли
 npx @gltf-transform/cli dedup / prune / weld / join, затем
   resize --width 1024 --height 1024, webp --quality 80, meshopt --level medium  → media/g63.glb
 ```
