@@ -1316,8 +1316,6 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
   const rim=new T.DirectionalLight(0xffe2b0,2.2);rim.position.set(-4,2,-4);scene.add(rim);
   import('three/addons/environments/RoomEnvironment.js').then(m=>{scene.environment=new T.PMREMGenerator(r).fromScene(new m.RoomEnvironment(),.04).texture;scene.environmentIntensity=.7;if(on){render();blit();}window.__cmp3d?.refresh();}).catch(()=>{});
   let accents=[];
-  // спорт в блоке сравнения: гантель перетекает в гирю и обратно (метаболы, MarchingCubes), цвет сайта из конструктора
-  let MC=null;import('three/addons/objects/MarchingCubes.js').then(m=>{MC=m.MarchingCubes;window.__cmp3d?.refresh();}).catch(()=>{});
   const P=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.4,metalness:0,clearcoat:.3,...o});
   const A=(o={})=>{const m=P(0xffffff,o);accents.push(m);return m;};
   const mesh=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o;};
@@ -1326,17 +1324,35 @@ const D3=(()=>{const T=window.THREE;let r;try{r=new T.WebGLRenderer({antialias:t
     g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);})();
   const blob=(g,w,d,y,op=1)=>{const m=mesh(g,new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:op}),0,y,0);m.rotation.x=-Math.PI/2;return m;};
   const view=(x,y,z,ty)=>{cam.position.set(x,y,z);cam.lookAt(0,ty,0);};
-  const MORPH=g=>{const mat=A({metalness:.75,roughness:.22,clearcoat:.6,clearcoatRoughness:.2}),sh=blob(g,2.1,2.1,-1.05,.85),hold=new T.Group();g.add(hold);
-    // шары [x,y,z,сила,срез]: гантель — 2 головы по 3 шара + ручка из NH шариков; гиря — головы стекаются в корпус, ручка встаёт дугой
-    const NH=22,DB=[],KB=[],sm=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
-    [-1,1].forEach(sd=>[-.05,0,.05].forEach(o=>{DB.push([.5+sd*.27+o,.5,.5,.7,12]);KB.push([.5+o*.4,.44,.5,.7,12]);}));
-    for(let i=0;i<NH;i++){const u=i/(NH-1),a=Math.PI*(1.12-1.24*u);DB.push([.24+.52*u,.5,.5,.04,3]);KB.push([.5+.14*Math.cos(a),.6+.2*Math.sin(a),.5,.04,3]);}
-    let mc=null;
-    return t=>{if(!mc){if(!MC)return;mc=new MC(mob?36:48,mat,false,false,mob?30000:60000);mc.isolation=80;mc.scale.setScalar(1.6);hold.add(mc);}
-      const c=t%7.2,m=c<1.6?0:c<3.6?sm((c-1.6)/2):c<5.2?1:sm(1-(c-5.2)/2);
-      mc.reset();for(let i=0;i<DB.length;i++){const a=DB[i],b=KB[i],k=i<6?sm(m*1.25-.25):sm(m*1.25);
-        mc.addBall(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2],a[3],a[4]);}
-      mc.update();hold.rotation.set(.12,Math.sin(t*.5)*.5+.35,0);hold.position.y=Math.sin(t*1.3)*.05;sh.scale.setScalar(1-m*.25);};};
+  // спорт в блоке сравнения: гантель с блинами перетекает в чугунную гирю и обратно. Одинаковая сетка у обеих форм
+  // (морф вершин на видеокарте): каждая голова гантели — тело вращения вокруг оси X, превращается в половину корпуса гири;
+  // гриф — та же трубка, что изгибается в ручку. Цвета тёмные: чугун и хром.
+  const MORPH=g=>{const V2=T.Vector2,N=56,SEG=mob?40:56,sm=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+    // профиль [ось, радиус] → N точек равномерно по длине
+    const res=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+      const out=[];let j=0;for(let k=0;k<N;k++){const d=L[L.length-1]*k/(N-1);while(j<pts.length-2&&L[j+1]<d)j++;const f=(d-L[j])/((L[j+1]-L[j])||1);
+        out.push(new V2(pts[j][1]+(pts[j+1][1]-pts[j][1])*f,pts[j][0]+(pts[j+1][0]-pts[j][0])*f));}return out;};
+    // гантель: втулка, три блина (бо́льший к центру), наружная втулка и торец грифа
+    const DBP=[[.48,0],[.48,.1],[.53,.1],[.53,.42],[.545,.45],[.635,.45],[.65,.42],[.65,.39],[.665,.42],[.745,.42],[.76,.39],[.76,.33],[.775,.36],[.835,.36],[.85,.33],[.85,.1],[.93,.1],[.93,.08],[.97,.075],[.98,0]];
+    // гиря: половина шара R, центр корпуса по Y = YB, дно срезано плоско
+    const R=.6,YB=-.22,FLAT=YB-.5,KBP=[[0,0],[0,R]];for(let i=1;i<=24;i++){const t=i/24*Math.PI/2;KBP.push([R*Math.sin(t),R*Math.cos(t)]);}
+    const iron=new T.MeshPhysicalMaterial({color:0x1a1b20,metalness:.55,roughness:.42,clearcoat:.3,clearcoatRoughness:.35}),
+      bar=new T.MeshPhysicalMaterial({color:0xb9bcc4,metalness:1,roughness:.2}),cA=new T.Color(0xb9bcc4),cB=new T.Color(0x1a1b20);
+    const lathe=(p,sd)=>{const q=new T.LatheGeometry(p,SEG);q.rotateZ(-sd*Math.PI/2);return q;};
+    const heads=[-1,1].map(sd=>{const a=lathe(res(DBP),sd),b=lathe(res(KBP),sd),bp=b.attributes.position,bn=b.attributes.normal;
+      for(let i=0;i<bp.count;i++){let y=bp.getY(i)+YB;if(y<FLAT){y=FLAT;bn.setXYZ(i,0,-1,0);}bp.setY(i,y);}
+      a.morphAttributes.position=[bp];a.morphAttributes.normal=[bn];const m=new T.Mesh(a,iron);g.add(m);return m;});
+    const C3=(...p)=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)));
+    const tA=new T.TubeGeometry(C3([-.5,0,0],[-.25,0,0],[0,0,0],[.25,0,0],[.5,0,0]),64,.062,14),
+      tB=new T.TubeGeometry(C3([-.38,.02,0],[-.45,.36,0],[-.36,.66,0],[0,.8,0],[.36,.66,0],[.45,.36,0],[.38,.02,0]),64,.085,14);
+    tA.morphAttributes.position=[tB.attributes.position];tA.morphAttributes.normal=[tB.attributes.normal];
+    const hdl=new T.Mesh(tA,bar);g.add(hdl);g.scale.setScalar(1.05);const sh=blob(g,2.3,2.3,-1.0,.85);
+    return t=>{const c=t%7.2,m=calm?0:c<1.6?0:c<3.6?sm((c-1.6)/2):c<5.2?1:sm(1-(c-5.2)/2),kh=sm(m*1.25-.25),kb=sm(m*1.25);
+      heads.forEach(h=>h.morphTargetInfluences[0]=kh);hdl.morphTargetInfluences[0]=kb;
+      bar.color.copy(cA).lerp(cB,kb);bar.metalness=1-.45*kb;bar.roughness=.2+.22*kb;
+      // в середине перехода форма чуть «дышит», как жидкий металл
+      const w=Math.sin(Math.PI*Math.min(kh,1))*.06;g.scale.set(1.05*(1+w),1.05*(1-w*.6),1.05*(1+w));
+      g.rotation.set(.1,Math.sin(t*.5)*.5+.35,0);g.position.y=Math.sin(t*1.3)*.04;sh.scale.setScalar(1-m*.2);};};
   const B=[
     // спорт: тот же мяч-герой «Корт 7», что в «Узнайте свой бизнес» (ворс, волокна, шов, надпись), парит и покачивается
     g=>{const H=window.__heroBall;if(!H)return()=>{};const hb=H(mob),hold=new T.Group();hold.add(hb.ball);hold.position.set(.2,.35,-.3);hold.scale.setScalar(1.3);g.add(hold);
