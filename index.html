@@ -541,7 +541,59 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 </script>
 <script type="module">
+// Растровый переход «первый экран → сборка»: при прокрутке кадр распадается на точки в градиенте сайта
+// (сиреневый → розовый → персиковый) с RGB-сдвигом, волна идёт по глубине сцены: ближнее уходит раньше.
+// gl(): общий GLSL; depth 0 — близко, 1 — далеко; obj — есть ли в клетке объект (на пустом фоне точек нет).
+window.HT={
+  glsl:`uniform float ht,htN;uniform vec3 gA,gB,gC;
+  float htHash(vec2 p){return fract(sin(dot(p,vec2(41.37,289.13)))*24634.63);}
+  vec3 htGrad(float x){return x<.5?mix(gA,gB,x*2.):mix(gB,gC,x*2.-1.);}
+  // c — исходный пиксель (премультиплицированный), cc — пиксель в центре клетки, d/obj — глубина и маска клетки
+  vec4 halftone(vec4 c,vec4 cc,vec2 uv,float asp,float d,float obj){
+    if(ht<=0.)return c;
+    vec2 g=uv*vec2(asp,1.)*htN,cell=floor(g),f=fract(g)-.5;
+    float w=d*.55+htHash(cell)*.3+(1.-uv.y)*.15;          // порядок: глубина + шум + немного сверху вниз
+    float e=ht*1.75-w;                                     // e<0 — ещё кадр, 0..B — точки, >B — пусто
+    const float B=.42;
+    float band=clamp(e/B,0.,1.),r=sin(3.14159*band)*.48;   // точка растёт и снова сжимается
+    vec2 o=vec2(.11,0.);
+    float mr=smoothstep(r,r-.07,length(f+o)),mg=smoothstep(r,r-.07,length(f)),mb=smoothstep(r,r-.07,length(f-o));
+    float on=step(0.,e)*step(e,B)*obj;
+    vec3 col=mix(htGrad(clamp(uv.x+(d-.5)*.25,0.,1.)),cc.rgb/max(cc.a,.001),.18);
+    vec3 dots=col*vec3(mr,mg,mb)*on;float da=max(mr,max(mg,mb))*on;
+    float keep=1.-smoothstep(0.,.18,e);                    // сам кадр гаснет в начале полосы
+    vec4 o2=c*keep;o2.rgb=dots+o2.rgb*(1.-da);o2.a=da+o2.a*(1.-da);return o2;}`,
+  // прогресс: 0 — первый экран на месте, 1 — ушёл; переход начинается сразу с прокрутки
+  progress(){const m=document.querySelector('main');if(!m)return 0;const r=m.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height*.75)));},
+  colors:[[0xd3/255,0x88/255,0xe6/255],[0xe6/255,0x78/255,0xb5/255],[0xff/255,0xa6/255,0x83/255]]
+};
 // fromTap: живая сцена запущена кнопкой на телефоне, без пролёта камеры, заявка улетает сразу
+// телефон: тот же переход поверх видео. Глубины у видео нет, её заменяет яркость (светлые экраны уходят раньше)
+function videoHalftone(v){
+  const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0';
+  const g=c.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!g)return null;v.after(c);
+  const sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);return o;},pr=g.createProgram();
+  g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
+  g.attachShader(pr,sh(g.FRAGMENT_SHADER,`precision mediump float;varying vec2 vUv;uniform sampler2D t;uniform vec2 sc;uniform float asp;${HT.glsl}
+    vec4 px(vec2 uv){vec2 u=(uv-.5)*sc+.5;vec3 c=texture2D(t,vec2(u.x,1.-u.y)).rgb;float a=smoothstep(.02,.07,max(c.r,max(c.g,c.b)));return vec4(c,1.);}
+    void main(){vec2 g=vUv*vec2(asp,1.)*htN,cc=(floor(g)+.5)/htN/vec2(asp,1.);vec4 a=px(vUv),b=px(cc);float l=dot(b.rgb,vec3(.3,.59,.11));
+      gl_FragColor=halftone(a,b,vUv,asp,1.-clamp(l*2.,0.,1.),smoothstep(.05,.12,l));}`));
+  g.linkProgram(pr);g.useProgram(pr);const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+  const loc=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+  const tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,tx);[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+  const U=n=>g.getUniformLocation(pr,n);HT.colors.forEach((k,i)=>g.uniform3fv(U('g'+'ABC'[i]),k));
+  let raf=0,dead=false;
+  const draw=()=>{raf=0;if(dead)return;const p=HT.progress();
+    if(p<=0){c.style.opacity=0;v.style.opacity=1;c.parentElement.style.backgroundImage='';return;}
+    if(v.readyState<2){raf=requestAnimationFrame(draw);return;} // кадр видео ещё не готов (перемотка цикла): ждём, не возвращая видео
+    const w=c.clientWidth,h=c.clientHeight,dp=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(w*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp);}
+    g.viewport(0,0,c.width,c.height);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,v);
+    const asp=w/h,va=(v.videoWidth||16)/(v.videoHeight||9);g.uniform2f(U('sc'),Math.min(1,asp/va),Math.min(1,va/asp));g.uniform1f(U('asp'),asp);
+    g.uniform1f(U('ht'),p);g.uniform1f(U('htN'),62.);g.drawArrays(g.TRIANGLE_STRIP,0,4);c.style.opacity=1;v.style.opacity=0;c.parentElement.style.backgroundImage='none'; // постер под видео не должен просвечивать
+    if(p<1)raf=requestAnimationFrame(draw);};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw);};addEventListener('scroll',kick,{passive:true});kick();
+  return ()=>{dead=true;removeEventListener('scroll',kick);c.remove();v.style.opacity=1;};
+}
 function hero(fromTap) {
 const stage = document.getElementById('stage'), btn = document.getElementById('send'), statusEl = document.getElementById('status');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -554,7 +606,8 @@ if (lite && !fromTap) {
   const sfxL = LANG === 'ru' ? '' : '-' + LANG; v.poster = 'media/hero-poster' + sfxL + '.webp'; v.preload = calm ? 'none' : 'auto'; v.autoplay = !calm; v.src = 'media/hero-loop' + sfxL + '.mp4';
   stage.appendChild(v); if (!calm) v.play().catch(() => {});
   statusEl.textContent = Lx('Демо: заявки приходят в Telegram и CRM');
-  btn.addEventListener('click', () => { v.remove(); hero(true); }, {once: true});
+  const offHT = calm ? null : videoHalftone(v);
+  btn.addEventListener('click', () => { offHT?.(); v.remove(); hero(true); }, {once: true});
   return;
 }
 stage.style.background = 'none'; // живая сцена: заглушка-фон больше не нужна
@@ -897,7 +950,12 @@ const post=(()=>{try{
   // яркие места (светящиеся экраны и искры) для свечения
   const bright=mat('uniform sampler2D t;varying vec2 vUv;void main(){vec4 c=texture2D(t,vUv);float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c.rgb*smoothstep(.86,1.,l),1.);}',{t:{value:null}});
   const blur=mat('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227;s+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;s+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07;gl_FragColor=vec4(s,1.);}',{t:{value:null},d:{value:new THREE.Vector2()}});
-  const fin=mat(`uniform sampler2D t,b;uniform vec2 px,focus;uniform float aspect,focusR,blurR,bloomK,caK,grainK,time;varying vec2 vUv;
+  // глубина для растрового перехода: отдельный маленький проход (только пока идёт переход), 0 — близко, 1 — далеко
+  const dRT=new THREE.WebGLRenderTarget(1,1),dMat=new THREE.ShaderMaterial({uniforms:{n0:{value:8},rg:{value:12}},
+    vertexShader:'varying float z;void main(){vec4 m=modelViewMatrix*vec4(position,1.);z=-m.z;gl_Position=projectionMatrix*m;}',
+    fragmentShader:'uniform float n0,rg;varying float z;void main(){gl_FragColor=vec4(clamp((z-n0)/rg,0.,1.),0.,0.,1.);}'});
+  const fin=mat(`uniform sampler2D t,b,dep;uniform vec2 px,focus;uniform float aspect,focusR,blurR,bloomK,caK,grainK,time;varying vec2 vUv;
+    ${HT.glsl}
     float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     vec4 tap(vec2 uv,vec2 ca){vec4 c=texture2D(t,uv);
       #ifdef CA
@@ -916,12 +974,15 @@ const post=(()=>{try{
       // виньетка затемняет края, зерно живёт только на изображении, не на фоне страницы
       c.rgb*=mix(1.,smoothstep(1.25,.3,length(dc*2.*vec2(1.,.8))),.55);
       c.rgb+=(hash(gl_FragCoord.xy+fract(time)*97.)-.5)*grainK*c.a;
-      c=clamp(c,0.,1.);c.rgb=min(c.rgb,vec3(c.a));gl_FragColor=c;}`,
-    {t:{value:null},b:{value:bA.texture},px:{value:new THREE.Vector2()},focus:{value:new THREE.Vector2(.5,.5)},aspect:{value:1},focusR:{value:.3},blurR:{value:0},bloomK:{value:.5},caK:{value:.007},grainK:{value:.045},time:{value:0}},lite?{}:{BLOOM:1,CA:1});
+      c=clamp(c,0.,1.);c.rgb=min(c.rgb,vec3(c.a));
+      if(ht>0.){vec2 g=vUv*vec2(aspect,1.)*htN,cu=(floor(g)+.5)/htN/vec2(aspect,1.);vec4 dd=texture2D(dep,cu);vec4 cc=texture2D(t,cu);
+        c=halftone(c,cc,vUv,aspect,dd.r,dd.a*smoothstep(.05,.16,dot(cc.rgb,vec3(.3,.59,.11))));}
+      gl_FragColor=c;}`,
+    {t:{value:null},b:{value:bA.texture},dep:{value:dRT.texture},ht:{value:0},htN:{value:70},gA:{value:new THREE.Vector3(...HT.colors[0])},gB:{value:new THREE.Vector3(...HT.colors[1])},gC:{value:new THREE.Vector3(...HT.colors[2])},px:{value:new THREE.Vector2()},focus:{value:new THREE.Vector2(.5,.5)},aspect:{value:1},focusR:{value:.3},blurR:{value:0},bloomK:{value:.5},caK:{value:.007},grainK:{value:.045},time:{value:0}},lite?{}:{BLOOM:1,CA:1});
   const size=new THREE.Vector2(),v=new THREE.Vector3(),corner=new THREE.Vector3();let fb=null,bw=1,bh=1,baseBlur=0;
   return {
     resize(){renderer.getDrawingBufferSize(size);if(fb)fb.dispose();fb=new THREE.FramebufferTexture(size.x,size.y);
-      bw=Math.max(1,size.x>>2);bh=Math.max(1,size.y>>2);bA.setSize(bw,bh);bB.setSize(bw,bh);
+      bw=Math.max(1,size.x>>2);bh=Math.max(1,size.y>>2);bA.setSize(bw,bh);bB.setSize(bw,bh);dRT.setSize(Math.max(1,size.x>>2),Math.max(1,size.y>>2));
       const u=fin.uniforms;u.px.value.set(1/size.x,1/size.y);u.aspect.value=size.x/size.y;baseBlur=(lite?1.8:2.5)*renderer.getPixelRatio();},
     // rack: во время пролёта размытие сильнее и плавно сходится к обычному
     bloom:true,bloomBase:fin.uniforms.bloomK.value,
@@ -934,6 +995,12 @@ const post=(()=>{try{
       // фокус на экране ноутбука, радиус по его размеру в кадре
       const u=fin.uniforms;siteFace.getWorldPosition(v).project(camera);corner.set(1.95,1.36,0);siteFace.localToWorld(corner).project(camera);
       u.focus.value.set(v.x*.5+.5,v.y*.5+.5);u.focusR.value=Math.hypot((corner.x-v.x)*.5*u.aspect.value,(corner.y-v.y)*.5)*(narrow?2.1:1.3);
+      // растровый переход: прогресс прокрутки и глубина сцены (стол-зеркало прячем, точки только на устройствах)
+      const hp=calm?0:HT.progress();u.ht.value=hp;u.htN.value=lite?46:70;
+      if(hp>0){const sb=scene.background,nu=renderer.shadowMap.needsUpdate,mi=window.__mirror,mv=mi?.visible;renderer.shadowMap.needsUpdate=false;if(mi)mi.visible=false;
+        const dist=camera.position.length();dMat.uniforms.n0.value=dist-4;dMat.uniforms.rg.value=9;
+        scene.overrideMaterial=dMat;scene.background=null;const cc0=renderer.getClearColor(new THREE.Color()),ca0=renderer.getClearAlpha();renderer.setRenderTarget(dRT);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,camera);renderer.setClearColor(cc0,ca0);
+        scene.overrideMaterial=null;scene.background=sb;if(mi)mi.visible=mv;renderer.shadowMap.needsUpdate=nu;}
       u.t.value=fb;u.time.value=calm?0:s;quad.material=fin;renderer.setRenderTarget(null);renderer.render(qs,oc);}
   };}catch(e){console.warn('Кинообработка выключена:',e);return null;}})();
 let usePost=!!post;
