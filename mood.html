@@ -1,21 +1,14 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uk">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- язык: ?lang= (сохраняется), потом сохранённый выбор, потом язык браузера (uk, ru, en, de), иначе английский -->
-<script>(()=>{const S=['uk','ru','en','de'];let l=null;try{const q=new URLSearchParams(location.search).get('lang');if(S.includes(q)){l=q;localStorage.setItem('lang',q);}else l=localStorage.getItem('lang');}catch(e){}
-if(!S.includes(l)){l='en';for(const x of navigator.languages||[navigator.language||'']){const c=String(x).slice(0,2).toLowerCase();if(S.includes(c)){l=c;break;}}}
-window.LANG=l;document.documentElement.lang=l;if(l!=='ru'){document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),3000);}})();</script>
+<script>window.LANG='uk';document.documentElement.lang='uk';document.documentElement.classList.add('i18n-wait');setTimeout(()=>document.documentElement.classList.remove('i18n-wait'),3000);</script>
 <title>Primeson: 3D-сайты с заявками в Telegram и CRM</title>
 <meta name="description" content="Ярослав Семенов, full-stack разработчик: 3D-сайты, которые приводят заявки прямо в Telegram и CRM. Соберите свой сайт и посмотрите путь заявки вживую.">
 <meta name="theme-color" content="#0a0b0f">
 <!-- адрес и превью ссылки; после покупки домена заменить https://primeson-web.github.io/primeson-site/ здесь, в разметке ниже, llms.txt, robots.txt и sitemap.xml -->
 <link rel="canonical" href="https://primeson-web.github.io/primeson-site/">
-<link rel="alternate" hreflang="uk" href="https://primeson-web.github.io/primeson-site/?lang=uk">
-<link rel="alternate" hreflang="ru" href="https://primeson-web.github.io/primeson-site/?lang=ru">
-<link rel="alternate" hreflang="en" href="https://primeson-web.github.io/primeson-site/?lang=en">
-<link rel="alternate" hreflang="de" href="https://primeson-web.github.io/primeson-site/?lang=de">
-<link rel="alternate" hreflang="x-default" href="https://primeson-web.github.io/primeson-site/">
 <meta name="author" content="Ярослав Семенов">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
@@ -114,14 +107,14 @@ background:radial-gradient(closest-side,rgba(230,120,181,.09),rgba(230,120,181,.
 /* В.6: искра заявки летит по скроллу с первого экрана в гнездо плиты «Сборки» */
 .spark{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;z-index:5;will-change:transform,opacity;
 background:radial-gradient(circle,#fff 0 25%,#ffa683 45%,#e678b5 72%);box-shadow:0 0 14px 4px rgba(230,120,181,.75),0 0 42px 12px rgba(255,150,50,.28)}
-.spark.t{width:8px;height:8px;margin:-4px 0 0 -4px;background:#ffc46b;box-shadow:0 0 10px 3px rgba(230,120,181,.45)}
+.spark.t{width:8px;height:8px;margin:-4px 0 0 -4px;background:#ffa683;box-shadow:0 0 10px 3px rgba(230,120,181,.45)}
 .i18n-wait main,.i18n-wait section{visibility:hidden}
 .langs{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6;display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(10,11,15,.6);border:1px solid var(--line)}
 .langs a{font:700 11px/1 var(--body);letter-spacing:.04em;color:var(--mute);text-decoration:none;padding:7px 9px;border-radius:99px}.langs a:hover{color:var(--ink)}.langs a[aria-current]{background:var(--grad);color:#fff}
 @media (max-width:700px){.langs{position:relative;top:auto;right:auto;width:max-content;margin:calc(10px + env(safe-area-inset-top,0px)) auto 0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:600px){#stage{min-height:460px}}
-#build{height:560vh;position:relative}
+#build{position:relative}
 .pin{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;height:100svh;display:flex;flex-direction:column;box-sizing:border-box;padding-block:24px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden}
 .cap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:130px}
 h2{font:800 clamp(22px,3.4vw,38px)/1.2 var(--display);margin:0;text-wrap:balance}
@@ -281,8 +274,17 @@ h3{font:600 20px var(--display);margin:0}
   .cg-cards{gap:3%;padding:.6em 4%}.cg-cards b{align-self:auto}.cg-cards div{display:flex;flex-direction:column;align-items:center;gap:.5em;padding:.8em .3em;text-align:center}.cg-cards span{display:none}.cg-cards i{width:2.4em;height:2.4em}
   .cg-toast{top:auto;bottom:11%;right:4%;max-width:80%;font-size:.95em}.cg-crm{top:23%;right:4%;font-size:.9em}.cb-cookie{bottom:17%}.clists{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.cg-toast,.cg-crm{animation:none}}
+.svc{max-width:1180px;margin:0 auto;padding:64px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.svc .mhead p{color:var(--mute);margin:0}
+.svc-g{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.svc-g li{border:1px solid var(--line);border-radius:18px;padding:20px 18px;background:rgba(255,255,255,.02);transition:border-color .25s,transform .25s}
+.svc-g li:hover{border-color:var(--spark);transform:translateY(-3px)}
+.svc-g b{display:block;font:800 22px/1 var(--display);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.svc-g h3{font:800 17px/1.25 var(--display);margin:0 0 8px}
+.svc-g p{margin:0;color:var(--mute);font-size:15px;line-height:1.5}
+@media (max-width:1000px){.svc-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.svc-g{grid-template-columns:minmax(0,1fr)}}
 </style>
-<nav class="langs" aria-label="Language"><a href="?lang=uk" hreflang="uk" lang="uk">UA</a><a href="?lang=ru" hreflang="ru" lang="ru">RU</a><a href="?lang=en" hreflang="en" lang="en">EN</a><a href="?lang=de" hreflang="de" lang="de">DE</a></nav>
 <main>
   <header>
     <h1>3D-сайты, которые приводят заявки <span>прямо в Telegram и CRM</span></h1>
@@ -317,13 +319,27 @@ h3{font:600 20px var(--display);margin:0}
     <div class="ncopy"><div class="info" aria-live="polite"><h3 id="ntitle">Сайт для спортклуба</h3><p id="ntext">Расписание, запись на тренировку и регистрация на турниры с заявкой в Telegram.</p></div><button type="button" id="ngo">Собрать такой сайт</button></div>
   </div>
 </section>
+<section id="services" class="svc" aria-label="Усі напрями">
+  <div class="mhead"><h2>Не тільки сайти</h2><p>Сайт, соцмережі й реклама в одних руках. Оберіть, що потрібно вашому бізнесу.</p></div>
+  <ul class="svc-g">
+    <li><b>01</b><h3>SMM</h3><p>Ведення Instagram, Facebook і TikTok, зйомка Reels і фото.</p></li>
+    <li><b>02</b><h3>Сайти</h3><p>Сайти, які приводять заявки прямо в Telegram і CRM. Як ця сторінка.</p></li>
+    <li><b>03</b><h3>Таргетована реклама</h3><p>Реклама у Facebook та Instagram.</p></li>
+    <li><b>04</b><h3>Реклама в Google</h3><p>Реклама в пошуку Google: вас бачать ті, хто вже шукає вашу послугу.</p></li>
+    <li><b>05</b><h3>Реклама в ChatGPT</h3><p>Новий канал реклами: показ у відповідях ChatGPT.</p></li>
+    <li><b>06</b><h3>SEO-просування</h3><p>Просування сайту в пошуку Google без оплати за кліки.</p></li>
+    <li><b>07</b><h3>Брендинг</h3><p>Концепція бренду і візуал: логотип, кольори, стиль.</p></li>
+    <li><b>08</b><h3>Боти, CRM і автоматизація</h3><p>Telegram-боти, CRM і автоматизація: заявки й клієнти в одному місці.</p></li>
+  </ul>
+  <a class="cta" href="https://t.me/yaroslav_primeson" target="_blank" rel="noopener">Обговорити в Telegram</a>
+</section>
 <section id="maker" class="maker" aria-label="Конструктор сайта">
   <div class="mhead"><h2>Соберите свой сайт</h2><p>Ответьте на вопросы. Макет и ориентировочная цена сайта меняются сразу. Продвижение в соцсетях и рекламу можно заказать здесь же.</p></div>
   <form id="mform">
     <fieldset><legend>1. Чем занимается бизнес?</legend><div class="opts"><label><input type="radio" id="niche0" name="niche" value="0" checked><span>Спорт</span></label><label><input type="radio" id="niche1" name="niche" value="1"><span>Клиника</span></label><label><input type="radio" id="niche2" name="niche" value="2"><span>Ресторан</span></label><label><input type="radio" id="niche3" name="niche" value="3"><span>Услуги</span></label><label><input type="radio" id="niche4" name="niche" value="4"><span>Продажа авто</span></label></div></fieldset>
     <fieldset><legend>2. Какой цвет ближе?</legend><div class="opts"><label><input type="radio" id="color0" name="color" value="0" checked><span><i class="dot" style="background:#4d6bff"></i>Синий</span></label><label><input type="radio" id="color1" name="color" value="1"><span><i class="dot" style="background:#14a874"></i>Зелёный</span></label><label><input type="radio" id="color2" name="color" value="2"><span><i class="dot" style="background:#f0575a"></i>Коралл</span></label><label><input type="radio" id="color3" name="color" value="3"><span><i class="dot" style="background:#8b4dff"></i>Фиолет</span></label></div></fieldset>
     <fieldset><legend>3. Что должен уметь сайт?</legend><div class="opts"><label><input type="checkbox" id="feat0" name="feat" value="0" checked><span>Заявки в Telegram</span></label><label><input type="checkbox" id="feat1" name="feat" value="1"><span>CRM</span></label><label><input type="checkbox" id="feat2" name="feat" value="2"><span>Онлайн-запись</span></label><label><input type="checkbox" id="feat3" name="feat" value="3"><span>3D-сцена</span></label><label><input type="checkbox" id="feat4" name="feat" value="4"><span>Несколько языков</span></label></div></fieldset>
-    <fieldset><legend>4. Нужно ли продвижение?</legend><div class="opts"><label><input type="checkbox" id="extra0" name="extra" value="0"><span>SMM: Instagram, TikTok, Threads</span></label><label><input type="checkbox" id="extra1" name="extra" value="1"><span>Реклама Facebook и Instagram</span></label><label><input type="checkbox" id="extra2" name="extra" value="2"><span>Реклама Google Ads</span></label></div></fieldset>
+    <fieldset><legend>4. Нужно ли продвижение?</legend><div class="opts"><label><input type="checkbox" id="extra0" name="extra" value="0"><span>SMM: Instagram, TikTok, Threads</span></label><label><input type="checkbox" id="extra1" name="extra" value="1"><span>Реклама Facebook и Instagram</span></label><label><input type="checkbox" id="extra2" name="extra" value="2"><span>Реклама Google Ads</span></label><label><input type="checkbox" id="extra3" name="extra" value="3"><span>Реклама в ChatGPT</span></label><label><input type="checkbox" id="extra4" name="extra" value="4"><span>SEO-просування</span></label><label><input type="checkbox" id="extra5" name="extra" value="5"><span>Брендинг: концепція і візуал</span></label></div></fieldset>
   </form>
   <div id="mstage" role="img" aria-label="3D-макет вашего сайта"></div>
   <div class="sum">
@@ -983,7 +999,10 @@ const info=[
 let step=0;
 // название бизнеса из поля: появляется в шапке макета (каркас и готовый вид) и на плашке «Сайт в сети»
 let biz='';
-function progress(){const r=sec.getBoundingClientRect(),total=r.height-innerHeight;return Math.min(1,Math.max(0,-r.top/total));}
+// сборка проигрывается сама, когда блок попадает на экран (видна половина): BUILD_SEC секунд; ушёл с экрана и вернулся — заново
+const BUILD_SEC=15;let bT0=null,bOut=true;
+new IntersectionObserver(e=>{const r=e[e.length-1];if(r.intersectionRatio>=.5){if(bOut){bT0=performance.now();bOut=false;}}else if(!r.isIntersecting){bOut=true;bT0=null;}},{threshold:[0,.5]}).observe(sec);
+function progress(){if(bT0===null)return 0;if(calm)return 1;return Math.min(1,(performance.now()-bT0)/(BUILD_SEC*1000));}
 function ui(p){
   const n=Math.min(4,Math.floor(p*5));
   items.forEach((li,i)=>li.firstChild.style.transform=`scaleX(${Math.min(1,Math.max(0,p*5-i))})`);
@@ -994,7 +1013,7 @@ let ctl=null;window.near3D(sec,()=>{if(!ctl)ctl=init3D();else ctl.wake();},()=>c
 function init3D(){
 let renderer,awake=true;
 try{renderer=new THREE.WebGLRenderer({antialias:window.AA3D,alpha:true});}
-catch(e){addEventListener('scroll',()=>ui(progress()),{passive:true});return {wake(){},sleep(){}};}
+catch(e){setInterval(()=>ui(progress()),200);return {wake(){},sleep(){}};}
 const lite=matchMedia('(max-width: 700px)').matches||matchMedia('(pointer: coarse)').matches;
 const baseDPR=Math.min(devicePixelRatio||1,lite?1.6:2);renderer.setPixelRatio(baseDPR);stage.appendChild(renderer.domElement);
 const quality=window.autoQ('build',l=>{renderer.setPixelRatio(baseDPR*window.DPR_STEPS[l]);layout();},3,renderer.getContext());
@@ -1136,7 +1155,7 @@ function lead(now,p){
   // время, а не прокрутка: начавшись, заявка доигрывает сама (≈3,6 с), при прокрутке назад быстро отматывается
   leadT=calm?(want?1:0):clamp(leadT+(want?dt/3.6:-dt/.6));const L=leadT;
   const ty=Math.round(clamp(L/.22)*LEAD.length),pr=L>.22&&L<.32?1:0,se=L>.3?1:0;
-  if(ty!==typed.length||pr!==pressed||se!==sent){if(pr&&!pressed){const b=btn();burst(b.x,b.y,.3,lite?8:18,.05,0xffc46b,.001,.8,.2);}
+  if(ty!==typed.length||pr!==pressed||se!==sent){if(pr&&!pressed){const b=btn();burst(b.x,b.y,.3,lite?8:18,.05,0xffa683,.001,.8,.2);}
     typed=LEAD.slice(0,ty);pressed=pr;sent=se;blocks[6].b.userData.redraw();}
   [.5,.72,.94].forEach((at,k)=>{const on=L>at;if(on===got[k])return;got[k]=on;const c=chips[k];c.m.userData.redraw();if(k===2)live.userData.redraw();
     if(on&&!calm){c.pop=1;burst(c.m.position.x,c.m.position.y,.4,lite?12:30,.07,k===2?0x3ecf8e:0xe678b5,.001,1.2,.5);}});
@@ -1146,7 +1165,7 @@ function lead(now,p){
   if(!calm)for(const [a,b,from,to] of legs)if(L>a&&L<b){hopA.copy(typeof from==='function'?from():chips[from].m.position);hopB.copy(chips[to].m.position);pos=hop(hopA,hopB,(L-a)/(b-a));break;}
   orb.visible=core.visible=!!pos;
   if(pos){orb.position.copy(pos);core.position.copy(pos);orb.material.opacity=.95;orb.lookAt(camera.position);
-    if(want)burst(pos.x,pos.y,pos.z,lite?1:2,.012,0xffc46b,0,.05,.05);}
+    if(want)burst(pos.x,pos.y,pos.z,lite?1:2,.012,0xffa683,0,.05,.05);}
 }
 let shown=progress(),visible=false,raf=0;
 function frame(now){
@@ -1155,7 +1174,7 @@ function frame(now){
   blocks.forEach(o=>{const {d,g,a,b,body,hit,i}=o;
     const raw=clamp((p-.12-i*.018)/.19),join=calm?ease(raw):back(raw),paint=ease((p-.41-(1.65-d.y)/3.3*.12)/.04),free=1-join,drift=calm?0:Math.sin(s*1.2+i*1.7)*.14*Math.max(0,free);
     const seated=raw>.8;
-    if(seated&&!o.seated&&!calm){o.flash=1;burst(d.x,d.y+site.position.y,.2,lite?9:20,.07,0xffc46b,.001,d.w,d.h);}
+    if(seated&&!o.seated&&!calm){o.flash=1;burst(d.x,d.y+site.position.y,.2,lite?9:20,.07,0xffa683,.001,d.w,d.h);}
     o.seated=seated;o.flash*=.91;slotU.uG.value[i]=(seated?.22+o.flash*1.3:0)+(i===6?landGlow*1.6:0);hit.material.opacity=o.flash*.75;if(lite)body.material.opacity=.3+paint*.7;
     const sx=d.from[0]*(narrow?.42:.9),sy=d.from[1]*(narrow?.85:.6);
     g.position.set(d.x+(sx-d.x)*free,d.y+(sy+drift-d.y)*free,d.from[2]*free);
@@ -1194,10 +1213,10 @@ new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible&&!raf){shown
 let landGlow=0;const slotV=new THREE.Vector3();
 window.__slotScreen=()=>{if(!awake||!camera.userData.dist)return null;const d=defs[6];slotV.set(d.x,d.y,FRONT);site.updateMatrixWorld();site.localToWorld(slotV);slotV.project(camera);
   const r=stage.getBoundingClientRect();return {x:r.left+(slotV.x+1)/2*r.width,y:r.top+(1-slotV.y)/2*r.height};};
-window.__sparkLand=()=>{landGlow=1;const d=defs[6];burst(d.x,d.y+site.position.y,.2,lite?12:28,.07,0xffc46b,.001,d.w*.6,d.h);};
+window.__sparkLand=()=>{landGlow=1;const d=defs[6];burst(d.x,d.y+site.position.y,.2,lite?12:28,.07,0xffa683,.001,d.w*.6,d.h);};
 // новое название: перерисовать шапку (каркас и готовый вид) и плашку запуска, шапка вспыхивает
 let pulseAt=0;const rename=()=>{const m=blocks[0];m.a.userData.redraw();m.b.userData.redraw();live.userData.redraw();
-  if(!calm&&performance.now()>pulseAt){pulseAt=performance.now()+350;m.flash=1;burst(m.d.x,m.d.y+site.position.y,.2,lite?6:14,.05,0xffc46b,.001,m.d.w,m.d.h);}};
+  if(!calm&&performance.now()>pulseAt){pulseAt=performance.now()+350;m.flash=1;burst(m.d.x,m.d.y+site.position.y,.2,lite?6:14,.05,0xffa683,.001,m.d.w,m.d.h);}};
 if(biz)rename();
 return {rename,wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize(1,1,false);}};
 }
@@ -1206,7 +1225,7 @@ return {rename,wake(){awake=true;layout();},sleep(){awake=false;renderer.setSize
 <script type="module">
 (() => {
 // Цены и тексты меняются здесь
-const EXTRAS=['SMM: Instagram, TikTok, Threads',Lx('Реклама Facebook и Instagram'),Lx('Реклама Google Ads')];
+const EXTRAS=['SMM: Instagram, TikTok, Threads',Lx('Реклама Facebook и Instagram'),Lx('Реклама Google Ads'),'Реклама в ChatGPT','SEO-просування','Брендинг: концепція і візуал'];
 const BASE=300, FEATS=[[Lx('Заявки в Telegram'),50],['CRM',150],[Lx('Онлайн-запись'),120],[Lx('3D-сцена'),250],[Lx('Несколько языков'),80]];
 const NICHES=[
 {k:'Спорт',n:Lx('Спорт'),brand:Lx('Корт 7'),h:[Lx('Тренировки'),Lx('рядом с домом')],b:Lx('Записаться'),cards:[Lx('Группы'),Lx('Лично'),Lx('Турниры')]},
