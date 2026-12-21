@@ -2,6 +2,11 @@
 
 `media/hero-loop.mp4` и `media/hero-poster.webp` сняты из самой 3D-сцены в полном качестве (тени, отражение стола, свечение), без зерна и покачивания камеры. После правок первой сцены видео нужно переснять.
 
+## Быстро, одной командой
+Нужны `puppeteer-core`, сервер из корня сайта и ffmpeg. `node shoot.mjs http://localhost:8767/ capture.html <папка для кадров>`, где `capture.html` сделан `make_capture.py`. Затем сборка из шага 4 и новый `?v=` у hero-loop и hero-poster в `index.html`. Сайт сейчас только на украинском, поэтому достаточно файлов `-uk`.
+Размеры сцены и фона в `driver.js` сняты с телефона 375×812; если высота текста над сценой изменилась, измерить `#main` и `#stage` заново.
+
+## Вручную
 1. Положить копию страницы и папку для кадров рядом со скриптами (Python не читает папку Desktop из-за защиты macOS, поэтому работаем во временной папке):
    ```bash
    W=$(mktemp -d) && cp tools/hero-video/*.py tools/hero-video/driver.js "$W" && mkdir -p "$W/www" && python3 "$W/make_capture.py" index.html "$W/www/capture.html" && echo "$W"

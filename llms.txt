@@ -1,32 +1,31 @@
 # MOOD
 
-> MOOD — digital-агентство: сайты (в том числе 3D), SMM, реклама, SEO, брендинг. Заявки с сайта приходят прямо в Telegram и CRM. Веб-разработчик: Ярослав Семенов. Instagram: https://www.instagram.com/moood.agency. Языки общения: украинский, русский.
+> MOOD — digital-агентство: маркетинг и продвижение, SMM, реклама Meta и Google, SEO, разработка сайтов (в том числе 3D), брендинг. Instagram: https://www.instagram.com/moood.agency. Языки общения: украинский, русский.
 
-Сайт сам служит демонстрацией: на первом экране можно отправить тестовую заявку и увидеть, как она проходит путь от сайта до Telegram и CRM. Все заявки, имена и суммы на сайте демонстрационные.
+На первом экране главной демо: сайт, соцсети и реклама работают вместе. Все публикации, имена и суммы на сайте демонстрационные.
 
 ## Как заказать
-- Написать в Telegram: [@yaroslav_primeson](https://t.me/yaroslav_primeson). Достаточно рассказать, чем занимается бизнес и что должен делать сайт.
-- Или собрать сайт в конструкторе на странице «Сайты» (сфера, цвет, функции, продвижение) и отправить готовый текст заявки в Telegram одной кнопкой.
-- Цена: конструктор показывает предварительный ориентир; точную цену разработчик называет после обсуждения задачи.
+- Написать в Telegram: [@yaroslav_primeson](https://t.me/yaroslav_primeson). Достаточно рассказать, чем занимается бизнес и какие услуги нужны.
+- Или собрать сайт в конструкторе на странице «Сайты» (сфера, цвет, функции, продвижение) и отправить готовый текст заявки одной кнопкой.
+- Цена: конструктор показывает предварительный ориентир; точную цену команда называет после обсуждения задачи.
 
 ## Что входит
 - 3D-сцена на Three.js, облегчённая версия для телефонов
-- Заявки с сайта сразу в Telegram
-- Интеграция с CRM: карточка клиента создаётся автоматически
+- Формы заявок с отправкой в удобный канал (мессенджер, CRM или таблица)
 - Онлайн-запись с выбором времени
 - Продвижение: ведение Instagram, TikTok и Threads (SMM), таргетированная реклама Facebook и Instagram, реклама Google Ads, SEO-продвижение, брендинг (концепция и визуал). Считается отдельно после брифа; рекламный бюджет платформам оплачивается отдельно
 
 ## Для каких сфер есть демо
 - Спорт (запись на тренировки, турниры)
-- Клиника (выбор времени приёма, заявки в CRM)
+- Клиника (выбор времени приёма)
 - Ресторан (бронь столов, банкеты)
 - Услуги (расчёт стоимости, выезд мастера)
 - Продажа авто (подбор, тест-драйв) — только в конструкторе
 
 ## Разделы главной
-- [Путь заявки](https://primeson-web.github.io/primeson-site/): тестовая заявка от сайта до Telegram и CRM (первый экран)
+- [Первый экран](https://primeson-web.github.io/primeson-site/): агентство MOOD и демо
 - [Услуги](https://primeson-web.github.io/primeson-site/#services): 6 направлений
-- [Конструктор и цены](https://primeson-web.github.io/primeson-site/#offer): сайт-страница от $300 и цены функций
+- [Конструктор сайта](https://primeson-web.github.io/primeson-site/#offer): как собрать свой сайт и узнать цену (от $300)
 - [Блог](https://primeson-web.github.io/primeson-site/#blog), [Вопросы](https://primeson-web.github.io/primeson-site/#faq), [Связаться](https://primeson-web.github.io/primeson-site/#end), [Контакты](https://primeson-web.github.io/primeson-site/kontakty/): Telegram и Instagram @moood.agency
 
 ## Страница «Сайты» (https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
@@ -37,20 +36,20 @@
 
 <!-- pages:start (генерирует tools/pages/build.py) -->
 ## Страницы услуг (украинский)
-- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайт для бізнесу, з якого заявка за секунду приходить у Telegram і CRM. 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксую до старту.
+- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайти для бізнесу: дизайн під ваш бренд, 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксуємо до старту.
 - [SMM](https://primeson-web.github.io/primeson-site/poslugy/smm/): Ведення соцмереж для бізнесу: контент-план, Reels, фото, оформлення профілю і зв’язка із сайтом, щоб підписники ставали заявками. Вартість після короткого брифу.
-- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, заявки одразу в Telegram і CRM. Вартість роботи після брифу, бюджет оплачується платформі напряму.
-- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок у Telegram і CRM. Вартість після брифу, бюджет оплачується Google напряму.
+- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, аналітика. Вартість роботи після брифу, бюджет оплачується платформі напряму.
+- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок. Вартість після брифу, бюджет оплачується Google напряму.
 - [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/): SEO для бізнесу: технічний аудит, структура сторінок під запити клієнтів, тексти, блог, schema.org і підготовка до ІІ-пошуку. Трафік з пошуку без оплати за кліки. Вартість після брифу.
 - [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/): Концепція бренду і візуал: логотип, кольори, шрифти, стиль для сайту і соцмереж. Щоб вас впізнавали і запам’ятовували. Вартість після короткого брифу.
 
 ## Блог (украинский)
-- [Чому заявки з сайту губляться і як отримувати їх одразу в Telegram](https://primeson-web.github.io/primeson-site/blog/chomu-zaiavky-z-saitu-hubliatsia/)
+- [Чому заявки з сайту губляться і як цьому запобігти](https://primeson-web.github.io/primeson-site/blog/chomu-zaiavky-z-saitu-hubliatsia/)
 - [Як підготувати сайт до ChatGPT, Perplexity та інших ІІ-асистентів](https://primeson-web.github.io/primeson-site/blog/yak-pidhotuvaty-sait-do-chatgpt/)
-- [Скільки коштує сайт із заявками в Telegram: з чого складається ціна](https://primeson-web.github.io/primeson-site/blog/skilky-koshtuie-sait-iz-zaiavkamy/)
+- [Скільки коштує сайт для бізнесу: з чого складається ціна](https://primeson-web.github.io/primeson-site/blog/skilky-koshtuie-sait-iz-zaiavkamy/)
 
 Полный текст всех страниц услуг и статей в Markdown: https://primeson-web.github.io/primeson-site/llms-full.txt. У каждой страницы есть Markdown-версия: адрес страницы + index.md
 <!-- pages:end -->
 
 ## In English
-MOOD builds 3D websites for small and medium businesses that deliver leads straight to Telegram and a CRM. Developer: Yaroslav Semenov, full-stack (websites, CRM, automation, Telegram bots). Contact: Telegram [@yaroslav_primeson](https://t.me/yaroslav_primeson). Communication in Ukrainian and Russian.
+MOOD is a digital agency: marketing and promotion, SMM, Meta and Google ads, SEO, website development (including 3D) and branding. Contact: Telegram [@yaroslav_primeson](https://t.me/yaroslav_primeson), Instagram [@moood.agency](https://www.instagram.com/moood.agency). Communication in Ukrainian and Russian.

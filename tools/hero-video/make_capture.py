@@ -21,7 +21,7 @@ Object.defineProperty(window,'devicePixelRatio',{get:()=>2});
 window.__step=dt=>{T+=dt;const due=timers.filter(x=>x.t<=T);timers=timers.filter(x=>x.t>T);due.forEach(x=>x.f());const c=q;q=[];c.forEach(f=>f(T));};
 window.__now=()=>T;})();
 </script>
-<style>#stage{flex:none!important;width:328px!important;height:460px!important;min-height:0!important;-webkit-mask-image:none!important;mask-image:none!important}</style>
+<style>#stage{flex:none!important;width:343px!important;height:460px!important;min-height:0!important;-webkit-mask-image:none!important;mask-image:none!important}</style>
 """
 rep('<title>', clock + '<title>')
 # полное качество в первой сцене

@@ -20,7 +20,7 @@ CLARITY_ID = re.search(r"CLARITY_ID='([^']*)'", _JS).group(1)
 BASE = 'https://primeson-web.github.io/primeson-site/'
 SITE_ID = BASE + '#service'
 ME_ID = BASE + '#me'
-OG = BASE + 'media/og.jpg?v=20261221'
+OG = BASE + 'media/og.jpg?v=20261222'
 SV = {s['slug']: s for s in SERVICES}
 MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 e = lambda s: html.escape(s, quote=True)
@@ -104,7 +104,7 @@ def foot_html(path):
     order = sorted(SERVICES, key=lambda x: x['num'])
     return f'''<footer class="foot">
  <div class="f-brand"><a class="logo" href="{up or './'}" aria-label="MOOD, на головну">MO<span class="g">OD</span></a>
-  <p>Digital-агенція: сайти, соцмережі й реклама в одних руках. Заявки одразу в Telegram і CRM.</p>
+  <p>Digital-агенція: маркетинг і просування, SMM, розробка сайтів, брендинг.</p>
   <div class="f-soc"><a href="{TG}" target="_blank" rel="noopener">{SVG_TG}Telegram</a><a href="{IG}" target="_blank" rel="noopener">{SVG_IG}Instagram</a></div></div>
  <nav aria-label="Послуги"><h2>Послуги</h2>{''.join(f'<a href="{up}poslugy/{x["slug"]}/">{e(x["card"])}</a>' for x in order)}</nav>
  <nav aria-label="MOOD"><h2>MOOD</h2><a href="{up or './'}">Головна</a><a href="{up}poslugy/rozrobka-saitiv/#maker">Конструктор сайту</a><a href="{up}kontakty/">Контакти</a><a href="{up}litsenzii/">Ліцензії</a></nav>
@@ -186,14 +186,14 @@ def service_page(s):
     calc = f' <a class="btn ghost" href="{up}#maker">Порахувати в конструкторі</a>' if s['slug'] == 'rozrobka-saitiv' else ''
     body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">{s["num"]} · Послуга</span><h1>{e(s["h1"])}</h1><p class="lead">{e(s["lead"])}</p>
-  <div class="acts"><a class="btn" href="{TG}" target="_blank" rel="noopener">Обговорити в Telegram</a>{calc}</div></header>
+  <div class="acts"><a class="btn" href="{TG}" target="_blank" rel="noopener">Обговорити проєкт</a>{calc}</div></header>
  <section aria-labelledby="inc"><h2 id="inc">Що входить</h2><ul class="grid">{''.join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a, b in s['includes'])}</ul></section>
  <section aria-labelledby="how"><h2 id="how">Як працюємо</h2><ol class="steps">{''.join(f'<li>{e(x)}</li>' for x in s['steps'])}</ol></section>
  <section aria-labelledby="price" class="price"><h2 id="price">Скільки коштує</h2><p>{e(s["price"])}</p></section>
  <section aria-labelledby="faq"><h2 id="faq">Часті питання</h2>{faq_html(faq)}</section>
  {f'<section aria-labelledby="rd"><h2 id="rd">Статті на тему</h2><ul class="links">' + ''.join(f'<li><a href="{up}blog/{p["slug"]}/">{e(p["title"])}</a></li>' for p in posts) + '</ul></section>' if posts else ''}
  <section aria-labelledby="rel"><h2 id="rel">Разом із цим замовляють</h2><ul class="grid small">{''.join(f'<li><a href="{up}poslugy/{r}/"><h3>{e(SV[r]["card"])}</h3><p>{e(SV[r]["lead"][:110].rsplit(" ",1)[0])}…</p></a></li>' for r in s['related'])}</ul></section>
- <aside class="final"><h2>Обговоримо ваш проєкт?</h2><p>Напишіть, чим займаєтесь і що потрібно. Відповім і підкажу, з чого почати.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></aside>
+ <aside class="final"><h2>Обговоримо ваш проєкт?</h2><p>Напишіть, чим займаєтесь і що потрібно. Ми відповімо й підкажемо, з чого почати.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати нам</a></aside>
 </article>
 '''
     md = f'''# {s["h1"]}
@@ -224,7 +224,7 @@ def service_page(s):
 def services_hub():
     path = 'poslugy/'
     title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг'
-    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, SEO, брендинг.'
+    desc = 'Усі послуги MOOD: маркетинг і просування, SMM, таргетована реклама, Google Ads, SEO, розробка сайтів, брендинг.'
     bc = [('Головна', ''), ('Послуги', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'},
@@ -232,10 +232,10 @@ def services_hub():
         crumbs(bc)]}
     order = sorted(SERVICES, key=lambda s: s['num'])
     body = f'''<article class="page">
- <header class="hero"><span class="eyebrow">Послуги</span><h1>Сайти, соцмережі й реклама в одних руках</h1>
-  <p class="lead">Оберіть, що потрібно вашому бізнесу. Усі заявки з сайту, реклами і соцмереж приходять в одне місце: у Telegram і CRM.</p></header>
+ <header class="hero"><span class="eyebrow">Послуги</span><h1>Маркетинг, сайти й брендинг в одній команді</h1>
+  <p class="lead">Оберіть, що потрібно вашому бізнесу: одну послугу чи комплексне просування. Стратегію, дизайн і рекламу веде одна команда.</p></header>
  <ul class="grid svc">{''.join(f'<li><a href="{s["slug"]}/"><b>{s["num"]}</b><h2>{e(s["card"])}</h2><p>{e(s["desc"])}</p><span class="more">Детальніше</span></a></li>' for s in order)}</ul>
- <aside class="final"><h2>Не знаєте, з чого почати?</h2><p>Напишіть, чим займаєтесь, і я підкажу, що дасть найбільше заявок саме вам.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></aside>
+ <aside class="final"><h2>Не знаєте, з чого почати?</h2><p>Напишіть, чим займаєтесь, і ми підкажемо, що дасть найбільший результат саме вам.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати нам</a></aside>
 </article>
 '''
     md = '# Послуги MOOD\n\n> ' + desc + '\n\n' + '\n'.join(f'- [{s["card"]}]({BASE}poslugy/{s["slug"]}/): {s["desc"]}' for s in order) + f'\n\nЗамовити: Telegram {TG}\n'
@@ -262,10 +262,10 @@ def contacts_page():
  </ul>
  <section aria-labelledby="first"><h2 id="first">Що написати в першому повідомленні</h2><ol class="steps">
   <li>Чим займається ваш бізнес і в якому місті чи країні працюєте.</li>
-  <li>Що потрібно: сайт, SMM, реклама, SEO, брендинг, бот чи CRM.</li>
+  <li>Що потрібно: сайт, SMM, реклама, SEO, брендинг чи все разом.</li>
   <li>Посилання на ваш сайт або соцмережі, якщо вони вже є.</li>
   <li>Бажані терміни й орієнтовний бюджет, якщо вже думали про нього.</li></ol></section>
- <aside class="final"><h2>Хочете порахувати сайт самостійно?</h2><p>Оберіть сферу, колір і функції в конструкторі: ціна порахується одразу, а текст заявки можна надіслати в Telegram однією кнопкою.</p><a class="btn" href="../poslugy/rozrobka-saitiv/#maker">Відкрити конструктор</a></aside>
+ <aside class="final"><h2>Хочете порахувати сайт самостійно?</h2><p>Оберіть сферу, колір і функції в конструкторі: ціна порахується одразу, а свій вибір можна надіслати нам однією кнопкою.</p><a class="btn" href="../poslugy/rozrobka-saitiv/#maker">Відкрити конструктор</a></aside>
 </article>
 '''
     md = f'''# Контакти MOOD
@@ -277,7 +277,7 @@ def contacts_page():
 
 ## Що написати в першому повідомленні
 1. Чим займається ваш бізнес і в якому місті чи країні працюєте.
-2. Що потрібно: сайт, SMM, реклама, SEO, брендинг, бот чи CRM.
+2. Що потрібно: сайт, SMM, реклама, SEO, брендинг чи все разом.
 3. Посилання на ваш сайт або соцмережі, якщо вони вже є.
 4. Бажані терміни й орієнтовний бюджет.
 '''
@@ -426,7 +426,7 @@ def post_page(p):
  <div class="prose">
 {render_body(p["body"])}
  </div>
- <aside class="final"><h2>Потрібна допомога з цим?</h2><p>Пов’язані послуги: {', '.join(f'<a href="{up}poslugy/{s}/">{e(SV[s]["card"])}</a>' for s in p["services"])}.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></aside>
+ <aside class="final"><h2>Потрібна допомога з цим?</h2><p>Пов’язані послуги: {', '.join(f'<a href="{up}poslugy/{s}/">{e(SV[s]["card"])}</a>' for s in p["services"])}.</p><a class="btn" href="{TG}" target="_blank" rel="noopener">Написати нам</a></aside>
  {f'<section aria-labelledby="more"><h2 id="more">Ще статті</h2><ul class="links">' + ''.join(f'<li><a href="{up}blog/{q["slug"]}/">{e(q["title"])}</a></li>' for q in others) + '</ul></section>' if others else ''}
 </article>
 '''
@@ -446,7 +446,7 @@ def post_page(p):
 def blog_index():
     path = 'blog/'
     title = 'Блог MOOD: сайти, заявки, реклама і SEO для бізнесу'
-    desc = 'Практичні статті про сайти, які приводять заявки, автоматизацію в Telegram і CRM, рекламу, SEO і підготовку сайту до ІІ-асистентів.'
+    desc = 'Практичні статті про сайти, рекламу, SEO і підготовку сайту до ІІ-асистентів.'
     bc = [('Головна', ''), ('Блог', path)]
     ps = sorted(POSTS, key=lambda p: p['date'], reverse=True)
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -468,7 +468,7 @@ def not_found_page():
     path = '404/'
     root = '/' + BASE.split('/', 3)[3]
     title = 'Сторінку не знайдено | MOOD'
-    desc = 'Такої сторінки на сайті MOOD немає. Перейдіть на головну або напишіть нам у Telegram.'
+    desc = 'Такої сторінки на сайті MOOD немає. Перейдіть на головну або напишіть нам.'
     h = head(path, title, desc, {})
     h = re.sub(r'<link rel="canonical".*?>\n|<meta property="og:url".*?>\n|<!-- Markdown-версия.*?-->\n<link rel="alternate".*?>\n|<script type="application/ld\+json">.*?</script>\n', '', h)
     h = h.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('<html lang="uk">', '<html lang="uk" data-page="404">')
@@ -489,7 +489,7 @@ def not_found_page():
     body = f"""<article class="page nf">
  <header class="hero"><div class="nf-n" aria-hidden="true">4<span class="nf-o"></span>4</div>
   <h1>Такої сторінки немає</h1><p class="lead">Можливо, її перенесли або в адресі помилка. Почніть із головної чи оберіть розділ нижче.</p>
-  <div class="acts"><a class="btn" href="../">На головну</a><a class="btn ghost" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></div></header>
+  <div class="acts"><a class="btn" href="../">На головну</a><a class="btn ghost" href="{TG}" target="_blank" rel="noopener">Написати нам</a></div></header>
  <section id="sections" aria-label="Розділи сайту"><ul class="grid small">{''.join(f'<li><a href="../{p}"><h3>{e(n)}</h3><p>{e(t)}</p></a></li>' for p, n, t in links)}</ul></section>
 </article>
 <script>

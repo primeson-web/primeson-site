@@ -1,11 +1,11 @@
 # Послуги MOOD
 
-> Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, SEO, брендинг.
+> Усі послуги MOOD: маркетинг і просування, SMM, таргетована реклама, Google Ads, SEO, розробка сайтів, брендинг.
 
 - [SMM](https://primeson-web.github.io/primeson-site/poslugy/smm/): Ведення соцмереж для бізнесу: контент-план, Reels, фото, оформлення профілю і зв’язка із сайтом, щоб підписники ставали заявками. Вартість після короткого брифу.
-- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайт для бізнесу, з якого заявка за секунду приходить у Telegram і CRM. 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксую до старту.
-- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, заявки одразу в Telegram і CRM. Вартість роботи після брифу, бюджет оплачується платформі напряму.
-- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок у Telegram і CRM. Вартість після брифу, бюджет оплачується Google напряму.
+- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайти для бізнесу: дизайн під ваш бренд, 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксуємо до старту.
+- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, аналітика. Вартість роботи після брифу, бюджет оплачується платформі напряму.
+- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок. Вартість після брифу, бюджет оплачується Google напряму.
 - [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/): SEO для бізнесу: технічний аудит, структура сторінок під запити клієнтів, тексти, блог, schema.org і підготовка до ІІ-пошуку. Трафік з пошуку без оплати за кліки. Вартість після брифу.
 - [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/): Концепція бренду і візуал: логотип, кольори, шрифти, стиль для сайту і соцмереж. Щоб вас впізнавали і запам’ятовували. Вартість після короткого брифу.
 

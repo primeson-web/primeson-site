@@ -1,5 +1,5 @@
-// Снимает media/og.jpg с живой 3D-сцены главной (заявка уже дошла). Нужен puppeteer-core и сервер на :8767 из корня сайта.
-// После: ffmpeg -i og2.png -vf "crop=2368:1243:16:16,scale=1200:630:flags=lanczos" -q:v 3 media/og.jpg; поднять ?v= у og.jpg в index.html, странице «Сайты» и build.py (OG).
+// Снимает media/og.jpg с живой 3D-сцены главной (публикация уже вышла). Нужен puppeteer-core и сервер на :8767 из корня сайта.
+// После: ffmpeg -i og2.png -vf "scale=1200:630:flags=lanczos" -q:v 3 media/og.jpg; поднять ?v= у og.jpg в index.html, странице «Сайты» и build.py (OG).
 import p from 'puppeteer-core';
 const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-gpu','--use-angle=metal','--hide-scrollbars']});
 const g=await b.newPage();await g.setViewport({width:1200,height:630,deviceScaleFactor:2});
