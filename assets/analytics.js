@@ -114,7 +114,8 @@
     if(lcp)send('web_vitals',{lcp_ms:Math.round(lcp),cls_x1000:Math.round(cls*1000)});
   }
   on('visibilitychange',function(){if(vis())since=performance.now();else hide();});
-  addEventListener('pagehide',hide);
+  // capture: gtag на pagehide отправляет очередь, наши события должны попасть в неё раньше
+  addEventListener('pagehide',hide,true);
 
   // ---- копирование контакта и ошибки скриптов ----
   on('copy',function(){var s=String(getSelection());if(/@yaroslav_primeson|@moood/.test(s))send('contact_copy',{place:spot});else if(s.length>20)send('text_copy',{place:spot});});
