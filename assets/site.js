@@ -92,6 +92,14 @@
       // события поведения; ждём разметку, если согласие уже было и скрипт идёт из <head>
       var go=function(){add(up+'assets/analytics.js')};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
     });
+    // метки рекламы (utm_*, gclid…): пока человек не ответил про cookie, переносим их в адрес следующей страницы,
+    // чтобы источник не потерялся, если он согласится не на первой. В браузере ничего не храним; после ответа не переносим.
+    document.addEventListener('click',function(e){
+      if(st||!/[?&](utm_|gclid|fbclid|ttclid)/.test(location.search))return;
+      var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.origin!==location.origin||a.pathname===location.pathname||/\.\w+$/.test(a.pathname))return;
+      var u=new URL(a.href);new URLSearchParams(location.search).forEach(function(v,k){if(/^(utm_\w+|gclid|fbclid|ttclid)$/.test(k)&&!u.searchParams.has(k))u.searchParams.set(k,v)});
+      a.href=u.href;
+    },true);
     // согласие отозвали: выключаем отправку и стираем cookie _ga*
     addEventListener('consentchange',function(e){window['ga-disable-'+GA_ID]=!e.detail.analytics;if(e.detail.analytics)return;
       document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_ga/.test(n)){var h=location.hostname;
