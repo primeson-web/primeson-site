@@ -319,7 +319,7 @@ def cookies_page():
     desc = 'Які дані сайт MOOD зберігає у вашому браузері, навіщо, як довго, які сторонні сервіси бачать ваш запит і як змінити свій вибір.'
     bc = [('Головна', ''), ('Політика cookie', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}, 'dateModified': '2026-12-20'}, crumbs(bc)]}
+        {'@type': 'WebPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'}, 'dateModified': '2026-12-21'}, crumbs(bc)]}
     rows = [  # хранилище браузера
             ('mood-theme', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує світлу чи темну тему.', 'Доки ви не очистите дані сайту'),
             ('sound', 'Сховище браузера (localStorage)', 'Необхідні', 'Запам’ятовує, чи увімкнений звук тестової заявки на головній.', 'Доки ви не очистите дані сайту'),
@@ -342,7 +342,7 @@ def cookies_page():
         ANALYTICS = '<p>Зараз не підключені. Якщо ми додамо статистику відвідувань або рекламні пікселі (наприклад, Meta чи Google Ads), вони завантажуватимуться лише після вашої згоди в налаштуваннях cookie, а цю сторінку буде оновлено зі списком сервісів.</p>'
         GA_LI = ''
     body = f'''<article class="page post">
- <header class="hero"><span class="eyebrow">Cookie</span><h1>Політика cookie</h1><p class="lead">{e(desc)}</p><p class="meta">Оновлено: 20 грудня 2026</p></header>
+ <header class="hero"><span class="eyebrow">Cookie</span><h1>Політика cookie</h1><p class="lead">{e(desc)}</p><p class="meta">Оновлено: 21 грудня 2026</p></header>
  <div class="prose">
 <h2>Коротко</h2>
 {SHORT}
@@ -366,7 +366,7 @@ def cookies_page():
 
 > {desc}
 
-Оновлено: 2026-12-20. {'Google Analytics 4 — лише після згоди на аналітику; рекламних пікселів немає' if GA_ID else 'Рекламних і аналітичних cookie немає'}. Що зберігається в браузері:
+Оновлено: 2026-12-21. {'Google Analytics 4 — лише після згоди на аналітику; рекламних пікселів немає' if GA_ID else 'Рекламних і аналітичних cookie немає'}. Що зберігається в браузері:
 {chr(10).join(f"- `{a}` ({b}, {c}): {d} Строк: {f}." for a, b, c, d, f in rows)}
 
 {'Google Analytics завантажується з googletagmanager.com лише після згоди; згоду можна відкликати, тоді cookie _ga видаляються.' if GA_ID else 'Аналітика й реклама зараз не підключені; якщо з’являться, завантажуватимуться лише після згоди.'}

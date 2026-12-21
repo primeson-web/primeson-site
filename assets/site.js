@@ -34,7 +34,7 @@
 // Согласие на cookie. Необходимое (тема, звук, переход между страницами, сам выбор) хранится всегда, Google Analytics — только с согласия.
 // Аналитику и рекламные пиксели подключать ТОЛЬКО через moodConsent.on('analytics'|'ads', fn): fn вызовется после согласия.
 (function(){
-  var KEY='mood-consent',VER=1,YEAR=365*864e5,up=(document.currentScript&&document.currentScript.src||'').replace(/assets\/site\.js.*$/,'');
+  var KEY='mood-consent',VER=2,YEAR=365*864e5,up=(document.currentScript&&document.currentScript.src||'').replace(/assets\/site\.js.*$/,'');
   var subs={analytics:[],ads:[]},st=null;
   try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!st||st.v!==VER||Date.now()-st.t>YEAR)st=null;
@@ -74,7 +74,7 @@
   window.moodConsent={get:function(){return st},open:openDlg,on:function(c,f){if(st&&st[c])f();else subs[c].push(f);}};
   // Google Analytics 4: грузится только после согласия на «Аналітика». Пустой GA_ID — аналитика выключена.
   // Тот же ID читает tools/pages/build.py, чтобы политика cookie описывала то, что реально подключено.
-  var GA_ID='';
+  var GA_ID='G-XSPCC964KM';
   if(GA_ID){
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
     window.moodConsent.on('analytics',function(){
