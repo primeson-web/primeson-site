@@ -42,6 +42,6 @@
 Розповісти про бізнес і клієнтів, надіслати логотип, фото й контакти, якщо вони є. Якщо чогось немає, підкажу, що потрібно і в якому вигляді.
 
 ## Разом із цим замовляють
-- [Боти, CRM і автоматизація](https://primeson-web.github.io/primeson-site/poslugy/telegram-boty-crm-avtomatyzatsiia/)
 - [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/)
 - [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/)
+- [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/)

@@ -39,4 +39,4 @@
 
 У конструкторі на головній можна обрати сферу, колір і функції та одразу побачити орієнтир ціни, а потім надіслати готову заявку в Telegram.
 
-Пов’язані послуги: [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/), [Боти, CRM і автоматизація](https://primeson-web.github.io/primeson-site/poslugy/telegram-boty-crm-avtomatyzatsiia/)
+Пов’язані послуги: [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)

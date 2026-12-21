@@ -20,7 +20,7 @@ CLARITY_ID = re.search(r"CLARITY_ID='([^']*)'", _JS).group(1)
 BASE = 'https://primeson-web.github.io/primeson-site/'
 SITE_ID = BASE + '#service'
 ME_ID = BASE + '#me'
-OG = BASE + 'media/og.jpg'
+OG = BASE + 'media/og.jpg?v=20261221'
 SV = {s['slug']: s for s in SERVICES}
 MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 e = lambda s: html.escape(s, quote=True)
@@ -183,7 +183,7 @@ def service_page(s):
          'isPartOf': {'@id': BASE + '#site'}, 'about': {'@id': BASE + path + '#service'}},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]},
         crumbs(bc)]}
-    calc = f' <a class="btn ghost" href="{up}#maker">Порахувати в конструкторі</a>' if s['slug'] in ('rozrobka-saitiv', 'telegram-boty-crm-avtomatyzatsiia') else ''
+    calc = f' <a class="btn ghost" href="{up}#maker">Порахувати в конструкторі</a>' if s['slug'] == 'rozrobka-saitiv' else ''
     body = f'''<article class="page">
  <header class="hero"><span class="eyebrow">{s["num"]} · Послуга</span><h1>{e(s["h1"])}</h1><p class="lead">{e(s["lead"])}</p>
   <div class="acts"><a class="btn" href="{TG}" target="_blank" rel="noopener">Обговорити в Telegram</a>{calc}</div></header>
@@ -223,8 +223,8 @@ def service_page(s):
 
 def services_hub():
     path = 'poslugy/'
-    title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг, боти і CRM'
-    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, SEO, брендинг, Telegram-боти й автоматизація.'
+    title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг'
+    desc = 'Усі послуги MOOD: сайти із заявками в Telegram і CRM, SMM, таргетована реклама, Google Ads, SEO, брендинг.'
     bc = [('Головна', ''), ('Послуги', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', '@id': BASE + path, 'url': BASE + path, 'name': title, 'description': desc, 'inLanguage': 'uk', 'isPartOf': {'@id': BASE + '#site'},
@@ -484,7 +484,7 @@ def not_found_page():
 @media (prefers-reduced-motion:reduce){.nf-o{animation:none;transition:none;transform:none}}
 </style>
 """
-    links = [('poslugy/', 'Послуги', 'Сайти, SMM, реклама, SEO, брендинг, боти й CRM.'), ('poslugy/rozrobka-saitiv/#maker', 'Конструктор сайту', 'Зберіть свій сайт і побачте орієнтовну ціну.'),
+    links = [('poslugy/', 'Послуги', 'Сайти, SMM, реклама, SEO, брендинг.'), ('poslugy/rozrobka-saitiv/#maker', 'Конструктор сайту', 'Зберіть свій сайт і побачте орієнтовну ціну.'),
              ('blog/', 'Блог', 'Статті про сайти, заявки й просування.'), ('kontakty/', 'Контакти', 'Telegram та Instagram агенції.')]
     body = f"""<article class="page nf">
  <header class="hero"><div class="nf-n" aria-hidden="true">4<span class="nf-o"></span>4</div>

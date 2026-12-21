@@ -30,4 +30,4 @@
 
 На головній сторінці MOOD можна надіслати тестову заявку і подивитися, як вона проходить шлях від сайту до Telegram і CRM. Якщо хочете так само на своєму сайті, напишіть у Telegram.
 
-Пов’язані послуги: [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/), [Боти, CRM і автоматизація](https://primeson-web.github.io/primeson-site/poslugy/telegram-boty-crm-avtomatyzatsiia/)
+Пов’язані послуги: [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/)
