@@ -31,10 +31,10 @@
   });
 })();
 
-// Согласие на cookie. Необходимое (тема, звук, переход между страницами, сам выбор) хранится всегда, Google Analytics — только с согласия.
+// Согласие на cookie. Необходимое (тема, звук, переход между страницами, сам выбор) хранится всегда, Google Analytics и Microsoft Clarity — только с согласия.
 // Аналитику и рекламные пиксели подключать ТОЛЬКО через moodConsent.on('analytics'|'ads', fn): fn вызовется после согласия.
 (function(){
-  var KEY='mood-consent',VER=2,YEAR=365*864e5,up=(document.currentScript&&document.currentScript.src||'').replace(/assets\/site\.js.*$/,'');
+  var KEY='mood-consent',VER=3,YEAR=365*864e5,up=(document.currentScript&&document.currentScript.src||'').replace(/assets\/site\.js.*$/,'');
   var subs={analytics:[],ads:[]},st=null;
   try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!st||st.v!==VER||Date.now()-st.t>YEAR)st=null;
@@ -59,7 +59,7 @@
     if(!dlg){
       dlg=h('<dialog class="ck-d" aria-labelledby="ckh"><h2 id="ckh">Налаштування cookie</h2>'+
         row('ck-n','Необхідні','Тема, звук, плавний перехід між сторінками і ваш вибір щодо cookie. Без них сайт не запам’ятає налаштувань.',1,1)+
-        row('ck-a','Аналітика',GA_ID?'Google Analytics: які сторінки й блоки переглядають і що натискають, щоб робити сайт зручнішим. Без імен і введеного тексту.':'Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
+        row('ck-a','Аналітика',GA_ID?'Google Analytics і Microsoft Clarity: які сторінки переглядають, що натискають, і запис візиту (рух курсора, прокрутка). Без імен і введеного тексту.':'Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
         row('ck-m','Реклама','Пікселі Meta й Google Ads для вимірювання реклами. Зараз не підключені.',0,0)+
         '<p class="ck-note">Змінити вибір можна будь-коли в підвалі сайту. <a href="'+up+'cookies/">Політика cookie</a></p>'+
         '<div class="ck-b"><button type="button" class="ck-save">Зберегти вибір</button><button type="button" class="ck-yes">Прийняти всі</button></div></dialog>');
@@ -106,8 +106,7 @@
         ['',h,'.'+h].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:'')})}});});
   }
   // Microsoft Clarity (записи визитов и карты кликов): тоже только после согласия на «Аналітика». Пусто — выключено.
-  // Включая его впервые, поднять VER выше: запись визита — новое, согласие нужно спросить заново.
-  var CLARITY_ID='';
+  var CLARITY_ID='zwi86nkeu3';
   if(CLARITY_ID){
     window.moodConsent.on('analytics',function(){
       window.clarity=window.clarity||function(){(clarity.q=clarity.q||[]).push(arguments)};
