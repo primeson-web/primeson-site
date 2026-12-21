@@ -59,7 +59,7 @@
     if(!dlg){
       dlg=h('<dialog class="ck-d" aria-labelledby="ckh"><h2 id="ckh">Налаштування cookie</h2>'+
         row('ck-n','Необхідні','Тема, звук, плавний перехід між сторінками і ваш вибір щодо cookie. Без них сайт не запам’ятає налаштувань.',1,1)+
-        row('ck-a','Аналітика',GA_ID?'Google Analytics: знеособлена статистика відвідувань, щоб розуміти, які сторінки корисні.':'Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
+        row('ck-a','Аналітика',GA_ID?'Google Analytics: які сторінки й блоки переглядають і що натискають, щоб робити сайт зручнішим. Без імен і введеного тексту.':'Статистика відвідувань, щоб розуміти, які сторінки корисні. Зараз не підключена.',0,0)+
         row('ck-m','Реклама','Пікселі Meta й Google Ads для вимірювання реклами. Зараз не підключені.',0,0)+
         '<p class="ck-note">Змінити вибір можна будь-коли в підвалі сайту. <a href="'+up+'cookies/">Політика cookie</a></p>'+
         '<div class="ck-b"><button type="button" class="ck-save">Зберегти вибір</button><button type="button" class="ck-yes">Прийняти всі</button></div></dialog>');
@@ -77,19 +77,25 @@
   var GA_ID='G-XSPCC964KM';
   if(GA_ID){
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+    // localhost: в Google ничего не шлём, события видно в dataLayer. Свои визиты: открыть сайт с ?internal=1 —
+    // устройство запомнится, и GA пометит его трафик как внутренний (traffic_type=internal), ?internal=0 — снять.
+    var d0=document.documentElement,LOCAL=/^(localhost|127\.|\[::1\])/.test(location.hostname),mine=null;
+    try{var iq=/[?&]internal=([01])/.exec(location.search);if(iq)iq[1]==='1'?localStorage.setItem('mood-internal','1'):localStorage.removeItem('mood-internal');mine=localStorage.getItem('mood-internal')}catch(e){}
+    var add=function(src){var sc=document.createElement('script');sc.async=true;sc.src=src;document.head.appendChild(sc);};
     window.moodConsent.on('analytics',function(){
-      window['ga-disable-'+GA_ID]=false;
-      var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
-      gtag('js',new Date());gtag('config',GA_ID);
+      gtag('js',new Date());
+      var p=location.pathname,cfg={page_type:/\/blog\/[^/]+\//.test(p)?'article':/\/blog\//.test(p)?'blog':/\/poslugy\/[^/]+\//.test(p)?'service':/\/poslugy\//.test(p)?'services':/\/kontakty\//.test(p)?'contacts':/\/(cookies|litsenzii)\//.test(p)?'legal':'home',
+        user_properties:{site_theme:d0.getAttribute('data-theme')}};
+      if(mine)cfg.traffic_type='internal';
+      gtag('config',GA_ID,cfg);
+      if(!LOCAL)add('https://www.googletagmanager.com/gtag/js?id='+GA_ID);
+      // события поведения; ждём разметку, если согласие уже было и скрипт идёт из <head>
+      var go=function(){add(up+'assets/analytics.js')};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
     });
     // согласие отозвали: выключаем отправку и стираем cookie _ga*
-    addEventListener('consentchange',function(e){if(e.detail.analytics)return;window['ga-disable-'+GA_ID]=true;
+    addEventListener('consentchange',function(e){window['ga-disable-'+GA_ID]=!e.detail.analytics;if(e.detail.analytics)return;
       document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_ga/.test(n)){var h=location.hostname;
         ['',h,'.'+h].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:'')})}});});
-    // цели: переход в Telegram = заявка (generate_lead), Instagram отдельно. Без согласия gtag ничего не отправляет.
-    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!(st&&st.analytics))return;
-      var u=a.href;if(/^https:\/\/t\.me\//.test(u))gtag('event','generate_lead',{method:'telegram',link_text:(a.getAttribute('aria-label')||a.textContent).trim().slice(0,60),page_path:location.pathname});
-      else if(/instagram\.com/.test(u))gtag('event','click_instagram',{page_path:location.pathname});},true);
   }
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('[data-consent-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openDlg()})});
