@@ -84,7 +84,7 @@
     var add=function(src){var sc=document.createElement('script');sc.async=true;sc.src=src;document.head.appendChild(sc);};
     window.moodConsent.on('analytics',function(){
       gtag('js',new Date());
-      var p=location.pathname,cfg={page_type:/\/blog\/[^/]+\//.test(p)?'article':/\/blog\//.test(p)?'blog':/\/poslugy\/[^/]+\//.test(p)?'service':/\/poslugy\//.test(p)?'services':/\/kontakty\//.test(p)?'contacts':/\/(cookies|litsenzii)\//.test(p)?'legal':'home',
+      var p=location.pathname,cfg={page_type:d0.getAttribute('data-page')||(/\/blog\/[^/]+\//.test(p)?'article':/\/blog\//.test(p)?'blog':/\/poslugy\/[^/]+\//.test(p)?'service':/\/poslugy\//.test(p)?'services':/\/kontakty\//.test(p)?'contacts':/\/(cookies|litsenzii)\//.test(p)?'legal':'home'),
         user_properties:{site_theme:d0.getAttribute('data-theme')}};
       if(mine)cfg.traffic_type='internal';
       gtag('config',GA_ID,cfg);
@@ -104,6 +104,22 @@
     addEventListener('consentchange',function(e){window['ga-disable-'+GA_ID]=!e.detail.analytics;if(e.detail.analytics)return;
       document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_ga/.test(n)){var h=location.hostname;
         ['',h,'.'+h].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:'')})}});});
+  }
+  // Microsoft Clarity (записи визитов и карты кликов): тоже только после согласия на «Аналітика». Пусто — выключено.
+  // Включая его впервые, поднять VER выше: запись визита — новое, согласие нужно спросить заново.
+  var CLARITY_ID='';
+  if(CLARITY_ID){
+    window.moodConsent.on('analytics',function(){
+      window.clarity=window.clarity||function(){(clarity.q=clarity.q||[]).push(arguments)};
+      clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'});
+      try{if(localStorage.getItem('mood-internal'))clarity('set','traffic','internal')}catch(e){}
+      if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
+      var sc=document.createElement('script');sc.async=true;sc.src='https://www.clarity.ms/tag/'+CLARITY_ID;document.head.appendChild(sc);
+    });
+    // согласие отозвали: стираем cookie Clarity и останавливаем запись
+    addEventListener('consentchange',function(e){if(e.detail.analytics||!window.clarity)return;
+      clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'});clarity('stop');
+      ['_clck','_clsk'].forEach(function(n){['',location.hostname,'.'+location.hostname].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+(d?';domain='+d:'')})});});
   }
   document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('[data-consent-open]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openDlg()})});

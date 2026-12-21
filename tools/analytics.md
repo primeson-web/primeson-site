@@ -25,6 +25,7 @@
 | `page_exit` | первый уход со страницы или сворачивание | place, percent, seconds |
 | `rage_click` | 4+ быстрых клика в одну точку | place, item |
 | `text_copy` | скопирован текст (сам текст не пишем) | place |
+| `page_not_found` | открыта страница 404 | link_to (битый адрес) |
 | `web_vitals`, `js_error` | скорость и ошибки | lcp_ms, cls_x1000; item, link_to |
 
-Со всеми событиями страницы уходит `page_type`: home, services, service, blog, article, contacts, legal.
+Со всеми событиями страницы уходит `page_type`: home, services, service, blog, article, contacts, legal, 404.

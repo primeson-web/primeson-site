@@ -4,7 +4,8 @@
 // На localhost ничего не уходит: события только складываются в window.dataLayer (так их и проверяем).
 (function(){
   var d=document,on=function(t,f,o){(o&&o.el||d).addEventListener(t,f,o||{})};
-  function send(n,p){var c=window.moodConsent&&moodConsent.get();if(c&&c.analytics)gtag('event',n,p||{});}
+  function send(n,p){var c=window.moodConsent&&moodConsent.get();if(!c||!c.analytics)return;gtag('event',n,p||{});
+    if(window.clarity&&/^(generate_lead|maker_start|maker_copy|page_not_found)$/.test(n))clarity('event',n);}
   function cut(s){return (s||'').replace(/\s+/g,' ').trim().slice(0,100);}
   // у кнопок с анимацией букв текст в разметке удвоен, настоящий лежит в aria-label
   function label(el){return cut(el.getAttribute('aria-label')||el.textContent);}
@@ -123,5 +124,6 @@
   addEventListener('error',function(e){if(e.message&&(e.filename||'').indexOf(location.origin)===0)oops(e.message,e.filename+':'+e.lineno)});
   addEventListener('unhandledrejection',function(e){oops(e.reason&&e.reason.message||'promise','')});
 
+  if(d.documentElement.getAttribute('data-page')==='404')send('page_not_found',{link_to:cut(location.pathname)});
   depth();
 })();

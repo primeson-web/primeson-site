@@ -13,8 +13,10 @@ IG = 'https://www.instagram.com/moood.agency'
 IG_NAME = '@moood.agency'
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-# ID Google Analytics берём из assets/site.js (var GA_ID='G-…'): политика cookie описывает то, что реально подключено
-GA_ID = re.search(r"var GA_ID='([^']*)'", open(os.path.join(ROOT, 'assets', 'site.js'), encoding='utf-8').read()).group(1)
+# ID Google Analytics и Microsoft Clarity берём из assets/site.js: политика cookie описывает то, что реально подключено
+_JS = open(os.path.join(ROOT, 'assets', 'site.js'), encoding='utf-8').read()
+GA_ID = re.search(r"var GA_ID='([^']*)'", _JS).group(1)
+CLARITY_ID = re.search(r"CLARITY_ID='([^']*)'", _JS).group(1)
 BASE = 'https://primeson-web.github.io/primeson-site/'
 SITE_ID = BASE + '#service'
 ME_ID = BASE + '#me'
@@ -329,10 +331,13 @@ def cookies_page():
         rows += [('mood-internal', 'Сховище браузера (localStorage)', 'Лише пристрої команди MOOD', 'Позначає наші власні візити, щоб не рахувати їх у статистиці. У відвідувачів не створюється.', 'Доки не знімемо позначку'),
                  ('_ga', 'Cookie', 'Аналітика (лише за згодою)', 'Google Analytics: розрізняє відвідувачів за випадковим ідентифікатором, без імені.', '2 роки'),
                  (f'_ga_{GA_ID[2:]}', 'Cookie', 'Аналітика (лише за згодою)', 'Google Analytics: зберігає стан сеансу.', '2 роки')]
+    if CLARITY_ID:
+        rows += [('_clck', 'Cookie', 'Аналітика (лише за згодою)', 'Microsoft Clarity: розрізняє відвідувачів за випадковим ідентифікатором.', '1 рік'),
+                 ('_clsk', 'Cookie', 'Аналітика (лише за згодою)', 'Microsoft Clarity: об’єднує перегляди сторінок в один запис візиту.', '1 день')]
     table = '<div class="tbl"><table><thead><tr><th>Назва</th><th>Де зберігається</th><th>Категорія</th><th>Навіщо</th><th>Строк</th></tr></thead><tbody>' + ''.join(
         f'<tr><td><code>{a}</code></td><td>{e(b)}</td><td>{e(c)}</td><td>{e(d)}</td><td>{e(f)}</td></tr>' for a, b, c, d, f in rows) + '</tbody></table></div>'
     if GA_ID:
-        SHORT = '<p>Необхідні налаштування (тема, звук, ваш вибір щодо cookie) зберігаються у вашому браузері завжди. Google Analytics вмикається лише після вашої згоди на «Аналітику». Рекламних пікселів немає.</p>'
+        SHORT = f'<p>Необхідні налаштування (тема, звук, ваш вибір щодо cookie) зберігаються у вашому браузері завжди. Google Analytics {"і Microsoft Clarity вмикаються " if CLARITY_ID else "вмикається "}лише після вашої згоди на «Аналітику». Рекламних пікселів немає.</p>'
         ANALYTICS = ('<p><b>Google Analytics 4</b> (Google Ireland Limited). Допомагає зрозуміти, що на сайті зручно, а що ні. Після вашої згоди збираємо:</p>'
                      '<ul><li>які сторінки й блоки переглядають, скільки часу і до якого місця гортають;</li>'
                      '<li>натискання: меню, кнопки, запитання, перехід у Telegram та Instagram, вибір у конструкторі сайту;</li>'
@@ -340,8 +345,11 @@ def cookies_page():
                      '<p>Імен, телефонів, введеного чи скопійованого тексту не збираємо. Відвідувача позначає випадковий ідентифікатор у cookie _ga. '
                      'Скрипт завантажується з googletagmanager.com лише після вашої згоди; без неї Google Analytics нічого не отримує. Якщо згоду відкликати, відправку вимкнемо, а cookie _ga видалимо. '
                      'Дані можуть оброблятися на серверах Google за межами ЄС відповідно до <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">політики Google</a>.</p>'
-                     '<p>Рекламні пікселі (Meta, Google Ads) не підключені; якщо з’являться, теж лише за згодою.</p>')
-        GA_LI = '<li>Google Analytics (googletagmanager.com, google-analytics.com): лише після згоди на «Аналітику».</li>'
+                     + ('<p><b>Microsoft Clarity</b> (Microsoft Corporation). Після вашої згоди записує візит: рухи курсора, натискання й прокрутку, і будує карти кліків. Введений у поля текст приховується. '
+                        'Clarity також може встановлювати cookie Microsoft на своїх доменах (clarity.ms, bing.com). Якщо згоду відкликати, запис зупинимо, а cookie _clck і _clsk видалимо. '
+                        'Дані обробляє Microsoft відповідно до <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">своєї політики</a>.</p>' if CLARITY_ID else '')
+                     + '<p>Рекламні пікселі (Meta, Google Ads) не підключені; якщо з’являться, теж лише за згодою.</p>')
+        GA_LI = '<li>Google Analytics (googletagmanager.com, google-analytics.com): лише після згоди на «Аналітику».</li>' + ('<li>Microsoft Clarity (clarity.ms): лише після згоди на «Аналітику».</li>' if CLARITY_ID else '')
     else:
         SHORT = '<p>Сайт не використовує рекламних чи аналітичних cookie. Ми зберігаємо у вашому браузері лише кілька необхідних налаштувань. Вони не передаються нам і не використовуються, щоб вас відстежувати.</p>'
         ANALYTICS = '<p>Зараз не підключені. Якщо ми додамо статистику відвідувань або рекламні пікселі (наприклад, Meta чи Google Ads), вони завантажуватимуться лише після вашої згоди в налаштуваннях cookie, а цю сторінку буде оновлено зі списком сервісів.</p>'
@@ -455,6 +463,45 @@ def blog_index():
     write(path, head(path, title, desc, ld) + chrome(path, body, bc), md)
 
 
+def not_found_page():
+    # GitHub Pages отдаёт 404.html на любом несуществующем адресе и любой глубине: пути только абсолютные
+    path = '404/'
+    root = '/' + BASE.split('/', 3)[3]
+    title = 'Сторінку не знайдено | MOOD'
+    desc = 'Такої сторінки на сайті MOOD немає. Перейдіть на головну або напишіть нам у Telegram.'
+    h = head(path, title, desc, {})
+    h = re.sub(r'<link rel="canonical".*?>\n|<meta property="og:url".*?>\n|<!-- Markdown-версия.*?-->\n<link rel="alternate".*?>\n|<script type="application/ld\+json">.*?</script>\n', '', h)
+    h = h.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"').replace('<html lang="uk">', '<html lang="uk" data-page="404">')
+    h += """<style>
+.nf{text-align:center}.nf .hero{max-width:none}
+.nf-n{display:flex;justify-content:center;align-items:center;gap:.04em;margin:clamp(8px,3vh,32px) 0 32px;font:800 clamp(120px,min(30vw,34vh),260px)/.8 var(--display);letter-spacing:-.04em;color:var(--ink);user-select:none}
+.nf-o{position:relative;flex:none;width:.74em;height:.74em;border-radius:50%;background:radial-gradient(circle at calc(34% + var(--x,0)*14%) calc(28% + var(--y,0)*14%),#fff 0,#ffd9c8 7%,#ffa683 24%,#e678b5 54%,#a45fd0 82%,#6d3fa0 100%);
+ box-shadow:0 .06em .3em -.06em rgba(230,120,181,.6),inset -.03em -.05em .12em rgba(50,10,70,.45);transform:translate(calc(var(--x,0)*.05em),calc(var(--y,0)*.05em));transition:transform .5s cubic-bezier(.16,1,.3,1);animation:nf-in 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes nf-in{from{translate:0 -.7em;scale:.7;opacity:0}}
+.nf h1{margin:0 auto}.nf .lead{margin:16px auto 0;max-width:46ch}.nf .acts{justify-content:center}
+.nf .grid{text-align:left;margin-top:48px}
+@media (min-width:1000px){.nf .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.nf-o{animation:none;transition:none;transform:none}}
+</style>
+"""
+    links = [('poslugy/', 'Послуги', 'Сайти, SMM, реклама, SEO, брендинг, боти й CRM.'), ('poslugy/rozrobka-saitiv/#maker', 'Конструктор сайту', 'Зберіть свій сайт і побачте орієнтовну ціну.'),
+             ('blog/', 'Блог', 'Статті про сайти, заявки й просування.'), ('kontakty/', 'Контакти', 'Telegram та Instagram агенції.')]
+    body = f"""<article class="page nf">
+ <header class="hero"><div class="nf-n" aria-hidden="true">4<span class="nf-o"></span>4</div>
+  <h1>Такої сторінки немає</h1><p class="lead">Можливо, її перенесли або в адресі помилка. Почніть із головної чи оберіть розділ нижче.</p>
+  <div class="acts"><a class="btn" href="../">На головну</a><a class="btn ghost" href="{TG}" target="_blank" rel="noopener">Написати в Telegram</a></div></header>
+ <section id="sections" aria-label="Розділи сайту"><ul class="grid small">{''.join(f'<li><a href="../{p}"><h3>{e(n)}</h3><p>{e(t)}</p></a></li>' for p, n, t in links)}</ul></section>
+</article>
+<script>
+// шар у «404» стежить за курсором
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){{var o=document.querySelector('.nf-o');addEventListener('pointermove',function(e){{o.style.setProperty('--x',e.clientX/innerWidth*2-1);o.style.setProperty('--y',e.clientY/innerHeight*2-1)}},{{passive:true}})}}
+</script>
+"""
+    out = (h + chrome(path, body)).replace('"../', '"' + root)
+    assert '../' not in out
+    open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(out)
+
+
 def home_blog():
     # карточки последних статей на главной, между <!-- blog:start --> и <!-- blog:end -->
     p = os.path.join(ROOT, 'index.html')
@@ -498,6 +545,7 @@ if __name__ == '__main__':
     contacts_page()
     licenses_page()
     cookies_page()
+    not_found_page()
     home_blog()
     inject('', 'index.html')
     inject('poslugy/rozrobka-saitiv/', 'poslugy/rozrobka-saitiv/index.html', [('Головна', ''), ('Послуги', 'poslugy/'), ('Сайти', 'poslugy/rozrobka-saitiv/')])
