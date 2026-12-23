@@ -7,6 +7,7 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
   const KEY = 'pt-cover', root = document.documentElement;
+  if ('onpagereveal' in window && 'onpageswap' in window && CSS.supports('view-transition-name', 'none')) return morph();
   const OUT = 'cubic-bezier(.16,1,.3,1)', IN = 'cubic-bezier(.7,0,.84,0)', SOFT = 'cubic-bezier(.65,0,.35,1)';
   const m = () => (innerWidth >= 768 ? 32 : 16), r = () => (innerWidth >= 768 ? 47 : 24);
 
@@ -48,14 +49,14 @@ html.pt-in body{transform:scale(.96);filter:brightness(.55)}`;
     Object.assign(win.style, frame(true)); cover.style.clipPath = ins(m() + 'px', m() + 'px');
     root.appendChild(ui);
     const reveal = async () => {
-      await new Promise(ok => setTimeout(ok, 120));
+      await new Promise(ok => setTimeout(ok, 60));
       const h = innerHeight;
-      shift(0, -h * .1, 850, IN);
-      await done(cover.animate([{clipPath: ins(m() + 'px', m() + 'px')}, {clipPath: ins(m() + 'px', (h - m()) + 'px')}], {duration: 850, easing: IN, fill: 'forwards'}));
+      shift(0, -h * .1, 460, IN);
+      await done(cover.animate([{clipPath: ins(m() + 'px', m() + 'px')}, {clipPath: ins(m() + 'px', (h - m()) + 'px')}], {duration: 460, easing: IN, fill: 'forwards'}));
       const b = document.body;
-      b.animate([{transform: 'scale(.96)', filter: 'brightness(.55)'}, {transform: 'scale(1)', filter: 'brightness(1)'}], {duration: 650, easing: SOFT});
+      b.animate([{transform: 'scale(.96)', filter: 'brightness(.55)'}, {transform: 'scale(1)', filter: 'brightness(1)'}], {duration: 360, easing: SOFT});
       root.classList.remove('pt-in');
-      await done(win.animate([frame(true), frame(false)], {duration: 650, easing: SOFT, fill: 'forwards'}));
+      await done(win.animate([frame(true), frame(false)], {duration: 360, easing: SOFT, fill: 'forwards'}));
       ui.remove(); root.classList.remove('pt-on');
     };
     document.readyState === 'loading' ? addEventListener('DOMContentLoaded', reveal, {once: true}) : reveal();
@@ -80,10 +81,10 @@ html.pt-in body{transform:scale(.96);filter:brightness(.55)}`;
     root.style.setProperty('--pt-y', scrollY + h / 2 + 'px');
     root.classList.add('pt-on'); root.appendChild(ui);
     Object.assign(win.style, frame(false)); cover.style.clipPath = ins(h + 'px', m() + 'px');
-    b.animate([{transform: 'scale(1)', filter: 'brightness(1)'}, {transform: 'scale(.96)', filter: 'brightness(.55)'}], {duration: 450, easing: OUT, fill: 'forwards'});
-    await done(win.animate([frame(false), frame(true)], {duration: 450, easing: SOFT, fill: 'forwards'}));
-    shift(h * .1, 0, 850, OUT);
-    await done(cover.animate([{clipPath: ins((h - m()) + 'px', m() + 'px')}, {clipPath: ins(m() + 'px', m() + 'px')}], {duration: 700, easing: OUT, fill: 'forwards'}));
+    b.animate([{transform: 'scale(1)', filter: 'brightness(1)'}, {transform: 'scale(.96)', filter: 'brightness(.55)'}], {duration: 260, easing: OUT, fill: 'forwards'});
+    await done(win.animate([frame(false), frame(true)], {duration: 260, easing: SOFT, fill: 'forwards'}));
+    shift(h * .1, 0, 480, OUT);
+    await done(cover.animate([{clipPath: ins((h - m()) + 'px', m() + 'px')}, {clipPath: ins(m() + 'px', m() + 'px')}], {duration: 400, easing: OUT, fill: 'forwards'}));
     try { sessionStorage.setItem(KEY, JSON.stringify({t: Date.now()})); } catch (err) {}
     location.href = u.href;
   });
@@ -100,4 +101,35 @@ html.pt-in body{transform:scale(.96);filter:brightness(.55)}`;
     if (!a) return; const u = ok(a, {button: 0}); if (!u || pre.has(u.href)) return;
     pre.add(u.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.appendChild(l);
   }, {passive: true});
+
+  // v2: переход средствами браузера (Chrome 126+, Safari 18.2+). Новая страница раскрывается кольцом «O» из точки нажатия,
+  // а 3D-сцена услуги перелетает из карточки к заголовку страницы и обратно. Шторка выше остаётся для остальных браузеров.
+  function morph() {
+    const st = document.createElement('style'), K2 = 'vt'; st.textContent = `
+@view-transition{navigation:auto}
+::view-transition{background:#0a0b0f}html[data-theme=light]::view-transition{background:#f6f4f9}
+.top{view-transition-name:vt-top}
+::view-transition-group(*){animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
+::view-transition-group(vt-scene){z-index:2}::view-transition-group(vt-top){z-index:3}
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root){animation:vt-old .7s cubic-bezier(.3,.7,.2,1) both;mix-blend-mode:normal}
+::view-transition-new(root){animation:vt-new .85s cubic-bezier(.5,.1,.2,1) both;mix-blend-mode:normal}
+::view-transition-old(vt-scene),::view-transition-new(vt-scene){height:100%;width:100%;object-fit:contain}
+@keyframes vt-old{to{transform:scale(.97);opacity:.35}}
+@keyframes vt-new{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}
+.vt-o{position:fixed;z-index:2147483000;left:var(--vx,50%);top:var(--vy,50%);width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#d388e6,#e678b5,#ffa683,#d388e6);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 14px),#000 calc(100% - 13px));mask:radial-gradient(closest-side,transparent calc(100% - 14px),#000 calc(100% - 13px));animation:vt-ring .85s cubic-bezier(.5,.1,.2,1) both}
+@keyframes vt-ring{from{width:0;height:0;margin:0}}`;
+    (document.head || root).appendChild(st);
+    let hit = null; addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); hit = a ? {x: e.clientX || a.getBoundingClientRect().left + a.offsetWidth / 2, y: e.clientY || a.getBoundingClientRect().top + a.offsetHeight / 2, el: a.querySelector('[data-s3]')} : null; }, true);
+    const seen = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 60 && r.top < innerHeight - 20 && +getComputedStyle(e.closest('li') || e).opacity > .5; };
+    const name = (e, on) => { if (e) e.style.viewTransitionName = on ? 'vt-scene' : ''; };
+    const place = d => { root.style.setProperty('--vx', d.x + 'px'); root.style.setProperty('--vy', d.y + 'px'); };
+    addEventListener('pageswap', e => { if (!e.viewTransition) return; const el = hit && hit.el || document.querySelector('.s3.big'), ok = seen(el); if (ok) name(el, true); const r = ok && el.getBoundingClientRect();
+      const d = {t: Date.now(), x: hit ? hit.x : innerWidth / 2, y: hit ? hit.y : innerHeight / 2, k: ok ? el.dataset.s3 : ''}; try { sessionStorage.setItem(K2, JSON.stringify(d)); } catch (x) {} e.viewTransition.finished.then(() => name(el, false), () => name(el, false)); hit = null; });
+    addEventListener('pagereveal', e => { const v = e.viewTransition; if (!v) return; let d = null; try { d = JSON.parse(sessionStorage.getItem(K2)); sessionStorage.removeItem(K2); } catch (x) {} if (!d || Date.now() - d.t > 9000) return; place(d);
+      const el = d.k ? document.querySelector('.s3.big') || document.querySelector(`[data-s3="${d.k}"]`) : null, ok = seen(el); if (ok) name(el, true);
+      const o = document.createElement('div'); o.className = 'vt-o'; o.setAttribute('aria-hidden', 'true'); root.appendChild(o); const end = () => { name(el, false); o.remove(); }; v.finished.then(end, end); });
+    const pre = new Set(); addEventListener('pointerover', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return; const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.pathname === location.pathname || pre.has(u.pathname)) return; pre.add(u.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.appendChild(l); }, {passive: true});
+  }
 })();
