@@ -44,6 +44,7 @@ export async function makeStage(el, {theme = 'dark', fov = 26, z = 8, capture = 
     if (busy) { slow = slow * .95 + dt * .05; if (++n > 80 && slow > .024 && dpr > .9) { dpr = Math.max(.9, dpr * .8); R.setPixelRatio(dpr); size(); draw(); n = 0; slow = 0; } }
     if (seen && !document.hidden && (busy || next || Math.abs(S.dim - dimTo) > .001)) raf = requestAnimationFrame(frame);
   }
+  S.wear = wear; S.draw = draw; // для общей студии карточек (services.js)
   S.wake = () => { if (!raf && seen && !document.hidden && !capture) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   let far = false;
   function size() { if (far) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (S.fit) aim(); if (S.onSize) S.onSize(w, h); }

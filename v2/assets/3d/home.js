@@ -5,6 +5,7 @@ $('down').addEventListener('click', e => { e.preventDefault(); document.querySel
 let m = null; if (calm) send.hidden = true;
 near($('stage'), () => import('./marble.js').then(x => x.mountMarble), s => { m = s; let n = 0; s.onSend = () => { if (n++ % 4 === 0) window.__sfx('send'); }; s.onLand = k => { if (k % 4 === 1) window.__sfx('land'); $('status').textContent = 'Демо: люди із соцмереж, реклами й пошуку проходять через сайт і залишають звернення'; }; setTimeout(() => { if (!s.used) s.run(12); }, 500); });
 send.addEventListener('click', () => { if (!m) return; m.used = true; m.run(12); send.textContent = 'Запустити ще раз'; });
+near(document.querySelector('.svc-g'), () => import('./services.js').then(x => x.mountServices));
 // В.7: звук отправки заявки, по умолчанию выключен. Синтез в браузере (без файлов): «вжух» при отправке, двойной звон при прилёте.
 // Выбор запоминается в браузере посетителя. Сцена зовёт window.__sfx('send' | 'land').
 {
