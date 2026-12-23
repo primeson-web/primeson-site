@@ -80,3 +80,4 @@ html[data-theme=light] .sv-brand .inc li{box-shadow:0 24px 50px -26px rgba(90,40
  .sv-seo .how li{margin:0}.sv-seo .how li+li::before{display:none}
  .sv-brand .inc{flex-direction:column;align-items:center;flex-wrap:nowrap;gap:0;padding-bottom:10px}.sv-brand .inc li{flex:none;width:min(100%,300px);min-height:0;margin-top:-14px;transform:rotate(calc(var(--a)*.9deg));padding-bottom:12px}.sv-brand .sw{flex:none;min-height:0;height:74px}}
 @media (prefers-reduced-motion:reduce){.sv *,.sv *::before,.sv *::after{animation:none!important}}
+@media (min-width:901px) and (max-width:1280px){.sv-brand .inc{padding-inline:clamp(24px,3.4vw,44px)}.sv-brand .inc li{--r:2.2;transform:translateY(calc(var(--a)*var(--a)*5px)) rotate(calc(var(--a)*2.2deg))}.sv-brand .inc h3{font-size:14px;padding-inline:10px}.sv-brand .inc p{padding-inline:10px;font-size:13px}}
