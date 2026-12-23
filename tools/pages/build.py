@@ -95,6 +95,7 @@ def top_html(path, bc=None):
  <a class="logo" href="{up or './'}" aria-label="MOOD, на головну">MO<span class="g">OD</span></a>
  {crumbs_html(path, bc) if bc else ''}
  <nav id="menu" aria-label="Головне меню">{nav}</nav>
+ <a class="ico d3" href="{up}lab/" aria-label="3D-сцени MOOD" title="3D-сцени">3D</a>
  <button class="ico theme" type="button" data-theme-toggle aria-label="Увімкнути світлу тему">{SVG_SUN}{SVG_MOON}</button>
  <button class="ico burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
  <a class="tg" href="{TG}" target="_blank" rel="noopener">Написати</a>
