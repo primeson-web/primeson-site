@@ -34,11 +34,11 @@ export async function makeStage(el, {theme = 'dark', fov = 26, z = 8, capture = 
   function wear(t) { S.theme = t; const L = LOOK[t]; scene.environment = env(t); shell.color.set(L.shell); shell.metalness = L.metal; core.color.set(L.core); if (S.onTheme) S.onTheme(t, L); }
   function draw() { const L = LOOK[S.theme], k = S.dim; R.toneMappingExposure = L.exp; scene.environmentIntensity = L.env * (.04 + .96 * k); key.intensity = L.key * k; la.intensity = L.a * k; lb.intensity = L.b * k; R.render(scene, cam); }
   function frame(now) {
-    raf = 0; const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
+    raf = 0; const dt = Math.max(0, Math.min(.04, (now - last) / 1000 || .016)); last = now;
     if (next) { dimTo = 0; if (S.dim < .02 || calm) { wear(next); next = null; dimTo = 1; } }
     S.dim = calm ? dimTo : S.dim + Math.max(-dt * 4.5, Math.min(dt * 2.2, dimTo - S.dim));
     const busy = S.step ? S.step(dt) : false; draw();
-    if (busy) { slow = slow * .95 + dt * .05; if (++n > 80 && slow > .024 && dpr > .9) { dpr = Math.max(.9, dpr * .8); R.setPixelRatio(dpr); size(); n = 0; slow = 0; } }
+    if (busy) { slow = slow * .95 + dt * .05; if (++n > 80 && slow > .024 && dpr > .9) { dpr = Math.max(.9, dpr * .8); R.setPixelRatio(dpr); size(); draw(); n = 0; slow = 0; } }
     if (seen && !document.hidden && (busy || next || Math.abs(S.dim - dimTo) > .001)) raf = requestAnimationFrame(frame);
   }
   S.wake = () => { if (!raf && seen && !document.hidden && !capture) { last = performance.now(); raf = requestAnimationFrame(frame); } };

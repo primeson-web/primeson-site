@@ -116,14 +116,14 @@ export async function mountRings(el, opt = {}) {
   }
   let paused = calm, seen = true, raf = 0, last = 0, slow = 0, n = 0;
   function frame(now) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    raf = 0; const dt = Math.max(0, Math.min(.05, (now - last) / 1000 || .016)); last = now;
     if (!paused) { t += dt; const v = dt * (.28 + boost * 5); A.a += v; B.a -= v; }
     boost *= Math.exp(-dt * 1.7); if (boost < .002) boost = 0; if (!drag) { spin += vel; vel *= .94; if (Math.abs(vel) < .0002) vel = 0; }
     if (next) { dimTo = 0; if (dim < .02) { wear(next); next = null; dimTo = 1; } }
     if (calm) dim = dimTo; else dim += Math.max(-dt * 4.5, Math.min(dt * 2.2, dimTo - dim));
     light(); pose(); R.render(scene, cam);
     // автокачество: если кадры стабильно дольше 24 мс, снижаем разрешение
-    if (!paused && n++ > 20) { slow = slow * .95 + dt * .05; if (n > 80 && slow > .024 && dpr > .9) { dpr = Math.max(.9, dpr * .8); R.setPixelRatio(dpr); size(); n = 0; slow = 0; } }
+    if (!paused && n++ > 20) { slow = slow * .95 + dt * .05; if (n > 80 && slow > .024 && dpr > .9) { dpr = Math.max(.9, dpr * .8); R.setPixelRatio(dpr); size(); R.render(scene, cam); n = 0; slow = 0; } }
     if (seen && !document.hidden && (!paused || boost || vel || drag || next || Math.abs(dim - dimTo) > .001)) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
