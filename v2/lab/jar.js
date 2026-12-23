@@ -47,10 +47,10 @@ export async function mountJar(el, opt = {}) {
   };
   let tintSoon = 0;
   // drag крутит сосуд, нажатие встряхивает
-  let drag = null; S.cv.style.cursor = 'grab';
-  S.cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, m: 0}; S.cv.setPointerCapture(e.pointerId); });
-  S.cv.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.x = e.clientX; drag.m += Math.abs(d); vel = d * .007; spin += vel; S.wake(); });
-  S.cv.addEventListener('pointerup', () => { if (drag && drag.m < 6) shake(); drag = null; S.wake(); }); S.cv.addEventListener('pointercancel', () => { drag = null; });
+  let drag = null; S.el.style.cursor = 'grab';
+  S.el.addEventListener('pointerdown', e => { drag = {x: e.clientX, m: 0}; S.el.setPointerCapture(e.pointerId); });
+  S.el.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.x = e.clientX; drag.m += Math.abs(d); vel = d * .007; spin += vel; S.wake(); });
+  S.el.addEventListener('pointerup', () => { if (drag && drag.m < 6) shake(); drag = null; S.wake(); }); S.el.addEventListener('pointercancel', () => { drag = null; });
   function shake() { if (calm) return; B.forEach(b => { if (b.on && b.wait <= 0) { b.py = b.y - .025 - rnd() * .03; b.px = b.x - (rnd() - .5) * .03; b.pz = b.z - (rnd() - .5) * .03; } }); awake = true; still = 0; tintSoon = 1.6; S.wake(); }
   // всего обращений и сколько из них клиенты; больше 80 — один шарик за несколько обращений
   S.set = (leads, clients) => {

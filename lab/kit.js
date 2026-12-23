@@ -1,13 +1,15 @@
 // Общая студия для небольших 3D-сцен страницы: рендер, свет двух тем, сон вне экрана.
 // Сцена рисуется только когда что-то меняется, постоянного цикла нет.
-export async function makeStage(el, {theme = 'dark', fov = 26, z = 8, capture = false} = {}) {
+export async function makeStage(el, {theme = 'dark', fov = 26, z = 8, capture = false, bleed = .15} = {}) {
   const T = await import('three');
   const lite = matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const R = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: capture});
   let dpr = Math.min(devicePixelRatio || 1, lite ? 1.75 : 2); R.setPixelRatio(dpr); R.toneMapping = T.ACESFilmicToneMapping;
   R.shadowMap.enabled = !lite; R.shadowMap.type = T.PCFSoftShadowMap;
-  const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.touchAction = 'pan-y'; el.appendChild(cv);
+  const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); el.style.touchAction = 'pan-y'; el.appendChild(cv);
+  // запас вокруг блока: canvas больше блока на долю B с каждой стороны, кадр тот же, но край сцену не обрезает. По ширине запас не шире поля до края экрана, чтобы не появлялась прокрутка вбок. Клики ловит сам блок
+  const B = capture ? 0 : bleed; Object.entries({position: 'absolute', inset: 'auto', top: -B * 100 + '%', height: 100 + B * 200 + '%', margin: 0, 'max-width': 'none', 'pointer-events': 'none'}).forEach(([k, v]) => cv.style.setProperty(k, v));
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(fov, 1, .1, 60); cam.position.z = z;
   const C = h => new T.Color(h), PINK = ['#d388e6', '#e678b5', '#ffa683'];
   const grad = t => { t = ((t % 1) + 1) % 1; const k = t < .5 ? t * 2 : 2 - t * 2; return k < .52 ? C(PINK[0]).lerp(C(PINK[1]), k / .52) : C(PINK[1]).lerp(C(PINK[2]), (k - .52) / .48); };
@@ -43,7 +45,7 @@ export async function makeStage(el, {theme = 'dark', fov = 26, z = 8, capture = 
   }
   S.wake = () => { if (!raf && seen && !document.hidden && !capture) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   let far = false;
-  function size() { if (far) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { if (far) return; const w = el.clientWidth, h = el.clientHeight, K = 1 + 2 * B; if (!w || !h) return; const r = el.getBoundingClientRect(), b = B ? Math.max(0, Math.min(B, r.left / w, (document.documentElement.clientWidth - r.right) / w)) : 0, J = 1 + 2 * b; cv.style.left = -b * 100 + '%'; cv.style.width = J * 100 + '%'; R.setSize(w * J, h * K, false); cam.aspect = w / h; cam.setViewOffset(w, h, -b * w, -B * h, w * J, h * K); }
   S.start = () => {
     wear(theme); size(); if (S.step) S.step(0); draw(); if (capture) return;
     new ResizeObserver(() => { size(); draw(); S.wake(); }).observe(el);

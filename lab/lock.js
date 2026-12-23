@@ -37,6 +37,6 @@ export async function mountLock(el, opt = {}) {
     ends.forEach(e => { e.g.position.x = e.s * (1.475 + open * .3); e.g.rotation.x = open * e.s * 1.1; }); rod.rotation.x = open;
     rig.rotation.set(.13 + f.y * .2, -.36 + f.x * .3, .1); return mv || m > .003 || Math.abs(openTo - open) > .002;
   };
-  S.cv.style.cursor = 'pointer'; S.cv.addEventListener('click', S.scramble);
+  S.el.style.cursor = 'pointer'; S.el.addEventListener('click', S.scramble);
   if (calm || opt.capture) S.set(4); await S.fonts(); S.start(); return S;
 }

@@ -11,8 +11,11 @@ export async function mountRings(el, opt = {}) {
   const maxDpr = lite ? 1.75 : 2; let dpr = Math.min(devicePixelRatio || 1, maxDpr);
   R.setPixelRatio(dpr); R.toneMapping = T.ACESFilmicToneMapping;
   R.shadowMap.enabled = !lite; R.shadowMap.type = T.PCFSoftShadowMap;
-  const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); cv.style.touchAction = 'pan-y'; el.appendChild(cv);
+  const cv = R.domElement; cv.setAttribute('aria-hidden', 'true'); el.style.touchAction = 'pan-y'; el.appendChild(cv);
 
+  const capture = !!opt.capture, bleed = opt.bleed ?? .15;
+  // запас вокруг блока: canvas больше блока на долю BLD с каждой стороны, кадр тот же, но край сцену не обрезает. По ширине запас не шире поля до края экрана, чтобы не появлялась прокрутка вбок. Клики ловит сам блок
+  const BLD = capture ? 0 : bleed; Object.entries({position: 'absolute', inset: 'auto', top: -BLD * 100 + '%', height: 100 + BLD * 200 + '%', margin: 0, 'max-width': 'none', 'pointer-events': 'none'}).forEach(([k, v]) => cv.style.setProperty(k, v));
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 50); cam.position.set(.1, 0, 7.95);
   const C = h => new T.Color(h), PINK = ['#d388e6', '#e678b5', '#ffa683'];
   const grad = t => { t = ((t % 1) + 1) % 1; const k = t < .5 ? t * 2 : 2 - t * 2; return k < .52 ? C(PINK[0]).lerp(C(PINK[1]), k / .52) : C(PINK[1]).lerp(C(PINK[2]), (k - .52) / .48); };
@@ -101,11 +104,11 @@ export async function mountRings(el, opt = {}) {
   const mx = {x: 0, y: 0}, sm = {x: 0, y: 0}; let drag = null, spin = 0, vel = 0, boost = 0, t = 0;
   const fine = matchMedia('(pointer:fine)').matches;
   if (fine && !calm) addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); mx.x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / innerWidth * 2)); mx.y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / innerHeight * 2)); }, {passive: true});
-  cv.style.cursor = 'grab';
-  cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, m: 0}; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
-  cv.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.x = e.clientX; drag.m += Math.abs(d); vel = d * .006; spin += vel; wake(); });
-  const end = () => { if (drag && drag.m < 6) kick(); drag = null; cv.style.cursor = 'grab'; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', () => { drag = null; });
+  el.style.cursor = 'grab';
+  el.addEventListener('pointerdown', e => { drag = {x: e.clientX, m: 0}; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; });
+  el.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.x = e.clientX; drag.m += Math.abs(d); vel = d * .006; spin += vel; wake(); });
+  const end = () => { if (drag && drag.m < 6) kick(); drag = null; el.style.cursor = 'grab'; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => { drag = null; });
   function kick() { boost = 1; if (paused) { A.a += .35; B.a -= .35; } wake(); }
 
   function pose() {
@@ -127,7 +130,7 @@ export async function mountRings(el, opt = {}) {
     if (seen && !document.hidden && (!paused || boost || vel || drag || next || Math.abs(dim - dimTo) > .001)) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function size() { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function size() { const w = el.clientWidth, h = el.clientHeight, K = 1 + 2 * BLD; if (!w || !h) return; const r = el.getBoundingClientRect(), b = BLD ? Math.max(0, Math.min(BLD, r.left / w, (document.documentElement.clientWidth - r.right) / w)) : 0, J = 1 + 2 * b; cv.style.left = -b * 100 + '%'; cv.style.width = J * 100 + '%'; R.setSize(w * J, h * K, false); cam.aspect = w / h; cam.setViewOffset(w, h, -b * w, -BLD * h, w * J, h * K); }
   size(); new ResizeObserver(() => { size(); if (!raf) { light(); pose(); R.render(scene, cam); } }).observe(el);
   new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(el);
   document.addEventListener('visibilitychange', wake);

@@ -14,7 +14,7 @@ section.w>h2{font-size:clamp(25px,3.6vw,42px);max-width:20ch;margin-bottom:14px}
 section.w>p{max-width:60ch;font-size:17px}
 
 /* перший екран */
-.h3d{position:relative;overflow:clip}
+.h3d{position:relative;overflow-x:clip}
 .h3d .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:0 12px;min-height:min(760px,calc(100svh - var(--hdr)))}
 .h3d h1{font-size:clamp(31px,4.5vw,60px);line-height:1.06;margin:0 0 20px}
 .h3d .lead{max-width:44ch;margin:0 0 8px}

@@ -40,7 +40,7 @@ export async function mountTube(el, opt = {}) {
     parts.forEach((p, i) => { if (p.l > 0) { p.l -= dt * 1.1; p.v.y -= dt * 4.2; p.p.addScaledVector(p.v, dt); busy = true; } o.position.copy(p.p); o.rotation.set(0, 0, 0); o.scale.setScalar(Math.max(.0001, p.l)); o.updateMatrix(); sp.setMatrixAt(i, o.matrix); }); sp.instanceMatrix.needsUpdate = true;
     rig.rotation.set(.12 + f.y * .14, .16 + f.x * .3, 0); rig.position.y = .12; return busy;
   };
-  S.cv.style.cursor = 'pointer'; S.cv.addEventListener('click', S.send);
+  S.el.style.cursor = 'pointer'; S.el.addEventListener('click', S.send);
   S.pose = (k, b) => { fly = -1; u = U0 + (U1 - U0) * k; S.fill(b); };
   await S.fonts(); S.start(); return S;
 }

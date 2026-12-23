@@ -35,7 +35,7 @@ function near(watch, file, fn, done, box = watch, opt = () => ({})) {
   const io = new IntersectionObserver(async e => {
     if (!e.some(x => x.isIntersecting)) return; io.disconnect();
     try { const mod = await import(file); box.classList.add('live'); const s = await mod[fn](box, {theme: theme(), ...opt()}); done(s); if (theme() !== s.theme) s.setTheme(theme()); weight3d(); }
-    catch (x) { box.classList.remove('live'); if (EXTRA.includes(box.id)) box.classList.add('off'); box.querySelector('canvas')?.remove(); }
+    catch (x) { console.warn('3D:', x); box.classList.remove('live'); if (EXTRA.includes(box.id)) box.classList.add('off'); box.querySelector('canvas')?.remove(); }
   }, {rootMargin: '600px 0px'}); io.observe(watch);
 }
 async function start() {

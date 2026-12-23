@@ -56,5 +56,5 @@ export async function mountMarble(el, opt = {}) {
       o.position.copy(p0); o.scale.setScalar(b.st ? Math.max(.001, b.k) : .001); o.updateMatrix(); balls.setMatrixAt(i, o.matrix); }); balls.instanceMatrix.needsUpdate = true;
     rig.rotation.set(f.y * .06, (narrow ? 0 : -.03) + f.x * (narrow ? .2 : .13), 0); return busy;
   };
-  S.cv.style.cursor = 'pointer'; S.cv.addEventListener('click', () => S.run(6)); S.start(); return S;
+  S.el.style.cursor = 'pointer'; S.el.addEventListener('click', () => S.run(6)); S.start(); return S;
 }

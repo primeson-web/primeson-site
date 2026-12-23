@@ -29,3 +29,7 @@ html[data-theme=light] .cview{--bg:#0a0b0f;--ink:#f3f4f7;--mute:#9ea3b0;--line:#
 .s3[data-s3=google]{--s3:url(svc-google-dark.webp)}html[data-theme=light] .s3[data-s3=google]{--s3:url(svc-google-light.webp)}
 .s3[data-s3=seo]{--s3:url(svc-seo-dark.webp)}html[data-theme=light] .s3[data-s3=seo]{--s3:url(svc-seo-light.webp)}
 .s3[data-s3=brand]{--s3:url(svc-brand-dark.webp)}html[data-theme=light] .s3[data-s3=brand]{--s3:url(svc-brand-light.webp)}
+
+/* порівняння: перший екран макета займає вільну висоту, сцена більша */
+.cgood .cg-hero{flex:1 1 0;grid-template-columns:1fr 46%}.cgood .cg-orb{height:min(100%,32em)}.cgood .cg-hero h4{font-size:3.3em}.cgood .cg-hero p{font-size:1.25em}.cgood .cg-cards{padding-bottom:5.2em}
+@media (max-width:700px){.cgood .cg-hero{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding-top:1.4em;gap:.4em}.cgood .cg-orb{width:auto;height:100%;aspect-ratio:1}.cgood .cg-hero h4{font-size:2.5em}}

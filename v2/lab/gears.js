@@ -56,7 +56,7 @@ export async function mountGears(el, opt = {}) {
   band.material = S.core.clone();
   let y0 = scrollY; if (!calm && !opt.capture) addEventListener('scroll', () => { const d = scrollY - y0; y0 = scrollY; vel = Math.max(-3, Math.min(3, vel + d * .006)); S.wake(); }, {passive: true});
   S.pick = k => { pick = k; if (k && !calm) vel = Math.min(3, Math.abs(vel) + 1.6); S.wake(); };
-  S.cv.style.cursor = 'pointer'; S.cv.addEventListener('click', () => { if (!calm) { vel = 3; S.wake(); } });
+  S.el.style.cursor = 'pointer'; S.el.addEventListener('click', () => { if (!calm) { vel = 3; S.wake(); } });
   // самопроверка: корона должна совпасть по фазе со всеми тремя сателлитами
   S.check = () => planets.map(p => { const us = (p.phi - th) * ZS / P2, tp = p.phi + Math.PI - (.5 - us) * P2 / ZP, ur = (p.phi - ring.rotation.z) * ZR / P2, up = (p.phi - tp) * ZP / P2 + .5, d = ur - up; return Math.abs(d - Math.round(d)); });
   await S.fonts(); S.start(); return S;

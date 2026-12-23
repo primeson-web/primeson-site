@@ -71,18 +71,18 @@ const BUILD = {
   }
 };
 export async function mountServices(root, opt = {}) {
-  const S = await makeStage(document.createElement('div'), {...opt, fov: 24}), {T, R, scene, cam, lite, calm} = S, cap = opt.capture, FOV = Math.tan(12 * Math.PI / 180);
+  const S = await makeStage(document.createElement('div'), {...opt, fov: 24}), {T, R, scene, cam, lite, calm} = S, cap = opt.capture, BL = cap ? 0 : .12, K = 1 + 2 * BL, FOV = Math.tan(12 * Math.PI / 180);
   await S.fonts(); const rig = new T.Group(); scene.add(rig); const ped = S.pedestal(1.34, .2); ped.position.y = FLOOR; rig.add(ped);
   S.soft = S.candyOf('#fff'); S.soft.metalness = .25;
   const slots = root.matches('[data-s3]') ? [root] : [...root.querySelectorAll('[data-s3]')];
-  const items = slots.map((el, i) => { const b = BUILD[el.dataset.s3](S); rig.add(b.g); b.g.visible = false; const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); if (!cap) el.appendChild(cv); return {el, b, cv, x2: cv.getContext('2d'), t: b.t0, all: b.t0, acc: 0, seen: cap, hot: 0, to: 0, px: 0, py: 0, mx: 0, my: 0, i, dirty: true}; });
+  const items = slots.map((el, i) => { const b = BUILD[el.dataset.s3](S); rig.add(b.g); b.g.visible = false; const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); Object.assign(cv.style, {inset: 'auto', left: 0, top: -BL * 100 + '%', width: '100%', height: K * 100 + '%'}); if (!cap) el.appendChild(cv); return {el, b, cv, x2: cv.getContext('2d'), t: b.t0, all: b.t0, acc: 0, seen: cap, hot: 0, to: 0, px: 0, py: 0, mx: 0, my: 0, i, dirty: true}; });
   S.onTheme = t => { S.soft.color.set(t === 'dark' ? '#8f82a6' : '#ead6e2'); items.forEach(o => { o.b.onTheme && o.b.onTheme(t); o.dirty = true; }); };
   let dpr = Math.min(devicePixelRatio || 1, lite ? 1.75 : 2), W = 0, H = 0, raf = 0, last = 0, next = null, n = 0, slow = 0, eco = false, near = true;
   R.setPixelRatio(1); R.setScissorTest(true);
-  function size() { W = H = 0; items.forEach(o => { const w = Math.round(o.el.clientWidth * dpr), h = Math.round(o.el.clientHeight * dpr); if (!w || !h) return; if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; } o.dirty = true; W = Math.max(W, w); H = Math.max(H, h); }); if (W) R.setSize(W, H, false); }
+  function size() { W = H = 0; items.forEach(o => { const w = Math.round(o.el.clientWidth * dpr), h = Math.round(o.el.clientHeight * K * dpr); if (!w || !h) return; if (o.cv.width !== w || o.cv.height !== h) { o.cv.width = w; o.cv.height = h; } o.dirty = true; W = Math.max(W, w); H = Math.max(H, h); }); if (W) R.setSize(W, H, false); }
   function paint(o) {
     const w = o.cv.width, h = o.cv.height; if (!w || !W) return; items.forEach(q => q.b.g.visible = q === o); o.b.tick(o.t, o.all); rig.rotation.set(o.my * .1, o.mx * .32, 0);
-    cam.aspect = w / h; const d = Math.max(1.5 / FOV, 1.62 / (FOV * cam.aspect)), v = new T.Vector3(...o.b.dir).normalize(); cam.position.copy(v).multiplyScalar(d); cam.position.y -= .02; cam.lookAt(0, -.02, 0); cam.updateProjectionMatrix();
+    cam.aspect = w * K / h; const d = Math.max(1.6 / FOV, 1.62 / (FOV * cam.aspect)), v = new T.Vector3(...o.b.dir).normalize(); cam.position.copy(v).multiplyScalar(d); cam.position.y -= .03; cam.lookAt(0, -.03, 0); const fh = h / K; cam.setViewOffset(w, fh, 0, -BL * fh, w, h);
     R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); S.draw(); o.x2.clearRect(0, 0, w, h); o.x2.drawImage(R.domElement, 0, R.domElement.height - h, w, h, 0, 0, w, h); o.dirty = false;
   }
   function frame(now) {
