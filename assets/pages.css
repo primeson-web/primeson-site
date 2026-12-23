@@ -75,3 +75,7 @@ html[data-theme=light] .btn.ghost{color:var(--ink)}
 .tbl th{border-top:0;font-weight:800;color:var(--ink);background:var(--chip)}
 .tbl td{color:var(--mute)}.tbl code{color:var(--ink);font-size:13px}
 .prose button.btn{cursor:pointer}
+
+/* таблица цен в статьях блога */
+.tbl table.tprice{min-width:0;font-size:16px}
+.tprice td:last-child{font-weight:600}

@@ -2,11 +2,11 @@
 
 > Усі послуги MOOD: маркетинг і просування, SMM, таргетована реклама, Google Ads, SEO, розробка сайтів, брендинг.
 
-- [SMM](https://primeson-web.github.io/primeson-site/poslugy/smm/): Ведення соцмереж для бізнесу: контент-план, Reels, фото, оформлення профілю і зв’язка із сайтом, щоб підписники ставали заявками. Вартість після короткого брифу.
-- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Сайти для бізнесу: дизайн під ваш бренд, 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксуємо до старту.
-- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення реклами у Facebook та Instagram: аудиторії, креативи, тести, аналітика. Вартість роботи після брифу, бюджет оплачується платформі напряму.
-- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Пошукова реклама Google: вас бачать ті, хто вже шукає вашу послугу. Ключові слова, оголошення, відстеження заявок. Вартість після брифу, бюджет оплачується Google напряму.
-- [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/): SEO для бізнесу: технічний аудит, структура сторінок під запити клієнтів, тексти, блог, schema.org і підготовка до ІІ-пошуку. Трафік з пошуку без оплати за кліки. Вартість після брифу.
-- [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/): Концепція бренду і візуал: логотип, кольори, шрифти, стиль для сайту і соцмереж. Щоб вас впізнавали і запам’ятовували. Вартість після короткого брифу.
+- [SMM](https://primeson-web.github.io/primeson-site/poslugy/smm/): Ведення сторінки в Instagram, Facebook і TikTok під ключ: контент-план, Reels, фото, оформлення профілю. Ціну фіксуємо після короткого брифу.
+- [Сайти](https://primeson-web.github.io/primeson-site/poslugy/rozrobka-saitiv/): Розробка сайтів під ключ: дизайн під ваш бренд, 3D-сцени, онлайн-запис. Попередній орієнтир від $300, точну ціну фіксуємо до старту.
+- [Таргетована реклама](https://primeson-web.github.io/primeson-site/poslugy/tarhetovana-reklama/): Налаштування і ведення таргетованої реклами в Instagram і Facebook: аудиторії, креативи, тести, звіти. Рекламний бюджет платите Meta напряму.
+- [Реклама в Google](https://primeson-web.github.io/primeson-site/poslugy/reklama-google-ads/): Налаштування реклами в Google Ads: ключові слова, оголошення, відстеження заявок, щомісячні звіти. Рекламний бюджет платите Google напряму.
+- [SEO-просування](https://primeson-web.github.io/primeson-site/poslugy/seo-prosuvannia/): SEO-просування сайту: технічний аудит, сторінки під запити клієнтів, тексти, блог і підготовка до відповідей ChatGPT. Без оплати за кліки.
+- [Брендинг](https://primeson-web.github.io/primeson-site/poslugy/brendynh/): Розробка логотипу і фірмового стилю для бізнесу: концепція бренду, кольори, шрифти, шаблони для соцмереж і короткий гайд. Файли для друку й сайту.
 
 Замовити: Telegram https://t.me/yaroslav_primeson

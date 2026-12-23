@@ -21,6 +21,7 @@ BASE = 'https://primeson-web.github.io/primeson-site/'
 SITE_ID = BASE + '#service'
 ME_ID = BASE + '#me'
 OG = BASE + 'media/og.jpg?v=20261222'
+LOGO = BASE + 'assets/icon-512.png'
 SV = {s['slug']: s for s in SERVICES}
 MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
 e = lambda s: html.escape(s, quote=True)
@@ -34,7 +35,7 @@ def udate(d):
 def words(post):
     n = 0
     for kind, v in post['body']:
-        n += len((' '.join(v) if isinstance(v, list) else v).split())
+        n += len((' '.join(x if isinstance(x, str) else ' '.join(x) for x in v) if isinstance(v, list) else v).split())
     return n
 
 
@@ -61,7 +62,9 @@ def head(path, title, desc, ld, og_type='website'):
 <meta name="twitter:card" content="summary_large_image">
 <!-- Markdown-версия этой страницы для ИИ-ассистентов и агентов -->
 <link rel="alternate" type="text/markdown" href="{url}index.md" title="Markdown">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e678b5'/%3E%3C/svg%3E">
+<link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="{up}assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{up}assets/icon-192.png">
 <link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/unbounded-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/manrope-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="{up}assets/fonts/manrope-latin.woff2" crossorigin>
@@ -223,7 +226,7 @@ def service_page(s):
 
 def services_hub():
     path = 'poslugy/'
-    title = 'Послуги MOOD: сайти, SMM, реклама, SEO, брендинг'
+    title = 'Послуги digital-агенції: сайти, SMM, реклама, SEO | MOOD'
     desc = 'Усі послуги MOOD: маркетинг і просування, SMM, таргетована реклама, Google Ads, SEO, розробка сайтів, брендинг.'
     bc = [('Головна', ''), ('Послуги', path)]
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -394,6 +397,9 @@ def render_body(blocks):
     for kind, v in blocks:
         if kind == 'p': out.append(f'<p>{e(v)}</p>')
         elif kind == 'h2': out.append(f'<h2>{e(v)}</h2>')
+        elif kind == 'table':
+            out.append('<div class="tbl"><table class="tprice"><thead><tr>' + ''.join(f'<th scope="col">{e(x)}</th>' for x in v[0]) + '</tr></thead><tbody>' +
+                       ''.join('<tr>' + ''.join(f'<td>{e(x)}</td>' for x in r) + '</tr>' for r in v[1:]) + '</tbody></table></div>')
         elif kind == 'ul': out.append('<ul>' + ''.join(f'<li>{e(x)}</li>' for x in v) + '</ul>')
     return '\n'.join(out)
 
@@ -403,6 +409,8 @@ def md_body(blocks):
     for kind, v in blocks:
         if kind == 'p': out.append(v + '\n')
         elif kind == 'h2': out.append(f'## {v}\n')
+        elif kind == 'table':
+            out.append('\n'.join('| ' + ' | '.join(r) + ' |' for r in [v[0], ['---'] * len(v[0])] + v[1:]) + '\n')
         elif kind == 'ul': out.append('\n'.join(f'- {x}' for x in v) + '\n')
     return '\n'.join(out)
 
@@ -416,7 +424,7 @@ def post_page(p):
         {'@type': 'BlogPosting', '@id': BASE + path + '#post', 'headline': p['title'], 'description': p['desc'], 'url': BASE + path, 'mainEntityOfPage': BASE + path,
          'datePublished': p['date'], 'dateModified': p.get('updated', p['date']), 'inLanguage': 'uk', 'image': OG, 'keywords': p['tags'], 'wordCount': words(p),
          'author': {'@type': 'Person', '@id': ME_ID, 'name': 'Ярослав Семенов', 'url': BASE},
-         'publisher': {'@type': 'Organization', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE},
+         'publisher': {'@type': 'Organization', '@id': SITE_ID, 'name': 'MOOD', 'url': BASE, 'logo': LOGO},
          'isPartOf': {'@type': 'Blog', '@id': BASE + 'blog/'}},
         crumbs(bc)]}
     others = [q for q in POSTS if q is not p]
@@ -446,7 +454,7 @@ def post_page(p):
 def blog_index():
     path = 'blog/'
     title = 'Блог MOOD: сайти, заявки, реклама і SEO для бізнесу'
-    desc = 'Практичні статті про сайти, рекламу, SEO і підготовку сайту до ІІ-асистентів.'
+    desc = 'Практичні статті про сайти, рекламу, SEO і підготовку сайту до ШІ-асистентів.'
     bc = [('Головна', ''), ('Блог', path)]
     ps = sorted(POSTS, key=lambda p: p['date'], reverse=True)
     ld = {'@context': 'https://schema.org', '@graph': [
